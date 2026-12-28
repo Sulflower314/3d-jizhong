@@ -42,6 +42,20 @@ def survey_transform():
     return Matrix.Rotation(angle, 4, 'Z') @ horizontal @ Matrix.Translation((-31.0, -170.4, 0.24))
 
 
+def campus_survey(shapes, projected, scene):
+    boundary = next(points for key,kind,points in shapes if key==628857219 and kind=='CAMPUS')
+    boundary = [projected @ Vector((x,y,0)) for x,y in boundary]
+    north = (projected.to_3x3() @ Vector((0,1,0))).normalized()
+    extent = [obj.matrix_world @ Vector(corner) for obj in scene.objects
+              if obj.type=='MESH' for corner in obj.bound_box]
+    return {
+        'boundary': [[round(point.x,3),round(-point.y,3)] for point in boundary],
+        'north': [round(north.x,6),round(-north.y,6)],
+        'min': [min(p.x for p in extent),min(p.z for p in extent),-max(p.y for p in extent)],
+        'max': [max(p.x for p in extent),max(p.z for p in extent),-min(p.y for p in extent)],
+    }
+
+
 def model_to_survey(source, reference):
     # Scene 06 uses a footprint alignment of the same source roof mesh.
     source_points = [source.matrix_world @ vertex.co for vertex in source.data.vertices]
@@ -215,6 +229,7 @@ def main():
     terrain = load_export_module('v50-senior-terrain')
     metadata['senior_terrain'] = terrain.build_senior_terrain(visible, collision, map_path, projected, garden)
     upper_terrain = load_export_module('v50-upper-terrain')
+    sys.modules[upper_terrain.__name__] = upper_terrain
     metadata['upper_terrain'] = upper_terrain.build_upper_terrain(visible, collision, map_path, projected, garden)
     canteen = load_export_module('v50-canteen')
     metadata['canteen'] = canteen.build_canteen(visible, collision, map_path, projected)
@@ -228,7 +243,16 @@ def main():
     metadata['old_art_hall'] = art_hall.build_old_art_hall(visible, collision, map_path, projected, garden)
     planetarium = load_export_module('v50-planetarium')
     metadata['planetarium'] = planetarium.build_planetarium(visible, collision, map_path, projected, garden)
+    northwest = load_export_module('v50-northwest-terrain')
+    metadata['northwest_terrain'] = northwest.build_northwest_terrain(
+        visible, collision, map_path, projected, garden,
+    )
+    dorms = load_export_module('v50-northwest-dorms')
+    metadata['northwest_dorms'] = dorms.build_northwest_dorms(
+        visible, collision, map_path, projected, garden, northwest.load_northwest_grade(map_path,projected),
+    )
     select_scene(visible)
+    metadata['campus_survey'] = campus_survey(survey_shapes,projected,visible)
     finishes = load_export_module('academy-materials')
     metadata['recovered_materials'] = finishes.prepare_academy_materials(visible)
     export_scene(visible, output / 'academies_v50.glb')

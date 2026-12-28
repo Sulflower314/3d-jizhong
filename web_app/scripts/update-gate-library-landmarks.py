@@ -95,6 +95,68 @@ def add_landmark(data, id, name, category, survey):
     return item
 
 
+def northwest_landmarks(data, landmarks, terrain, buildings):
+    identities = {
+        10:('flag_platform_basketball','升旗台篮球场','sports','第31版图示的两列篮球场及侧边小场。'),
+        11:('flag_platform_football','升旗台足球场','sports','升旗台附近的足球场，场地沿第31版确认图布置。'),
+        13:('hillside_courts','男生三区旁篮球场','sports','沿男生三区山坡布置的四块台地篮球场。'),
+        15:('yunding_basketball','云顶路篮球场','sports','云顶路旁的两块主篮球场及一块小场。'),
+        48:('xinjing_lake','心境湖','lake','西北片区的心境湖，水面和湖岸沿第31版确认图布置。'),
+    }
+    by_number = {item['survey']['id']:item for item in data['landmarks']
+                 if 'id' in item.get('survey',{})}
+
+    def upsert(number,id,name,category,match='第31版确认图'):
+        item = by_number.get(number) or landmarks.get(id)
+        if item is None:
+            item = add_landmark(data,id,name,category,{'id':number,'match':match})
+        return item
+
+    for key,pose in terrain['landmarks'].items():
+        number = int(key)
+        id,name,category,description = identities[number]
+        item = upsert(number,id,name,category)
+        surveyed(item,pose,description)
+        if number in (10,11,13,15):
+            item['survey']['map_dimensions_m'] = {str(footprint):terrain['court_dimensions_m'][str(footprint)]
+                for footprint in pose['source_footprints'] if str(footprint) in terrain['court_dimensions_m']}
+
+    for pose in buildings['landmarks']:
+        number = pose['map_id']
+        gym = number == 9
+        item = upsert(number,pose['id'],pose['name'],'sports' if gym else 'residential',
+                      '第31版推定名称' if gym else '第31版确认图')
+        description = ('位于西北运动区，馆舍平面按第31版图示轮廓复建。' if gym else
+                       '宿舍位置、朝向和占地轮廓依据第31版确认图。楼层和立面细节为示意。')
+        surveyed(item,{**pose,'source_footprints':[pose['footprint']]},description)
+        item['survey']['map_dimensions_m'] = pose['map_dimensions_m']
+        item['survey']['map_footprint_m2'] = pose['map_footprint_m2']
+
+    overview = landmarks['north_living_teaching']
+    place(overview,{'position':[-258,15,-417], 'camera_pos':[-85,175,-258], 'camera_target':[-248,15,-445],
+                    'walk_pos':terrain['landmarks']['48']['walk_pos']},asset=ASSET)
+    overview['description'] = '俯瞰心境湖、升旗台球场、女生宿舍与通向职工宿舍的西北校道。'
+
+
+def expand_survey_bounds(bounds, survey):
+    outline = survey['boundary']
+    lower = [min(bounds['min'][axis],survey['min'][axis]) for axis in range(3)]
+    upper = [max(bounds['max'][axis],survey['max'][axis]) for axis in range(3)]
+    for axis, coordinate in ((0,0),(2,1)):
+        lower[axis] = min(lower[axis],min(p[coordinate] for p in outline)-12)
+        upper[axis] = max(upper[axis],max(p[coordinate] for p in outline)+12)
+    low,high = ([round(value,3) for value in limit] for limit in (lower,upper))
+    bounds.update({
+        'min':low,'max':high,
+        'center':[round((start+end)/2,3) for start,end in zip(low,high)],
+        'size':[round(end-start,3) for start,end in zip(low,high)],
+        'blender_min':[low[0],-high[2],low[1]],
+        'blender_max':[high[0],-low[2],high[1]],
+        'campus_outline':outline,'north_direction':survey['north'],
+        'note':'覆盖第31版地图的校园边界及现有地形，未计远景背景平板。',
+    })
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for argument in ('previous','export','assets','output'):
@@ -138,6 +200,9 @@ def main():
             'routes','entries','exits','right_lane_width_m','storey_levels_m',
             'width_m','handrail_clear_width_m','door_alignment','flights_per_storey','level_crossing',
         )}
+    if survey := models.get('campus_survey'):
+        northwest_landmarks(data,landmarks,models['northwest_terrain'],models['northwest_dorms'])
+        expand_survey_bounds(data['world_bounds'],survey)
     turn = next(frame for frame in data['tour_keyframes'] if frame['id'] == 'tour_07_turn_to_lake')
     turn['name'] = '俯瞰逸仙湖与图书馆'
     turn['target'] = turn['camera_target'] = [-190.0,4.5,-142.5]

@@ -51,8 +51,12 @@ export function Minimap() {
   const [contoursError, setContoursError] = useState(false);
   const visibleContours = showContours ? terrainContours : null;
 
-  const width = isMobile ? MOBILE_WIDTH : DESKTOP_WIDTH;
-  const height = isMobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT;
+  const normalWidth = isMobile ? MOBILE_WIDTH : DESKTOP_WIDTH;
+  const normalHeight = isMobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT;
+  const aspect = bounds && (bounds.max[0] - bounds.min[0]) / (bounds.max[2] - bounds.min[2]);
+  const validAspect = aspect && Number.isFinite(aspect) && aspect > 0 ? aspect : normalWidth / normalHeight;
+  const height = Math.min(isMobile ? 182 : 244, Math.round(normalWidth / validAspect));
+  const width = Math.round(height * validAspect);
   const loadMap = mapVisible && bounds !== null;
 
   useEffect(() => {
@@ -68,7 +72,7 @@ export function Minimap() {
   useEffect(() => {
     if (!mapVisible || !showContours || terrainContours) return;
     const controller = new AbortController();
-    fetch(resolveAssetUrl('assets/terrain_contours.json'), { signal: controller.signal })
+    fetch(resolveAssetUrl(`assets/terrain_contours.json?rev=${CAMPUS_ASSET_REVISION}`), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data: unknown = await response.json();
@@ -96,6 +100,7 @@ export function Minimap() {
       toX: (x: number) => (x - minX) * scaleX,
       toY: (z: number) => (z - minZ) * scaleZ,
       heading: (yaw: number) => Math.atan2(-Math.cos(yaw) * scaleZ, -Math.sin(yaw) * scaleX),
+      bearing: ([x, z]: [number, number]) => Math.atan2(z * scaleZ, x * scaleX),
     };
   }, [bounds, width, height]);
 
@@ -135,6 +140,22 @@ export function Minimap() {
     mapContext.strokeStyle = 'rgba(201, 162, 90, 0.45)';
     mapContext.lineWidth = 1;
     mapContext.strokeRect(0.5, 0.5, width - 1, height - 1);
+
+    const outline = bounds?.campus_outline;
+    if (outline && outline.length >= 3) {
+      mapContext.save();
+      mapContext.setLineDash([3, 2]);
+      mapContext.strokeStyle = '#e8dbad';
+      mapContext.lineWidth = 1;
+      mapContext.beginPath();
+      mapContext.moveTo(projection.toX(outline[0][0]), projection.toY(outline[0][1]));
+      for (const [x, z] of outline.slice(1)) {
+        mapContext.lineTo(projection.toX(x), projection.toY(z));
+      }
+      mapContext.closePath();
+      mapContext.stroke();
+      mapContext.restore();
+    }
 
     // 中轴线（牌坊 → 逸仙堂）
     const gate = landmarks.find((item) => item.id === 'gate_paifang');
@@ -198,8 +219,23 @@ export function Minimap() {
     mapContext.font = '10px serif';
     mapContext.textAlign = 'center';
     mapContext.lineWidth = 2;
-    mapContext.strokeText('北', width / 2, 12);
-    mapContext.fillText('北', width / 2, 12);
+    const northX = bounds?.north_direction ? width - 12 : width / 2;
+    mapContext.strokeText('北', northX, 12);
+    mapContext.fillText('北', northX, 12);
+    if (bounds?.north_direction) {
+      mapContext.save();
+      mapContext.translate(northX, 20);
+      mapContext.rotate(projection.bearing(bounds.north_direction));
+      mapContext.beginPath();
+      mapContext.moveTo(6, 0);
+      mapContext.lineTo(-4, 3);
+      mapContext.lineTo(-2, 0);
+      mapContext.lineTo(-4, -3);
+      mapContext.closePath();
+      mapContext.stroke();
+      mapContext.fill();
+      mapContext.restore();
+    }
 
     let lastPose: Pose2D | null | undefined;
     const draw = () => {
@@ -254,7 +290,7 @@ export function Minimap() {
     if (!engine) return;
     const timer = window.setInterval(draw, UPDATE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [projection, landmarks, engine, selectedId, width, height, mapVisible, mapImage, visibleContours]);
+  }, [projection, bounds, landmarks, engine, selectedId, width, height, mapVisible, mapImage, visibleContours]);
 
   const handleClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;

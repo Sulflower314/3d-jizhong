@@ -27,8 +27,12 @@ SOURCE_SHIFTS = {
     'O6 · 浣霞亭 · 细部': (66.45, 0, -68),
 }
 UPPER_TERRACE = re.compile(
-    r'^O6 · (?:第三饭堂|男生三区上层广场|男生宿舍三区[AB]座|山地球场步道|球场连接廊|男生三区旁篮球场)(?:$| · )'
+    r'^O6 · (?:第三饭堂|男生三区上层广场|男生宿舍三区[AB]座|山地球场步道|球场连接廊)(?:$| · )'
 )
+REBUILT_UPPER_DORMS = re.compile(r'^O6 · 男生宿舍三区(?:A座|B座(?: · (?:折翼|连廊))?)(?: · 细部)?$')
+REPLACED_FOLIAGE_BATCHES = {
+    'Foliage_木麻黄_-3_3_0', 'Foliage_榕荫_-2_3_0', 'Foliage_小叶榕_-2_3_0', 'Foliage_南洋杉_-3_3_0',
+}
 # Old mesh centers and measured Three.js X/Z bounds from the v31 plan.
 SPORT_LOCATIONS = {
     'O6 · 网球场': ((-341, 25.5), (-274.76, -12.61), (.920, .881)),
@@ -36,8 +40,11 @@ SPORT_LOCATIONS = {
 }
 REPLACED = re.compile(
     r'^(?:(?:新华学堂|艺术楼|天象馆(?:细部)?|星穹|北区 · 临湖公寓|北区 · 公寓 0[1-5]|膳堂与综合楼(?:\.001)?|'
-    r'映波 · 逸仙湖|石岸 · 逸仙湖|湖东 · 教学楼|逸仙湖 · 东翼|湖畔连楼|湖亭 · 湾岸|生活区 · 楼栋 0[13]|'
-    r'O6 · (?:新科学馆|书香园(?:林径)?|香山书房|红柱水亭|高三理科楼|高三文科楼|文理楼间庭院|广场下行楼梯|图书馆))'
+    r'映波 · 逸仙湖|石岸 · 逸仙湖|湖东 · 教学楼|逸仙湖 · 东翼|湖畔连楼|湖亭 · 湾岸|生活区 · 楼栋 0[123]|'
+    r'(?:映波|石岸) · 北区 · 心镜湖|心境湖 · 2026 (?:集散运动广场|广场路缘)|'
+    r'西北区 · (?:学生公寓|宿舍侧翼) 0[12]|北山 · 教工宿舍(?:\.00[12])?|'
+    r'O6 · (?:新科学馆|书香园(?:林径)?|香山书房|红柱水亭|高三理科楼|高三文科楼|文理楼间庭院|广场下行楼梯|图书馆|'
+    r'女生宿舍[二三]区|男生三区旁篮球场))'
     r'(?:$| · )|Foliage_新华学堂_)'
 )
 
@@ -59,7 +66,7 @@ def edit(data, helpers):
     for index in roots:
         node = document['nodes'][index]
         source = node.get('extras', {}).get('source_object', node.get('name', ''))
-        if REPLACED.match(source):
+        if REPLACED.match(source) or REBUILT_UPPER_DORMS.fullmatch(source) or node.get('name') in REPLACED_FOLIAGE_BATCHES:
             removed.append(index)
             continue
         structure = source.removesuffix(' · 细部')

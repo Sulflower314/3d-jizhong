@@ -41,6 +41,8 @@ export interface WorldBounds {
   max: Vec3Tuple;
   center: Vec3Tuple;
   size: Vec3Tuple;
+  campus_outline?: [x: number, z: number][];
+  north_direction?: [x: number, z: number];
 }
 
 export interface SpawnPoint {
