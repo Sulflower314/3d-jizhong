@@ -495,9 +495,9 @@
         -11.2
       ],
       "camera_pos": [
-        -8.0,
+        -28.0,
         5.8,
-        -11.2
+        8.8
       ],
       "camera_target": [
         -27.995,
@@ -511,8 +511,8 @@
         0.0
       ],
       "blender_camera_pos": [
-        -8.0,
-        11.2,
+        -28.0,
+        -8.8,
         5.8
       ],
       "blender_camera_target": [
@@ -520,29 +520,6 @@
         11.2,
         5.26
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
-        "camera_ground_elevation_three_y": 0.06,
-        "camera_above_ground_m": 5.74,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "三重台地 · 依山而上",
-          "ground_z_blender": 0.0,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -27.995,
-            11.2,
-            0.22
-          ]
-        }
-      },
       "survey": {
         "id": 38,
         "match": "同名",
@@ -565,9 +542,9 @@
         -11.2
       ],
       "camera_pos": [
-        8.0,
+        28.0,
         5.8,
-        -11.2
+        -31.2
       ],
       "camera_target": [
         28.005,
@@ -581,8 +558,8 @@
         0.0
       ],
       "blender_camera_pos": [
-        8.0,
-        11.2,
+        28.0,
+        31.2,
         5.8
       ],
       "blender_camera_target": [
@@ -590,29 +567,6 @@
         11.2,
         5.26
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
-        "camera_ground_elevation_three_y": 0.06,
-        "camera_above_ground_m": 5.74,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "三重台地 · 依山而上",
-          "ground_z_blender": 0.0,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            28.005,
-            11.2,
-            0.22
-          ]
-        }
-      },
       "survey": {
         "id": 3,
         "match": "同名",
@@ -635,9 +589,9 @@
         -42.0
       ],
       "camera_pos": [
-        -7.0,
+        -28.0,
         12.2,
-        -42.0
+        -21.0
       ],
       "camera_target": [
         -27.995,
@@ -651,8 +605,8 @@
         3.651
       ],
       "blender_camera_pos": [
-        -7.0,
-        42.0,
+        -28.0,
+        21.0,
         12.2
       ],
       "blender_camera_target": [
@@ -660,29 +614,6 @@
         42.0,
         8.9
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "花圃 · 杜鹃、冬青与庭灯",
-        "camera_ground_elevation_three_y": 4.229,
-        "camera_above_ground_m": 7.971,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "三重台地 · 依山而上",
-          "ground_z_blender": 3.651,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -27.995,
-            42.0,
-            3.86
-          ]
-        }
-      },
       "survey": {
         "id": 40,
         "match": "同名",
@@ -705,9 +636,9 @@
         -42.0
       ],
       "camera_pos": [
-        7.0,
+        28.0,
         12.2,
-        -42.0
+        -63.0
       ],
       "camera_target": [
         28.005,
@@ -721,8 +652,8 @@
         3.651
       ],
       "blender_camera_pos": [
-        7.0,
-        42.0,
+        28.0,
+        63.0,
         12.2
       ],
       "blender_camera_target": [
@@ -730,29 +661,6 @@
         42.0,
         8.9
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "花圃 · 杜鹃、冬青与庭灯",
-        "camera_ground_elevation_three_y": 4.229,
-        "camera_above_ground_m": 7.971,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "三重台地 · 依山而上",
-          "ground_z_blender": 3.651,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            28.005,
-            42.0,
-            3.86
-          ]
-        }
-      },
       "survey": {
         "id": 39,
         "match": "同名",
@@ -1685,200 +1593,143 @@
       "name": "高一学堂",
       "category": "teaching",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -296.0,
-        0.247,
-        182.0
+        -298.905,
+        0.24,
+        140.288
       ],
       "camera_pos": [
-        -259.0,
-        48.247,
-        153.0
+        -254.0,
+        40.0,
+        116.0
       ],
       "camera_target": [
-        -296.0,
-        13.247,
-        182.0
+        -298.905,
+        7.5,
+        140.288
       ],
-      "description": "高一学堂紧邻兰溪湖西岸。状元桥西端接楼前步道，临湖长楼沿南北方向展开，三排红砖楼向西围合出两座采光庭院。",
+      "description": "三排教学楼和前翼围合庭院。网页采用 v50 校对模型，前翼首层含六处镂空通风砖花窗。",
       "blender_position": [
-        -296,
-        -182,
-        0.247
+        -298.905,
+        -140.288,
+        0.24
       ],
       "blender_camera_pos": [
-        -259,
-        -153,
-        48.247
+        -254.0,
+        -116.0,
+        40.0
       ],
       "blender_camera_target": [
-        -296,
-        -182,
-        13.247
+        -298.905,
+        -140.288,
+        7.5
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 兰溪湖",
-        "camera_ground_elevation_three_y": 0.14,
-        "camera_above_ground_m": 48.107,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 高一学堂 · 主楼2",
-          "ground_z_blender": 0.247,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -296,
-            -182,
-            0.407
-          ]
-        }
-      },
       "survey": {
         "id": 19,
-        "match": "推定",
+        "map_version": 31,
+        "source": "迁移包确认定位资料及 v50 工程",
         "projected_xy": [
-          -332.682,
-          -140.124
+          -298.905,
+          -140.288
         ],
-        "offset_m": 55.67
+        "match": "推定"
       }
     },
     {
       "id": "grade_two",
-      "name": "高二学堂（新综合楼）",
+      "name": "新综合教学楼",
       "category": "teaching",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -349.0,
-        0.247,
-        187.0
+        -367.977,
+        0.24,
+        149.351
       ],
       "camera_pos": [
-        -376.0,
-        49.247,
-        148.0
+        -413.0,
+        43.0,
+        119.0
       ],
       "camera_target": [
-        -349.0,
-        15.247,
-        187.0
+        -367.977,
+        9.5,
+        149.351
       ],
-      "description": "2026 年启用的新综合楼紧邻高一学堂西南侧，北门转盘面向西岸林荫校道。三排翠绿歇山顶教学楼由架空连廊串联，西侧接错层的米白平顶翼楼。",
+      "description": "位于高一学堂西南、隔路独立成组。网页采用迁移包主工程中的五层示意模型。",
       "blender_position": [
-        -349,
-        -187,
-        0.247
+        -367.977,
+        -149.351,
+        0.24
       ],
       "blender_camera_pos": [
-        -376,
-        -148,
-        49.247
+        -413.0,
+        -119.0,
+        43.0
       ],
       "blender_camera_target": [
-        -349,
-        -187,
-        15.247
+        -367.977,
+        -149.351,
+        9.5
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 49.312,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 高二学堂（新综合楼） · 主楼2",
-          "ground_z_blender": 0.247,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -349,
-            -187,
-            0.407
-          ]
-        }
-      },
       "survey": {
-        "id": 22,
-        "match": "推定",
+        "id": 66,
+        "map_version": 31,
+        "source": "迁移包确认定位资料及 v50 工程",
         "projected_xy": [
-          -216.71,
-          -210.648
+          -367.977,
+          -149.351
         ],
-        "offset_m": 134.387
+        "match": "推定"
       }
     },
     {
       "id": "junior_academy",
-      "name": "初中学堂",
+      "name": "高二学堂（初中学堂）",
       "category": "teaching",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -204.0,
-        0.302,
-        250.0
+        -216.954,
+        0.24,
+        208.588
       ],
       "camera_pos": [
-        -232.0,
-        54.302,
-        215.0
+        -258.0,
+        37.0,
+        190.0
       ],
       "camera_target": [
-        -204.0,
-        10.302,
-        250.0
+        -216.954,
+        6.5,
+        208.588
       ],
-      "description": "位于兰溪湖南岸东南侧，紧邻萧友梅艺术馆和蓝球场。2026 年新综合楼启用后，原高二学堂改作初中学堂。三排教学楼分列在中央连廊两侧，北端两座短翼朝向圆形树坛广场。",
+      "description": "第 31 版定位表上的 22 号旧高二地块，上游网页称这里为初中学堂。网页沿用 v50 主工程中按标注保存的 v34 三排教学楼。",
       "blender_position": [
-        -204,
-        -250,
-        0.302
+        -216.954,
+        -208.588,
+        0.24
       ],
       "blender_camera_pos": [
-        -232,
-        -215,
-        54.302
+        -258.0,
+        -190.0,
+        37.0
       ],
       "blender_camera_target": [
-        -204,
-        -250,
-        10.302
+        -216.954,
+        -208.588,
+        6.5
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 滨水大道与桥头广场 · 细部",
-        "camera_ground_elevation_three_y": 6.6528,
-        "camera_above_ground_m": 47.649,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 初中学堂",
-          "ground_z_blender": 0.302,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -204,
-            -250,
-            0.462
-          ]
-        }
+      "survey": {
+        "id": 22,
+        "map_version": 31,
+        "source": "迁移包确认定位资料及 v50 工程",
+        "projected_xy": [
+          -216.954,
+          -208.588
+        ],
+        "match": "推定"
       }
     },
     {
@@ -3758,69 +3609,47 @@
       "name": "兰溪湖",
       "category": "lake",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -215.0,
+        -195.807,
         0.14,
-        181.0
+        153.745
       ],
       "camera_pos": [
-        -201.0,
-        65.14,
-        143.0
+        -177.0,
+        60.0,
+        116.0
       ],
       "camera_target": [
-        -215.0,
-        0.24,
-        181.0
+        -195.807,
+        0.2,
+        153.745
       ],
-      "description": "兰溪湖把南岸学堂和北岸教学楼分隔开来，状元桥在湖中交叉，东侧是弧形的萧友梅艺术馆。湖岸是辨认纪中新旧教学区的好位置。",
+      "description": "校园南区的湖面。岸线依据迁移包内的地图形体，与学堂地块及状元桥同一坐标配准。",
       "blender_position": [
-        -215,
-        -181,
+        -195.807,
+        -153.745,
         0.14
       ],
       "blender_camera_pos": [
-        -201,
-        -143,
-        65.14
+        -177.0,
+        -116.0,
+        60.0
       ],
       "blender_camera_target": [
-        -215,
-        -181,
-        0.24
+        -195.807,
+        -153.745,
+        0.2
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 兰溪湖",
-        "camera_ground_elevation_three_y": 0.14,
-        "camera_above_ground_m": 65.0,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 兰溪湖",
-          "ground_z_blender": 0.14,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -215,
-            -181,
-            0.3
-          ]
-        }
-      },
       "survey": {
         "id": 47,
-        "match": "同名",
+        "map_version": 31,
+        "source": "迁移包确认定位资料及 v50 工程",
         "projected_xy": [
           -195.807,
           -153.745
         ],
-        "offset_m": 33.335
+        "match": "同名"
       }
     },
     {
@@ -3898,69 +3727,47 @@
       "name": "状元桥",
       "category": "bridge",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -246.0,
-        1.232,
-        148.0
+        -226.389,
+        0.99,
+        88.595
       ],
       "camera_pos": [
-        -229.0,
-        47.232,
-        121.0
+        -259.0,
+        33.0,
+        69.0
       ],
       "camera_target": [
-        -246.0,
-        1.732,
-        148.0
+        -226.389,
+        1.2,
+        88.595
       ],
-      "description": "状元桥是兰溪湖上的十字形木栈道。南端石阶接圆形树坛广场，北端通往新科学馆与小球馆之间的广场，东臂接滨水大道，西臂通往高一学堂。",
+      "description": "兰溪湖上的十字形栈道。交点和四个接岸方向依据迁移包内的两条桥线。",
       "blender_position": [
-        -246,
-        -148,
-        1.232
+        -226.389,
+        -88.595,
+        0.99
       ],
       "blender_camera_pos": [
-        -229,
-        -121,
-        47.232
+        -259.0,
+        -69.0,
+        33.0
       ],
       "blender_camera_target": [
-        -246,
-        -148,
-        1.732
+        -226.389,
+        -88.595,
+        1.2
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校道 · 车道与浅色路肩",
-        "camera_ground_elevation_three_y": 0.105,
-        "camera_above_ground_m": 47.127,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 状元桥 · 细部",
-          "ground_z_blender": 1.232,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -246,
-            -148,
-            1.392
-          ]
-        }
-      },
       "survey": {
         "id": 30,
-        "match": "同名",
+        "map_version": 31,
+        "source": "迁移包确认定位资料及 v50 工程",
         "projected_xy": [
           -226.389,
           -88.595
         ],
-        "offset_m": 62.558
+        "match": "同名"
       }
     }
   ],
@@ -4281,9 +4088,9 @@
   "export_stats": {
     "zone_01_heritage_core.glb": {
       "path": "web_app/public/assets/zones/zone_01_heritage_core.glb",
-      "bytes": 18003756,
-      "size_mb": 17.17,
-      "size_mb_decimal": 18.004,
+      "bytes": 18006380,
+      "size_mb": 17.172,
+      "size_mb_decimal": 18.006,
       "faces": 1737525,
       "objects": 190,
       "materials_count": 73,
@@ -4317,7 +4124,7 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 600612,
+      "bytes": 600808,
       "size_mb": 0.573,
       "size_mb_decimal": 0.601,
       "faces": 167711,
@@ -4337,5 +4144,22 @@
     "faces_after": 283175,
     "zone_03_total_faces": 311277,
     "note": "faces 为三角形数口径；faces_before 为 10 园林 + 15 校园林带原始多边形约 616.7 万三角化后的面数。"
+  },
+  "map31_web_update": {
+    "scale": 0.9341412734392734,
+    "rotation_deg": -47.4068122475288,
+    "anchors": [
+      1,
+      2
+    ],
+    "source": "v50 校园工程场景 02/06 与第 31 版确认定位资料",
+    "v50_blend_sha256": "bce3f3398b5ce6a35b77b0012fc3d8215102b681237f9651b268eeedb4b95488",
+    "updated_landmarks": [
+      "grade_one",
+      "junior_academy",
+      "grade_two",
+      "lanxi_lake",
+      "zhuangyuan_bridge"
+    ]
   }
 }

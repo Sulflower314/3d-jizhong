@@ -16,6 +16,9 @@ npm run build
 
 - 核心校园底模来自 [Candy-985/modeling](https://github.com/Candy-985/modeling)。
 - 网页模型、地标数据与漫游引擎来自 [Sulflower314/3d-jizhong](https://github.com/Sulflower314/3d-jizhong)，迁移包内的快照为 `0ae177e67562fda22589d3ce25453301c35a4743`。
-- 网页使用迁移包提供的上游 Web 导出。继续接入 v50 Blender 工程时，需要重做分区模型、碰撞层与小地图的导出，并核对地标、出生点和巡游机位的坐标对应。
+- 网页以迁移包的上游 Web 导出为底稿。高一学堂、高二旧址和新综合教学楼使用 v50 校园工程的保存模型。主楼旁四座学堂的朝向已在渲染与步行碰撞层同步修正。
+- 教学楼定位沿用 v50 场景 06 与第 31 版确认定位资料。小地图可开启 5 米间隔的等高线，使用迁移包提供的地形格网，适合查看区域起伏。场坪和桥面高程为网页模型使用的示意值。
 
 站内署名位于「设置 → 模型与资料来源」。
+
+修订资产的重建入口在 `scripts/rotate-heritage-halls.py`、`scripts/export-v50-academies.py` 和 `scripts/export-terrain-contours.py`。

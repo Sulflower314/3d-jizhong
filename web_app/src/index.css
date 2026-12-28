@@ -603,11 +603,51 @@ canvas {
 
 .atlas-minimap-heading span {
   gap: 5px;
+  white-space: nowrap;
+}
+
+.atlas-minimap-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .atlas-minimap-heading .atlas-icon-button {
   min-height: 30px;
   width: 30px;
+}
+
+.atlas-minimap-heading .atlas-contour-button {
+  min-height: 30px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+.atlas-minimap.is-mobile .atlas-minimap-title-text {
+  display: none;
+}
+
+.atlas-minimap.is-mobile .atlas-minimap-heading .atlas-button {
+  min-height: 40px;
+  min-width: 40px;
+}
+
+.atlas-minimap-canvas {
+  display: block;
+  margin-inline: auto;
+}
+
+.atlas-contour-status {
+  margin: 3px 3px 0;
+  color: var(--atlas-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-height: 430px) {
+  .atlas-minimap.is-mobile .atlas-minimap-canvas {
+    max-width: 102px;
+  }
 }
 
 .atlas-loading {

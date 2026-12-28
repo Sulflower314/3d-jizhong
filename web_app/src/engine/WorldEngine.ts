@@ -45,13 +45,15 @@ export interface WorldEngineCallbacks {
 }
 
 export const ZONE_ASSETS: Record<ZoneId, string> = {
-  zone_01_heritage_core: resolveAssetUrl('assets/zones/zone_01_heritage_core.glb'),
+  zone_01_heritage_core: resolveAssetUrl('assets/zones/zone_01_heritage_core.glb?rev=campus-v50'),
   zone_02_campus_modern: resolveAssetUrl('assets/zones/zone_02_campus_modern.glb'),
   zone_03_foliage: resolveAssetUrl('assets/zones/zone_03_foliage.glb'),
 };
 
-const COLLIDER_ASSET = resolveAssetUrl('assets/colliders/campus_collider.glb');
-const LANDMARKS_ASSET = resolveAssetUrl('assets/landmarks.json');
+const COLLIDER_ASSET = resolveAssetUrl('assets/colliders/campus_collider.glb?rev=campus-v50');
+const ACADEMIES_ASSET = resolveAssetUrl('assets/zones/academies_v50.glb');
+const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl('assets/colliders/academies_v50_collider.glb');
+const LANDMARKS_ASSET = resolveAssetUrl('assets/landmarks.json?rev=campus-v50');
 const DRACO_PATH = resolveAssetUrl('draco/');
 const DOWNLOAD_SIZE_ESTIMATES: Record<string, number> = {
   [ZONE_ASSETS.zone_01_heritage_core]: 18_024_944,
@@ -75,6 +77,17 @@ interface EmissiveEntry {
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function replaceLegacyAcademies(base: THREE.Object3D, academies: THREE.Object3D): void {
+  // These features share the revised academy sites and their lakefront alignment.
+  const previousSites = /^O6 · (?:初中学堂|高一学堂|高二学堂（新综合楼）|新综合楼 · (?:西翼\d+|入口转盘)|兰溪湖|兰溪石岸|状元桥|状元桥北岸广场|桥头圆形树坛广场|滨水大道与桥头广场)(?:$| · )/;
+  const replaced: THREE.Object3D[] = [];
+  base.traverse((object) => {
+    if (previousSites.test(object.userData.source_object ?? '')) replaced.push(object);
+  });
+  for (const object of replaced) object.removeFromParent();
+  base.add(academies);
 }
 
 /**
@@ -212,7 +225,7 @@ export class WorldEngine {
         report('已读取地标清单，正在加载碰撞包…');
 
         colliderRoot = await this.withRetry('加载物理碰撞包', () =>
-          this.loadGltf(COLLIDER_ASSET, reportCollider),
+          this.loadCampusColliders(reportCollider),
         );
         progress.collider = 1;
         report('物理碰撞包就绪，正在加载核心中轴区…');
@@ -228,7 +241,7 @@ export class WorldEngine {
             return result;
           }),
           this.withRetry('加载物理碰撞包', () =>
-            this.loadGltf(COLLIDER_ASSET, reportCollider),
+            this.loadCampusColliders(reportCollider),
           ).then((root) => {
             progress.collider = 1;
             report('物理碰撞包就绪');
@@ -470,6 +483,12 @@ export class WorldEngine {
     });
   }
 
+  private async loadCampusColliders(onProgress: (fraction: number, loadedBytes: number, totalBytes: number) => void): Promise<THREE.Object3D> {
+    const base = await this.loadGltf(COLLIDER_ASSET, onProgress);
+    replaceLegacyAcademies(base, await this.loadGltf(ACADEMIES_COLLIDER_ASSET));
+    return base;
+  }
+
   private async loadBackgroundZones(): Promise<void> {
     const order: ZoneId[] = ['zone_02_campus_modern', 'zone_03_foliage'];
     for (const zone of order) {
@@ -477,6 +496,10 @@ export class WorldEngine {
       this.callbacks.onZoneStatus?.(zone, 'loading');
       try {
         const root = await this.loadGltf(ZONE_ASSETS[zone]);
+        if (zone === 'zone_02_campus_modern') {
+          const academies = await this.withRetry('加载教学楼修订', () => this.loadGltf(ACADEMIES_ASSET));
+          replaceLegacyAcademies(root, academies);
+        }
         const merged = await mergeStaticMeshes(root, { yieldEvery: 8 });
         if (this.disposed) return;
         this.adoptZone(merged.group, zone, { castShadow: zone !== 'zone_03_foliage' || !this.isMobile });
