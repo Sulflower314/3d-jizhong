@@ -45,7 +45,7 @@ export interface WorldEngineCallbacks {
 }
 
 export const ZONE_ASSETS: Record<ZoneId, string> = {
-  zone_01_heritage_core: resolveAssetUrl('assets/zones/zone_01_heritage_core.glb?rev=campus-v50'),
+  zone_01_heritage_core: resolveAssetUrl(`assets/zones/zone_01_heritage_core.glb?rev=${CAMPUS_ASSET_REVISION}`),
   zone_02_campus_modern: resolveAssetUrl(`assets/zones/zone_02_campus_modern.glb?rev=${CAMPUS_ASSET_REVISION}`),
   zone_03_foliage: resolveAssetUrl(`assets/zones/zone_03_foliage.glb?rev=${CAMPUS_ASSET_REVISION}`),
 };

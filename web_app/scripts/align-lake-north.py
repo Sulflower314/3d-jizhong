@@ -9,19 +9,28 @@ import re
 
 
 BASELINES = {
+    Path('zones/zone_01_heritage_core.glb'): '366f5706e350ff21dbc7cb7ba93be1028ed4acbbb728a208a3a3e356a467821a',
     Path('zones/zone_02_campus_modern.glb'): 'dba2146c78c10c672752dd254cc17ec86cc347da91aa3d9bd4e88b254940ce18',
     Path('zones/zone_03_foliage.glb'): 'b5dbe469591cadbf60fda978048d3084438ab254bc4b7e7e58f9efa9a0656382',
     Path('colliders/campus_collider.glb'): 'd276abe5a967711fa2557fbc4f90c3393c29e7aae5ddc899349903286825e8f5',
 }
 # V31 location anchors 58 and 43, translated from the O13 scene into Three X/Y/Z.
 SHIFTS = {'初静堂': (26.845, 0, -53.317), '科学馆': (27.588, 0, -33.356)}
-SOURCE_SHIFTS = {'校道 · 弧臂路灯.032': (3.3, 0, 0)}
+SOURCE_SHIFTS = {
+    '校道 · 弧臂路灯.032': (3.3, 0, 0),
+    '校道 · 弧臂路灯.036': (-50.10, 0, 0),
+    '校道 · 弧臂路灯.037': (-29.50, 0, 0),
+    '校道 · 弧臂路灯.038': (-7.35, 0, 0),
+    'O6 · 浣霞亭': (66.45, 0, -68),
+    'O6 · 浣霞亭 · 细部': (66.45, 0, -68),
+}
 UPPER_TERRACE = re.compile(
     r'^O6 · (?:第三饭堂|男生三区上层广场|男生宿舍三区[AB]座|山地球场步道|球场连接廊|男生三区旁篮球场)(?:$| · )'
 )
 REPLACED = re.compile(
-    r'^(?:(?:新华学堂|艺术楼|北区 · 临湖公寓|膳堂与综合楼\.001|'
-    r'O6 · (?:新科学馆|书香园(?:林径)?|香山书房|红柱水亭|高三理科楼|高三文科楼|文理楼间庭院|广场下行楼梯))'
+    r'^(?:(?:新华学堂|艺术楼|北区 · 临湖公寓|膳堂与综合楼(?:\.001)?|'
+    r'映波 · 逸仙湖|石岸 · 逸仙湖|湖东 · 教学楼|逸仙湖 · 东翼|湖畔连楼|湖亭 · 湾岸|生活区 · 楼栋 01|'
+    r'O6 · (?:新科学馆|书香园(?:林径)?|香山书房|红柱水亭|高三理科楼|高三文科楼|文理楼间庭院|广场下行楼梯|图书馆))'
     r'(?:$| · )|Foliage_新华学堂_)'
 )
 

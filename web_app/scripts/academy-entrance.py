@@ -106,7 +106,7 @@ def blend_height(height, source, target):
     raise AssertionError('Invalid academy height bands')
 
 
-def fitted_component(source, dest, one_frame, two_frame, projected, *, frontage=False, passage=False):
+def fitted_component(source, dest, one_frame, two_frame, projected, *, frontage=False, passage=False, center_y=None):
     template_to_local = one_frame.inverted() @ projected
     source_low, source_high = bounds(source, template_to_local)
     target_low, target_high = bounds(dest, two_frame.inverted() @ projected)
@@ -116,6 +116,7 @@ def fitted_component(source, dest, one_frame, two_frame, projected, *, frontage=
         raise ValueError('An academy module does not have a valid footprint and height')
     scale_x = 1.0 if frontage else target_span.x / span.x
     scale_y = target_span.y / span.y
+    y0 = target_low.y if center_y is None else center_y - target_span.y / 2
     x0 = target_high.x + 0.06 - span.x if frontage else target_low.x
     old_top = 7.74
     if passage:
@@ -133,7 +134,7 @@ def fitted_component(source, dest, one_frame, two_frame, projected, *, frontage=
         local = template_to_local @ point
         height = blend_height(local.z, old_levels, new_levels)
         fitted = Vector((x0 + (local.x - source_low.x) * scale_x,
-                         target_low.y + (local.y - source_low.y) * scale_y, height))
+                         y0 + (local.y - source_low.y) * scale_y, height))
         return two_frame @ fitted
 
     return template_vertex
@@ -369,6 +370,155 @@ def lettering(collection, center, forward, to_source, material):
     return obj
 
 
+def lobby_mesh(collection, objects, name, to_layout, reshape):
+    return copy_template(collection, objects, lambda point: reshape(to_layout @ point), to_layout.inverted(), name)
+
+
+def lobby_boxes(collection, name, to_source, boxes):
+    vertices, faces, materials = [], [], []
+    for low, high, material in boxes:
+        offset = len(vertices)
+        x0,y0,z0 = low
+        x1,y1,z1 = high
+        vertices.extend(to_source @ Vector((x,y,z)) for z in (z0,z1)
+                        for x,y in ((x0,y0),(x1,y0),(x1,y1),(x0,y1)))
+        faces.extend(tuple(offset+i for i in face) for face in
+                     ((3,2,1,0), (4,5,6,7), (0,1,5,4), (1,2,6,5), (2,3,7,6), (3,0,4,7)))
+        materials.extend([material]*6)
+    name = f'{GRADE_TWO}{name}'
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    slots = {material: i for i, material in enumerate(dict.fromkeys(materials))}
+    for material in slots:
+        mesh.materials.append(material)
+    for face, material in zip(mesh.polygons, materials):
+        face.material_index = slots[material]
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    return obj
+
+
+def center_front_lobby(collection, two, transform, axis, center_y):
+    """Center the lobby and skylight link, with rooms in front of a second-floor gallery."""
+    view = basis(axis)
+    layout = view.inverted() @ transform
+    raw = layout.inverted()
+    lobby = [two[f'前排 · {level}层中央大堂楼板'] for level in (1, 2)]
+    low, high = bounds(lobby, layout)
+    room_floors = [two[f'前排 · 2层办公室{index} · 楼板'] for index in (1, 2)]
+    row_low, row_high = bounds(room_floors, layout)
+    original_y = (low.y+high.y)/2
+    floor = high.z
+    rear = low.x-.11
+    partition = rear+3.41
+    front = high.x-2.32
+    stone = lobby[-1].data.materials[0]
+    brick = two['前排 · 2层办公室1 · 外墙窗台'].data.materials[0]
+    iron = two['前部二层采光顶连廊扶手'].data.materials[0]
+    glass = two['前排 · 2层办公室1 · 玻璃窗'].data.materials[0]
+    z0 = floor-.22
+    top = floor+3.35
+
+    def lateral(point):
+        if point.y < low.y:
+            weight = (point.y-row_low.y) / (low.y-row_low.y)
+        elif point.y > high.y:
+            weight = (row_high.y-point.y) / (row_high.y-high.y)
+        else:
+            weight = 1.0
+        point.y += max(0, min(1, weight))*(center_y-original_y)
+        return point
+
+    def shortened(source):
+        minimum, _ = bounds(source, layout)
+        blend_end = front-.68
+        move = partition-minimum.x
+
+        def reshape(point):
+            ratio = (blend_end-point.x)/(blend_end-minimum.x)
+            point.x += max(0, min(1, ratio))*move
+            return lateral(point)
+
+        return reshape
+
+    replaced = set()
+    rebuilt = []
+    for level in (1,2):
+        for index in (1,2):
+            room = named(two, (f'前排 · {level}层办公室{index} · ',))
+            reshape = shortened(room) if level == 2 else lateral
+            rebuilt.extend(lobby_mesh(collection, room, '前排临桥办公室', layout, reshape))
+            replaced.update(room)
+    rebuilt.extend(lobby_mesh(collection, [lobby[0], *named(two, ('前排大堂柱',))],
+                            '中轴大堂', layout, lateral))
+    replaced.update(lobby)
+    replaced.update(named(two, ('前排大堂柱',)))
+    rebuilt.extend(lobby_mesh(collection, [lobby[1]], '二层中央办公室楼板', layout, shortened([lobby[1]])))
+
+    link = two['前部二层采光顶连廊楼板']
+    link_low, link_high = bounds([link], layout)
+    link_center = (link_low.y+link_high.y)/2
+    middle = two['靠前排 · 2层中央过道']
+    middle_low, middle_high = bounds([middle], layout)
+    link_half_width = min(center_y-middle_low.y, middle_high.y-center_y)-.50
+    if link_half_width < 2.2:
+        raise ValueError('The centered link does not meet the middle-floor passage')
+    link_scale = 2*link_half_width/(link_high.y-link_low.y)
+
+    def center_link(point):
+        point.y = center_y+(point.y-link_center)*link_scale
+        return point
+
+    connectors = named(two, ('前部二层采光顶连廊', '采光连廊混凝土顶', '四棱锥采光顶边梁', '四棱锥玻璃采光顶'))
+    rebuilt.extend(lobby_mesh(collection, connectors, '中轴采光连廊', layout, center_link))
+    replaced.update(connectors)
+    opening_low, opening_high = center_y-link_half_width, center_y+link_half_width
+    corridor = [((rear,row_low.y-.22,z0), (partition+.04,row_high.y+.22,floor),stone)]
+    # The two side walks and older skylight deck are slightly skewed. Bridge their
+    # floor seams at the existing 4.14m level without moving the teaching rows.
+    corridor.append(((link_high.x-.19,opening_low,z0), (rear+.29,opening_high,floor),stone))
+    corridor.append(((middle_high.x-.12,opening_low,z0), (link_low.x+.24,opening_high,floor),stone))
+    corridor.append(((rear+.05,row_low.y,top-.15), (partition,row_high.y,top),stone))
+    rebuilt.append(lobby_boxes(collection, '二层院侧横廊 · 楼板与顶板', raw, corridor))
+
+    rails = []
+    for a,b in ((row_low.y-.22,opening_low+.23),(opening_high-.23,row_high.y+.22)):
+        rails.append(((rear+.08,a,floor), (rear+.28,b,floor+.23),stone))
+        rails.append(((rear+.111,a,floor+1.020), (rear+.20,b,floor+1.075),iron))
+        count = math.ceil((b-a)/.27)
+        for index in range(1,count):
+            y = a+(b-a)*index/count
+            rails.append(((rear+.136,y-.016,floor+.22), (rear+.168,y+.016,floor+1.04),iron))
+    rebuilt.append(lobby_boxes(collection, '二层院侧横廊 · 石座与护栏', raw, rails))
+
+    half = (high.y-low.y)/2
+    left,right = center_y-half,center_y+half
+    partition_walls = [((partition-.05,y0,floor),(partition+.22,y1,top),brick)
+                       for y0,y1 in ((left,center_y-.88),(center_y+.88,right))]
+    partition_walls.append(((partition-.05,center_y-.88,floor+2.26),
+                            (partition+.22,center_y+.88,top),brick))
+    # The central upper bay also contains an office. The original stone fascia
+    # and plaque sit in front of this wall and the open entrance remains below.
+    for a,b in ((left,center_y-2.04),(center_y+2.04,right)):
+        partition_walls.append(((front,a,floor),(front+.25,b,top),brick))
+    window_left,window_right = center_y-2.04,center_y+2.04
+    partition_walls.extend([
+        ((front,window_left,floor),(front+.25,window_right,floor+.81),brick),
+        ((front,window_left,floor+2.69),(front+.25,window_right,top),brick),
+        ((front+.07,window_left,floor+.81),(front+.12,window_right,floor+2.69),glass),
+    ])
+    for offset in (-1.02,0,1.02):
+        y = center_y+offset
+        partition_walls.append(((front+.075,y-.029,floor+.81),(front+.18,y+.029,floor+2.69),iron))
+    rebuilt.append(lobby_boxes(collection, '二层临桥中央办公室 · 砖墙与窗', raw, partition_walls))
+    path_x = (rear+.28+partition-.05)/2
+    path = [tuple(view @ Vector((path_x,y,floor))) for y in (row_low.y-.12,row_high.y+.12)]
+    return rebuilt, replaced, {'level_m': floor, 'clear_width_m': partition-.05-(rear+.28),
+                              'cross_gallery': path, 'link_center_offset_before_m': link_center-center_y,
+                              'portal_center_offset_before_m': original_y-center_y}
+
+
 def prepare_grade_two(scene, grade_one_objects, grade_two_objects, survey_shapes, projected):
     """Return adjusted source objects, export transform and the new entrance in atlas coordinates."""
     one = {obj.name.removeprefix(GRADE_ONE): obj for obj in grade_one_objects if obj.name.startswith(GRADE_ONE) and obj.type == 'MESH'}
@@ -379,6 +529,9 @@ def prepare_grade_two(scene, grade_one_objects, grade_two_objects, survey_shapes
     scene.collection.children.link(collection)
     one_frame = source_template_frame(one, projected)
     two_frame = basis(old_axis)
+    low, high = bounds([two[ROW_ROOFS[-1]]], two_frame.inverted() @ projected)
+    center_y = (low.y+high.y)/2
+    centered_y = (alignment @ two_frame @ Vector((0, center_y, 0))).dot(Z_UP.cross(new_axis))
     removed = set()
     replacement = []
     office_windows = []
@@ -411,10 +564,13 @@ def prepare_grade_two(scene, grade_one_objects, grade_two_objects, survey_shapes
                                   (portal_low.y - 0.35, portal_high.y + 0.35))
     portal.append(core_panel)
     facade = [obj for name, obj in two.items() if name.startswith('前排大堂柱') or '中央大堂楼板' in name]
-    fit_portal = fitted_component(portal, facade, one_frame, two_frame, projected, frontage=True)
+    fit_portal = fitted_component(portal, facade, one_frame, two_frame, projected, frontage=True, center_y=center_y)
     replacement.extend(copy_template(collection, portal, fit_portal, projected.inverted(), '朝桥正门'))
     bpy.data.objects.remove(core_panel, do_unlink=True)
-    office_windows.extend(obj for name, obj in two.items() if re.match(r'前排 · [12]层办公室\d+ · 玻璃窗', name))
+    frontage, displaced, lobby_metadata = center_front_lobby(collection, two, transform, new_axis, centered_y)
+    removed.update(displaced)
+    replacement.extend(frontage)
+    office_windows.extend(obj for obj in frontage if re.search(r'前排 · [12]层办公室\d+ · 玻璃窗', obj.name))
     stone_band = next(mat for mat in one['灰石门廊和正面窗组'].data.materials if '浅灰花岗岩' in mat.name)
     window_frame = next(mat for mat in one['灰石门廊和正面窗组'].data.materials if '门窗深灰' in mat.name)
     replacement.append(trim_windows(collection, office_windows, two_frame, projected, stone_band, window_frame))
@@ -428,7 +584,7 @@ def prepare_grade_two(scene, grade_one_objects, grade_two_objects, survey_shapes
     replacement.append(lettering(collection, plaque, new_axis, transform.inverted(), gold))
 
     lobby_low, lobby_high = bounds([two['前排 · 1层中央大堂楼板']], two_frame.inverted() @ projected)
-    portal_local = Vector((lobby_high.x + 0.28, (lobby_low.y + lobby_high.y) / 2.0, lobby_high.z))
+    portal_local = Vector((lobby_high.x + 0.28, center_y, lobby_high.z))
     entry = alignment @ two_frame @ portal_local
     first_landing = entry + new_axis * 3.8
     first_landing.z = approach.z + 0.01
@@ -458,6 +614,7 @@ def prepare_grade_two(scene, grade_one_objects, grade_two_objects, survey_shapes
         'bridge_center': tuple(bridge),
         'stair_foot': tuple(foot),
         'stair_tread_heights_m': tread_heights,
+        'lobby': lobby_metadata,
         'row_center_residuals_m': [round((point.xy - reference.xy).length, 3)
                                    for point, reference in zip(aligned_rows, survey_rows)],
     }

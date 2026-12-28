@@ -355,54 +355,31 @@
         -0.0
       ],
       "camera_pos": [
-        0.0,
-        4.8,
-        24.5
+        0,
+        9.8,
+        44.0
       ],
       "camera_target": [
-        0.0,
-        6.2,
-        -0.0
+        0,
+        5.4,
+        0
       ],
-      "description": "中山纪念中学老校区三连牌坊式山门，红墙绿琉璃瓦、仿清官式高脊飞檐，中门门楼正中题有宋庆龄题写的“中山纪念中学”校名（据公开校史资料，1978年题写）。门洞南北贯通，向南为前导广场，向北接中山广场三层台地。",
+      "description": "老校区三连牌坊式山门，中门题有宋庆龄书写的校名。青瓦长廊西接皓东堂、东接寿屏堂，三座门洞南北贯通。",
       "blender_position": [
         0.0,
         0.0,
         0.06
       ],
       "blender_camera_pos": [
-        0.0,
-        -24.5,
-        4.8
+        0,
+        -44.0,
+        9.8
       ],
       "blender_camera_target": [
-        0.0,
-        0.0,
-        6.2
+        0,
+        0,
+        5.4
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
-        "camera_ground_elevation_three_y": 0.06,
-        "camera_above_ground_m": 4.74,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "中山广场 · 分缝石铺与甬道",
-          "ground_z_blender": 0.06,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            0.0,
-            0.0,
-            0.22
-          ]
-        }
-      },
       "survey": {
         "id": 1,
         "match": "推定",
@@ -411,7 +388,17 @@
           0.0
         ],
         "offset_m": 0.0
-      }
+      },
+      "walk_pos": [
+        0,
+        0.09,
+        8
+      ],
+      "blender_walk_pos": [
+        0,
+        -8,
+        0.09
+      ]
     },
     {
       "id": "zhongshan_square",
@@ -1083,67 +1070,6 @@
       }
     },
     {
-      "id": "lakeside_teaching",
-      "name": "湖畔教学区",
-      "category": "teaching",
-      "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
-      "position": [
-        -191.0,
-        -0.065,
-        -94.715
-      ],
-      "camera_pos": [
-        -243.0001,
-        30.0,
-        -94.7148
-      ],
-      "camera_target": [
-        -191.0,
-        8.5,
-        -94.715
-      ],
-      "description": "机位面向逸仙湖东翼与湖东教学楼。沿湖岸向南可到新科学馆和兰溪湖，状元桥西端的岸边步道直通高一学堂，隔校道便是新综合教学楼。",
-      "blender_position": [
-        -191.0,
-        94.715,
-        -0.065
-      ],
-      "blender_camera_pos": [
-        -243.0001,
-        94.7148,
-        30.0
-      ],
-      "blender_camera_target": [
-        -191.0,
-        94.715,
-        8.5
-      ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "映波 · 逸仙湖",
-        "camera_ground_elevation_three_y": 0.143,
-        "camera_above_ground_m": 29.857,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "校园轮廓 · 近似边界",
-          "ground_z_blender": -0.065,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -191.0,
-            94.715,
-            0.16
-          ]
-        }
-      }
-    },
-    {
       "id": "north_living_teaching",
       "name": "北区教学生活区",
       "category": "residential",
@@ -1523,61 +1449,38 @@
       "name": "逸仙湖",
       "category": "lake",
       "zone": "zone_01_heritage_core",
-      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -247.391,
-        0.143,
-        -83.814
+        -200.268,
+        0.2,
+        -145.931
       ],
       "camera_pos": [
-        -247.3912,
-        42.0,
-        -11.8142
+        -254.0,
+        28.0,
+        -115.6
       ],
       "camera_target": [
-        -247.391,
-        0.143,
-        -83.814
+        -196.0,
+        3.0,
+        -145.9
       ],
-      "description": "位于文保中轴西侧的开阔湖泊（模型“逸仙湖”水域），湖面与石砌驳岸、曲岸及环湖校道相接，西望西区小湖与湖畔教学组团，东望纪中三层台地建筑群，是校园山水格局与慢行漫游的重要景观核。",
+      "description": "第31版确认图的46号水域，湖东岸紧贴图书馆，西岸校道可望向临水楼梯塔。",
       "blender_position": [
-        -247.391,
-        83.814,
-        0.143
+        -200.268,
+        145.931,
+        0.2
       ],
       "blender_camera_pos": [
-        -247.3912,
-        11.8142,
-        42.0
+        -254.0,
+        115.6,
+        28.0
       ],
       "blender_camera_target": [
-        -247.391,
-        83.814,
-        0.143
+        -196.0,
+        145.9,
+        3.0
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "庆龄广场及庭园",
-        "camera_ground_elevation_three_y": 0.329,
-        "camera_above_ground_m": 41.671,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "映波 · 逸仙湖",
-          "ground_z_blender": 0.143,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -247.391,
-            83.814,
-            0.303
-          ]
-        }
-      },
       "survey": {
         "id": 46,
         "match": "同名",
@@ -1585,8 +1488,23 @@
           -200.268,
           145.931
         ],
-        "offset_m": 77.968
-      }
+        "offset_m": 0.0,
+        "map_version": 31,
+        "footprints": [
+          630760445,
+          628947534
+        ]
+      },
+      "walk_pos": [
+        -230.5,
+        0.17,
+        -150.0
+      ],
+      "blender_walk_pos": [
+        -230.5,
+        150.0,
+        0.17
+      ]
     },
     {
       "id": "grade_one",
@@ -1718,30 +1636,30 @@
         208.588
       ],
       "camera_pos": [
-        -224.052,
-        21.0,
-        146.832
+        -214.153,
+        12.6,
+        140.867
       ],
       "camera_target": [
-        -216.34,
-        5.09,
-        174.804
+        -215.717,
+        4.79,
+        174.833
       ],
-      "description": "第 31 版总图的 22 号教学楼，由 v50 工程内保存的高二模型修订。正门朝向状元桥，门前步道接桥南端，正门设三级灰石台阶，两侧办公连廊参照高一的短翼、花窗与栏杆做法。",
+      "description": "大堂正门居中，面向状元桥。门前有三级灰石台阶，二楼朝桥一侧是办公室，院侧有带护栏的连通走廊。",
       "blender_position": [
         -216.954,
         -208.588,
         0.24
       ],
       "blender_camera_pos": [
-        -224.052,
-        -146.832,
-        21.0
+        -214.153,
+        -140.867,
+        12.6
       ],
       "blender_camera_target": [
-        -216.34,
-        -174.804,
-        5.09
+        -215.717,
+        -174.833,
+        4.79
       ],
       "survey": {
         "id": 22,
@@ -1754,15 +1672,15 @@
         "match": "推定"
       },
       "walk_pos": [
-        -216.271,
+        -215.647,
         0.25,
-        173.286
+        173.314
       ],
       "entrance": {
         "position": [
-          -216.34,
+          -215.717,
           0.59,
-          174.804
+          174.833
         ],
         "forward": [
           0.046,
@@ -1778,6 +1696,27 @@
           0.5899999737739563,
           0.4766666491826375,
           0.36333332459131873
+        ]
+      },
+      "blender_walk_pos": [
+        -215.647,
+        -173.314,
+        0.25
+      ],
+      "lobby": {
+        "level_m": 4.14,
+        "clear_width_m": 3.08,
+        "cross_gallery": [
+          [
+            -200.504,
+            4.14,
+            186.356
+          ],
+          [
+            -231.926,
+            4.14,
+            184.909
+          ]
         ]
       }
     },
@@ -2163,59 +2102,36 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
-        -292.0,
+        -225.55,
         0.61,
-        -107.0
+        -175.0
       ],
       "camera_pos": [
-        -306.0,
-        11.61,
-        -96.0
+        -207,
+        10.3,
+        -161.0
       ],
       "camera_target": [
-        -292.0,
+        -225.55,
         3.61,
-        -107.0
+        -175.0
       ],
-      "description": "逸仙湖西岸的小亭。由亭前向东可越过石岸望见湖畔教学楼，向西则接泳池一带的校道。亭址依据校友辨认与原有岸线复原。",
+      "description": "在逸仙湖西岸校道旁，隔湖可望图书馆。亭址沿第31版西岸示意校正。",
       "blender_position": [
-        -292.0,
-        107,
+        -225.55,
+        175.0,
         0.61
       ],
       "blender_camera_pos": [
-        -306.0,
-        96,
-        11.61
+        -207,
+        161.0,
+        10.3
       ],
       "blender_camera_target": [
-        -292.0,
-        107,
+        -225.55,
+        175.0,
         3.61
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 11.675,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 浣霞亭",
-          "ground_z_blender": 0.61,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -292.0,
-            107,
-            0.77
-          ]
-        }
-      },
       "survey": {
         "id": 34,
         "match": "推定",
@@ -2223,8 +2139,19 @@
           -218.21,
           179.939
         ],
-        "offset_m": 103.755
-      }
+        "offset_m": 8.847,
+        "map_version": 31
+      },
+      "walk_pos": [
+        -233,
+        0.16,
+        -174.3
+      ],
+      "blender_walk_pos": [
+        -233,
+        174.3,
+        0.16
+      ]
     },
     {
       "id": "wenchang_pavilion",
@@ -2677,61 +2604,38 @@
       "name": "图书馆",
       "category": "library",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -151.0,
-        0.22,
-        -134.0
+        -162.226,
+        0.32,
+        -148.166
       ],
       "camera_pos": [
-        -127.0,
-        43.22,
-        -104.0
+        -245.0,
+        22.8,
+        -151.0
       ],
       "camera_target": [
-        -145.8613,
-        15.7139,
-        -127.5767
+        -169.0,
+        8.6,
+        -153.0
       ],
-      "description": "早期的逸仙堂兼具礼堂和图书馆功能。今天的校园地图上，图书馆在旧址西侧独立成楼，连接湖边教学区与山脚林荫校道。",
+      "description": "图书馆紧贴湖的东岸。红砖外墙、连续横窗和临水楼梯塔连成一体，陆侧校道通往入口。",
       "blender_position": [
-        -151,
-        134,
-        0.22
+        -162.226,
+        148.166,
+        0.32
       ],
       "blender_camera_pos": [
-        -127.0,
-        104.0,
-        43.22
+        -245.0,
+        151.0,
+        22.8
       ],
       "blender_camera_target": [
-        -145.8613,
-        127.5767,
-        15.7139
+        -169.0,
+        153.0,
+        8.6
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 43.285,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 图书馆",
-          "ground_z_blender": 0.22,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -151,
-            134,
-            0.38
-          ]
-        }
-      },
       "survey": {
         "id": 6,
         "match": "同名",
@@ -2739,8 +2643,22 @@
           -162.226,
           148.166
         ],
-        "offset_m": 18.075
-      }
+        "offset_m": 0.0,
+        "map_version": 31,
+        "footprints": [
+          630760443
+        ]
+      },
+      "walk_pos": [
+        -145.447,
+        0.34,
+        -152.08
+      ],
+      "blender_walk_pos": [
+        -145.447,
+        152.08,
+        0.34
+      ]
     },
     {
       "id": "alumni_hall",
@@ -4191,7 +4109,7 @@
     },
     {
       "id": "tour_07_turn_to_lake",
-      "name": "拉升转向逸仙湖与湖畔",
+      "name": "俯瞰逸仙湖与图书馆",
       "time": 38.0,
       "duration_hint_s": 7.0,
       "position": [
@@ -4200,9 +4118,9 @@
         15.0
       ],
       "target": [
-        -235.0,
-        4.0,
-        -82.0
+        -190.0,
+        4.5,
+        -142.5
       ],
       "camera_pos": [
         -80.0,
@@ -4210,9 +4128,9 @@
         15.0
       ],
       "camera_target": [
-        -235.0,
-        4.0,
-        -82.0
+        -190.0,
+        4.5,
+        -142.5
       ],
       "blender_position": [
         -80.0,
@@ -4220,13 +4138,13 @@
         74.0
       ],
       "blender_target": [
-        -235.0,
-        82.0,
-        4.0
+        -190.0,
+        142.5,
+        4.5
       ],
       "ground_elevation_blender_z": 0.273,
       "height_above_ground_m": 73.727,
-      "description": "镜头自中轴向西南高空拉升转向，俯瞰逸仙湖湖面与湖畔现代教学楼群。"
+      "description": "镜头从文保中轴升起，望向逸仙湖及贴着东岸的图书馆。"
     },
     {
       "id": "tour_08_campus_panorama",
@@ -4271,10 +4189,10 @@
   "export_stats": {
     "zone_01_heritage_core.glb": {
       "path": "web_app/public/assets/zones/zone_01_heritage_core.glb",
-      "bytes": 18006380,
-      "size_mb": 17.172,
-      "size_mb_decimal": 18.006,
-      "faces": 1737525,
+      "bytes": 18156604,
+      "size_mb": 17.315,
+      "size_mb_decimal": 18.157,
+      "faces": 1749167,
       "objects": 190,
       "materials_count": 73,
       "draco_enabled": true,
@@ -4283,11 +4201,11 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 11165336,
-      "size_mb": 10.648,
-      "size_mb_decimal": 11.165,
-      "faces": 1284104,
-      "objects": 414,
+      "bytes": 11162276,
+      "size_mb": 10.645,
+      "size_mb_decimal": 11.162,
+      "faces": 1240100,
+      "objects": 401,
       "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -4295,10 +4213,10 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 6408276,
-      "size_mb": 6.111,
-      "size_mb_decimal": 6.408,
-      "faces": 294195,
+      "bytes": 6552824,
+      "size_mb": 6.249,
+      "size_mb_decimal": 6.553,
+      "faces": 290556,
       "objects": 244,
       "materials_count": 34,
       "draco_enabled": true,
@@ -4307,11 +4225,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 602520,
-      "size_mb": 0.575,
-      "size_mb_decimal": 0.603,
-      "faces": 155231,
-      "objects": 127,
+      "bytes": 604828,
+      "size_mb": 0.577,
+      "size_mb_decimal": 0.605,
+      "faces": 149569,
+      "objects": 122,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,
@@ -4389,6 +4307,14 @@
         "upper_plaza": 31.795,
         "stair_entrance": 31.795
       }
-    }
+    },
+    "gate_gallery_halls": [
+      "皓东堂",
+      "寿屏堂"
+    ],
+    "lakeside_library": [
+      6,
+      46
+    ]
   }
 }

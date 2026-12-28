@@ -1,4 +1,4 @@
-"""Remove older trees inside the rebuilt courtyards and hall footprints.
+"""Remove older trees inside the rebuilt courtyards, buildings and lake.
 
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
   --python scripts/clear-replaced-foliage.py -- input.glb output.glb
@@ -16,39 +16,60 @@ import bmesh
 import bpy
 
 
-# Blender X/Y stem centers, with complete tree triangle counts in the O13 export.
-# The first two stems lie in the v50 grade one courtyard. The rest are inside
-# the v31 senior hall outlines. The other foliage batches remain byte-identical.
+# Each O13 batch has an expected number of triangles to remove and exclusion
+# circles (Blender X, Y, radius) around the measured stem centers. Only stems in
+# the revised footprints are included. The union keeps overlapping crowns whole.
 TREES = {
-    'Foliage_凤凰木_-3_-1_0': (-310.46, -124.33, 152),
-    'Foliage_榕荫_-3_-1_0': (-298.70, -124.35, 154),
-    'Foliage_凤凰木_-2_2_0': (-225.541, 293.732, 152),
-    'Foliage_榕荫_-2_2_0': (-262.053, 320.425, 154),
-    'Foliage_木棉_-2_2_0': (-230.118, 291.126, 154),
-    'Foliage_木棉_-2_1_0': (-276.834, 206.779, 154),
+    'Foliage_凤凰木_-3_-1_0': (152, ((-310.460, -124.330, 4.0),)),
+    'Foliage_榕荫_-3_-1_0': (154, ((-298.700, -124.350, 4.0),)),
+    'Foliage_凤凰木_-2_2_0': (152, ((-225.541, 293.732, 4.0),)),
+    'Foliage_榕荫_-2_2_0': (154, ((-262.053, 320.425, 4.0),)),
+    'Foliage_木棉_-2_2_0': (154, ((-230.118, 291.126, 4.0),)),
+    'Foliage_木棉_-2_1_0': (923, (
+        (-276.834, 206.779, 4.0), (-173.688, 151.334, 4.0),
+        (-194.096, 185.340, 4.0), (-194.726, 174.345, 4.0),
+        (-197.602, 155.499, 4.0), (-219.351, 145.749, 4.0),
+    )),
+    'Foliage_榕荫_-2_1_0': (616, (
+        (-171.695, 140.523, 4.0), (-195.731, 192.166, 4.0),
+        (-161.244, 153.562, 4.25), (-163.220, 164.375, 4.0),
+    )),
+    'Foliage_小叶榕_-2_1_0': (154, ((-207.150, 150.110, 4.0),)),
+    'Foliage_香樟_-2_1_0': (461, (
+        (-175.597, 162.158, 4.0), (-180.825, 173.668, 4.0), (-188.047, 160.987, 4.0),
+    )),
+    'Foliage_木麻黄_-2_1_0': (154, ((-204.465, 167.592, 4.0),)),
+    'Foliage_木棉_-2_0_0': (307, ((-205.823, 124.767, 4.5), (-206.153, 118.161, 4.0))),
+    'Foliage_小叶榕_-2_0_0': (308, ((-212.118, 109.540, 4.0), (-216.922, 135.124, 4.0))),
+    'Foliage_榕荫_-2_0_0': (616, (
+        (-198.084, 103.127, 4.0), (-213.352, 129.788, 4.0),
+        (-211.542, 120.029, 4.25), (-198.884, 112.941, 5.5),
+    )),
+    'Foliage_黄槐_-2_0_0': (154, ((-223.335, 135.604, 5.5),)),
+    'Foliage_南洋杉_-2_0_0': (100, ((-216.661, 128.724, 4.0),)),
 }
-RADIUS_SQUARED = 16
 DRACO = 'KHR_draco_mesh_compression'
 
 
-def remove_tree(obj, x, y, expected_faces):
+def remove_trees(obj, expected_faces, circles):
     mesh = bmesh.new()
     try:
         mesh.from_mesh(obj.data)
+        disks = [(x, y, radius ** 2) for x, y, radius in circles]
         inside = set()
         for vertex in mesh.verts:
             world = obj.matrix_world @ vertex.co
-            if (world.x - x) ** 2 + (world.y - y) ** 2 < RADIUS_SQUARED:
+            if any((world.x - x) ** 2 + (world.y - y) ** 2 < r2 for x, y, r2 in disks):
                 inside.add(vertex)
-        selected = []
+        selected = 0
         for face in mesh.faces:
             count = sum(vertex in inside for vertex in face.verts)
             if count == len(face.verts):
-                selected.append(face)
+                selected += 1
             elif count:
                 raise ValueError(f'Tree separation boundary crosses a triangle in {obj.name}')
-        if len(selected) != expected_faces or len(selected) == len(mesh.faces):
-            raise ValueError(f'Unexpected tree face count in {obj.name}: {len(selected)}')
+        if selected != expected_faces or selected == len(mesh.faces):
+            raise ValueError(f'Unexpected tree face count in {obj.name}: {selected}')
         bmesh.ops.delete(mesh, geom=list(inside), context='VERTS')
         mesh.to_mesh(obj.data)
         obj.data.update()
@@ -69,8 +90,8 @@ def rebuild_batches(helpers, document, binary, node_indices, temporary):
     objects = {obj.name: obj for obj in bpy.context.scene.objects if obj.type == 'MESH'}
     if objects.keys() != TREES.keys():
         raise ValueError(f'Could not isolate the identified tree batches: {list(objects)}')
-    for name, (x, y, count) in TREES.items():
-        remove_tree(objects[name], x, y, count)
+    for name, (expected_faces, circles) in TREES.items():
+        remove_trees(objects[name], expected_faces, circles)
     bpy.ops.export_scene.gltf(
         filepath=str(cleaned), export_format='GLB', use_active_scene=True,
         export_cameras=False, export_lights=False, export_animations=False,
@@ -112,11 +133,15 @@ def replace_batches(document, binary, node_indices, rebuilt, payload):
         original = document['meshes'][node['mesh']]
         old_faces = sum(document['accessors'][item['indices']]['count'] // 3 for item in original['primitives'])
         new_faces = sum(document['accessors'][item['indices']]['count'] // 3 for item in replacement['primitives'])
-        if old_faces - new_faces != TREES[name][2]:
+        expected_faces, circles = TREES[name]
+        if old_faces - new_faces != expected_faces:
             raise ValueError(f'Triangle count changed unexpectedly in {name}')
+        kept_trees = node['extras']['merged_from'] - len(circles)
+        if kept_trees < 1:
+            raise ValueError(f'No trees remaining in {name}')
         document['meshes'][node['mesh']] = replacement
-        node['extras']['merged_from'] -= 1
-        print(f'{name}: {old_faces} → {new_faces} triangles')
+        node['extras']['merged_from'] = kept_trees
+        print(f'{name}: removed {len(circles)} trees and {expected_faces} triangles; kept {kept_trees} trees')
     length = len(binary) + len(payload)
     document['buffers'][0]['byteLength'] = length
     return pack('<I4s', length, b'BIN\0') + binary + payload
