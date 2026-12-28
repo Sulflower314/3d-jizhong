@@ -18,7 +18,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 
-SOUTH = 110.0
+SOUTH = 55.0
+SURVEY_START = 110.0
 NORTH = 472.0
 EDGE_MARGIN = 2.0
 GROUND = {
@@ -27,7 +28,7 @@ GROUND = {
     '庆龄广场及庭园',
     '校园路网 · 路缘石与行人过街线',
 }
-OLD_LAMPS = {10, 11, 12, 13, *range(104, 120), 121, 122, *range(124, 128)}
+OLD_LAMPS = {10, 11, 12, 13, 95, *range(104, 120), 121, 122, *range(124, 128)}
 TREE_BATCH = re.compile(r'^Foliage_.+_-(?:3|4|5)_[0-3]_0$')
 # A single old tree stands in the newly confirmed walking path.
 SLOPE_TREE = {'Foliage_黄槐_-3_1_0': Vector((-304.6,207.8))}
@@ -47,8 +48,16 @@ def west_limit(map_path, project):
         return min(left.x+(right.x-left.x)*(y-left.y)/(right.y-left.y)
                    for left, right in edges if min(left.y,right.y) <= y <= max(left.y,right.y)) - EDGE_MARGIN
 
-    rows = sorted({SOUTH, NORTH, *(point.y for point in world if SOUTH < point.y < NORTH)})
+    rows = sorted({SURVEY_START, NORTH, *(point.y for point in world if SURVEY_START < point.y < NORTH)})
+    # Taper into the retained southern ground, so the end of the crop has no
+    # transverse cut across the next area.
+    start_x = x_at(SOUTH)-135.0
     limits = []
+    for step in range(12):
+        t = step/12
+        y = SOUTH+(SURVEY_START-SOUTH)*t
+        progress = t*t*(3-2*t)
+        limits.append((y,start_x+(x_at(y)-start_x)*progress))
     for y in rows:
         limits.append((y, x_at(y)))
         # Vertices on the far side should not split straight west-side mesh strips.
