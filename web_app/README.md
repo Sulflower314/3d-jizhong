@@ -19,7 +19,8 @@ npm run build
 - 网页以上游 O13 Web 导出为底稿，包含男生宿舍三区精修。高一学堂、高二学堂和新综合教学楼使用 v50 校园工程的模型，补齐红砖、青绿瓦及细部材质。两座学堂正门均有三级台阶。高二正门面向状元桥，办公翼和连廊参照高一的做法。
 - 教学楼定位沿用 v50 场景 06 与第 31 版确认定位资料。小地图可开启 5 米间隔的等高线，使用迁移包提供的地形格网，适合查看区域起伏。场坪和桥面高程为网页模型使用的示意值。
 - 新科学馆按第 31 版的五个轮廓、兰溪湖边实拍和原有桥端位置重建。旧科学馆和知难堂沿确认图校正位置。主楼旁四座学堂的朝向已在渲染与步行碰撞层同步修正。
+- 书香园从高一学堂正门外广场向南布置，按现场照片复原月洞门、题名石、雕像庭院、青瓦廊亭和白石拱桥。香山书房保留独立地标。学生第一餐厅连同楼上宿舍按第31版轮廓与现场照片重建，入口朝哲生广场。第二餐厅沿相连轮廓建模。构件尺寸和宿舍层高为估计值。
 
 站内署名位于「设置 → 模型与资料来源」。
 
-修订资产的重建入口在 `scripts/rotate-heritage-halls.py`、`scripts/align-lake-north.py`、`scripts/export-v50-academies.py` 和 `scripts/export-terrain-contours.py`。
+修订资产的重建入口在 `scripts/rotate-heritage-halls.py`、`scripts/align-lake-north.py`、`scripts/export-v50-academies.py` 和 `scripts/export-terrain-contours.py`。`scripts/update-photo-landmarks.py` 将 Blender 导出的书香园、香山书房和两处餐厅坐标同步到网页地标。

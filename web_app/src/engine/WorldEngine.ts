@@ -21,7 +21,7 @@ import { PhysicsWorld } from './PhysicsWorld';
 import { PlayerController, type VirtualAction } from './PlayerController';
 import { SkyDome } from './SkyDome';
 import { WaterSurface } from './WaterSurface';
-import { resolveAssetUrl } from './assetUrl';
+import { CAMPUS_ASSET_REVISION, resolveAssetUrl } from './assetUrl';
 import { mergeStaticMeshes } from './mergeUtils';
 import {
   DEFAULT_TIME_OF_DAY,
@@ -46,14 +46,14 @@ export interface WorldEngineCallbacks {
 
 export const ZONE_ASSETS: Record<ZoneId, string> = {
   zone_01_heritage_core: resolveAssetUrl('assets/zones/zone_01_heritage_core.glb?rev=campus-v50'),
-  zone_02_campus_modern: resolveAssetUrl('assets/zones/zone_02_campus_modern.glb?rev=lanxi-north'),
-  zone_03_foliage: resolveAssetUrl('assets/zones/zone_03_foliage.glb?rev=lanxi-north'),
+  zone_02_campus_modern: resolveAssetUrl(`assets/zones/zone_02_campus_modern.glb?rev=${CAMPUS_ASSET_REVISION}`),
+  zone_03_foliage: resolveAssetUrl(`assets/zones/zone_03_foliage.glb?rev=${CAMPUS_ASSET_REVISION}`),
 };
 
-const COLLIDER_ASSET = resolveAssetUrl('assets/colliders/campus_collider.glb?rev=lanxi-north');
-const ACADEMIES_ASSET = resolveAssetUrl('assets/zones/academies_v50.glb?rev=lanxi-north');
-const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl('assets/colliders/academies_v50_collider.glb?rev=lanxi-north');
-const LANDMARKS_ASSET = resolveAssetUrl('assets/landmarks.json?rev=lanxi-north');
+const COLLIDER_ASSET = resolveAssetUrl(`assets/colliders/campus_collider.glb?rev=${CAMPUS_ASSET_REVISION}`);
+const ACADEMIES_ASSET = resolveAssetUrl(`assets/zones/academies_v50.glb?rev=${CAMPUS_ASSET_REVISION}`);
+const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl(`assets/colliders/academies_v50_collider.glb?rev=${CAMPUS_ASSET_REVISION}`);
+const LANDMARKS_ASSET = resolveAssetUrl(`assets/landmarks.json?rev=${CAMPUS_ASSET_REVISION}`);
 const DRACO_PATH = resolveAssetUrl('draco/');
 const DOWNLOAD_SIZE_ESTIMATES: Record<string, number> = {
   [ZONE_ASSETS.zone_01_heritage_core]: 18_024_944,

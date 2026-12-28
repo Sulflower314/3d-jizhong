@@ -21,6 +21,7 @@ PALETTE = {
     'mortar': ('砖缝', '#b4877b', .88),
     'stone': ('浅灰石基', '#9d9f98', .78),
     'cream': ('米白横带与檐底', '#dfd5bb', .72),
+    'timber': ('檐底浅金木椽', '#b49465', .79),
     'window': ('深蓝灰玻璃', '#355568', .35),
     'frame': ('深色窗框与百叶', '#373733', .72),
     'roof': ('绿色琉璃坡屋面', '#346950', .52),
@@ -286,39 +287,86 @@ def wing(visible, collision, frame, levels, entrance=None):
     roof(visible, frame, walls_top, rise=2.48 if levels == 3 else 2.92)
 
 
+def clock_face(visible, a, b, top, has_window):
+    axis = (b-a).normalized()
+    normal = Vector((axis.y, -axis.x))
+    half_width = (b-a).length / 2
+    center = (a+b) * .5
+    height = top - 2.65
+    radius = min(1.37, half_width * .55)
+
+    def point(x, z, depth):
+        xy = center + axis*x + normal*depth
+        return xy.x, xy.y, z
+
+    def panel(left, right, low, high, depth, surface):
+        visible.face([point(x, z, depth) for x, z in ((left, low), (right, low), (right, high), (left, high))], surface)
+
+    def dial(size, depth, surface):
+        visible.face([point(size*cos(angle), height+size*sin(angle), depth)
+                      for angle in (2*pi*i/40 for i in range(40))], surface)
+
+    def mark(inner, outer, angle, half, surface='frame'):
+        c, s = cos(angle), sin(angle)
+        visible.face([point(distance*c - width*s, height+distance*s + width*c, .125)
+                      for distance, width in ((inner,-half), (outer,-half), (outer,half), (inner,half))], surface)
+
+    border = radius + .17
+    panel(-border, border, height-border, height+border, .060, 'cream')
+    dial(radius, .076, 'frame')
+    dial(radius-.04, .092, 'clock')
+    dial(radius*.47, .105, 'timber')
+    for hour in range(12):
+        mark(radius*.72, radius*.88, 2*pi*hour/12, .029)
+    mark(-.13, radius*.69, 1.94, .045)
+    mark(-.10, radius*.51, 2.41, .053)
+
+    upper, lower = top-4.77, PLATFORM+3.18
+    band = .21
+    for z in (lower-band, upper):
+        panel(-half_width, half_width, z, z+band, .037, 'cream')
+    glass = min(1.55, half_width*.65)
+    for x in (-glass, glass):
+        panel(x-band/2, x+band/2, PLATFORM+1.06, upper+band, .041, 'cream')
+    if has_window:
+        panel(-glass+.09, glass-.09, lower, upper, .052, 'frame')
+        row_height = (upper-lower)/10
+        col_width = (2*glass-.22)/4
+        for row in range(10):
+            for column in range(4):
+                left = -glass+.11+column*col_width
+                bottom = lower+row*row_height
+                panel(left+.033, left+col_width-.033, bottom+.043, bottom+row_height-.043, .073, 'window')
+        panel(-glass+.21, glass-.21, PLATFORM+1.06, lower-.55, .057, 'frame')
+
+
 def clock_tower(visible, collision, frame, transform):
     top = PLATFORM + MAIN_LEVELS * STOREY + 1.55
     outline = frame.rect(frame.length, frame.depth)
     visible.prism(outline, -.36, PLATFORM+1.06, 'stone')
-    visible.prism(outline, PLATFORM+1.06, top, 'brick_dark')
+    visible.prism(outline, PLATFORM+1.06, top, 'brick')
     collision.prism(outline, -.36, top, 'brick')
-    face_index = min(range(4), key=lambda i: (transform @ ((outline[i]+outline[(i+1) % 4])*.5).to_3d()).y)
-    a, b = outline[face_index], outline[(face_index + 1) % 4]
-    axis = (b-a).normalized()
-    normal = Vector((axis.y, -axis.x))
-    face_center = (a+b)*.5+normal*.045
-    height = top-2.42
-
-    def dial(radius, offset, surface):
-        origin = face_center + normal * offset
-        loop = []
-        for step in range(28):
-            angle = 2*pi*step / 28
-            point = origin + axis * (radius*cos(angle))
-            loop.append((point.x, point.y, height+radius*sin(angle)))
-        visible.face(loop, surface)
-
-    dial(1.14, .025, 'frame')
-    dial(1.03, .036, 'clock')
-    point = face_center + normal*.093
-    strip = .054
-    for end_x, end_z in ((-.39, .43), (.49, .33)):
-        reachable = point + axis*end_x
-        lhs, rhs = point-axis*strip, point+axis*strip
-        visible.face(((lhs.x,lhs.y,height-strip), (rhs.x,rhs.y,height-strip),
-                      (reachable.x,reachable.y,height+end_z+.035),
-                      (reachable.x,reachable.y,height+end_z-.035)), 'frame')
+    edges = list(zip(outline, outline[1:] + outline[:1]))
+    centers = [transform @ ((a+b)*.5).to_3d() for a, b in edges]
+    lake = min(range(4), key=lambda i: centers[i].y)
+    entry = min(((lake-1)%4, (lake+1)%4), key=lambda i: centers[i].x)
+    clock_face(visible, *edges[lake], top, has_window=False)
+    clock_face(visible, *edges[entry], top, has_window=True)
     roof(visible, frame, top, rise=1.93, tower=True)
+    for a, b in edges:
+        delta = b-a
+        outward = Vector((delta.y, -delta.x)).normalized()
+        rafters = max(5, round(delta.length/.39))
+        for i in range(rafters+1):
+            foot = a.lerp(b, i/rafters)
+            beam(visible, foot-outward*.05, foot+outward*.66, .06, top-.39, top-.26, 'timber')
+    for corner in outline:
+        direction = (corner-frame.center).normalized()
+        tip = corner + direction*.96
+        end = tip + direction*.15
+        beam(visible, tip-direction*.33, tip, .085, [top+.15, top+.32, top+.32, top+.15],
+             [top+.29, top+.47, top+.47, top+.29], 'ridge')
+        beam(visible, tip, end, .074, top+.31, top+.58, 'ridge')
 
 
 def approach(mesh, bridge_end, bridge_axis, entrance, through):

@@ -1,6 +1,6 @@
 import { Map, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { resolveAssetUrl } from '../engine/assetUrl';
+import { CAMPUS_ASSET_REVISION, resolveAssetUrl } from '../engine/assetUrl';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useAppStore } from '../store/useAppStore';
 import type { Landmark, Pose2D } from '../types';
@@ -59,7 +59,7 @@ export function Minimap() {
     if (!loadMap || mapImage) return;
     const image = new Image();
     image.onload = () => setMapImage(image);
-    image.src = resolveAssetUrl('assets/minimap_bg.png?rev=lanxi-north');
+    image.src = resolveAssetUrl(`assets/minimap_bg.png?rev=${CAMPUS_ASSET_REVISION}`);
     return () => {
       image.onload = null;
     };

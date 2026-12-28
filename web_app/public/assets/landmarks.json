@@ -1786,61 +1786,38 @@
       "name": "书香园",
       "category": "garden",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -274.0,
-        0.38,
-        247.0
+        -272.089,
+        0.77,
+        195.25
       ],
       "camera_pos": [
-        -277.0,
-        24.38,
-        229.0
+        -269.707,
+        8.9,
+        178.822
       ],
       "camera_target": [
-        -274.0,
-        0.78,
-        247.0
+        -272.089,
+        2.12,
+        195.25
       ],
-      "description": "从圆形树坛广场向西南，初中学堂与高一学堂之间的绿荫深处便是书香园。水池、亭子与低矮的书房围合出课间休憩空间，向北可以望见横过兰溪湖的状元桥。",
+      "description": "从高一学堂正门外广场往南看，题名石后是红墙月洞门。进门可上三级石阶到雕像庭院和绿瓦廊亭，西侧水池上设白石拱桥。",
       "blender_position": [
-        -274,
-        -247,
-        0.38
+        -272.089,
+        -195.25,
+        0.77
       ],
       "blender_camera_pos": [
-        -277,
-        -229,
-        24.38
+        -269.707,
+        -178.822,
+        8.9
       ],
       "blender_camera_target": [
-        -274,
-        -247,
-        0.78
+        -272.089,
+        -195.25,
+        2.12
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 香山书房 · 细部",
-        "camera_ground_elevation_three_y": 4.4547,
-        "camera_above_ground_m": 19.925,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 书香园",
-          "ground_z_blender": 0.38,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -274,
-            -247,
-            0.54
-          ]
-        }
-      },
       "survey": {
         "id": 20,
         "match": "同名",
@@ -1848,69 +1825,57 @@
           -293.254,
           -207.166
         ],
-        "offset_m": 44.243
-      }
+        "offset_m": 24.289,
+        "map_version": 31
+      },
+      "walk_pos": [
+        -269.772,
+        0.42,
+        189.726
+      ],
+      "blender_walk_pos": [
+        -269.772,
+        -189.726,
+        0.42
+      ]
     },
     {
       "id": "xiangshan_reading",
       "name": "香山书房",
       "category": "library",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -271.0,
-        0.34,
-        224.0
+        -281.329,
+        0.44,
+        229.425
       ],
       "camera_pos": [
-        -259.0,
-        12.34,
-        214.0
+        -260.031,
+        12.7,
+        227.326
       ],
       "camera_target": [
-        -271.0,
-        3.34,
-        224.0
+        -281.329,
+        1.79,
+        229.425
       ],
-      "description": "香山是中山的旧称。书房临书香园水池而建，低矮瓦顶下留出遮阳外廊，面向红柱水亭，是南岸学堂之间的阅读与休憩节点。",
+      "description": "在高一学堂南侧、高二学堂西侧的书香园一带。园内有水池、白石拱桥和临水阅读廊。",
       "blender_position": [
-        -271,
-        -224,
-        0.34
+        -281.329,
+        -229.425,
+        0.44
       ],
       "blender_camera_pos": [
-        -259,
-        -214,
-        12.34
+        -260.031,
+        -227.326,
+        12.7
       ],
       "blender_camera_target": [
-        -271,
-        -224,
-        3.34
+        -281.329,
+        -229.425,
+        1.79
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 学堂南园步道",
-        "camera_ground_elevation_three_y": 0.184,
-        "camera_above_ground_m": 12.156,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 香山书房",
-          "ground_z_blender": 0.34,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -271,
-            -224,
-            0.5
-          ]
-        }
-      },
       "survey": {
         "id": 21,
         "match": "同名",
@@ -1918,69 +1883,67 @@
           -280.426,
           -229.126
         ],
-        "offset_m": 10.729
-      }
+        "offset_m": 0.951,
+        "map_version": 31
+      },
+      "walk_pos": [
+        -269.548,
+        0.56,
+        233.194
+      ],
+      "blender_walk_pos": [
+        -269.548,
+        -233.194,
+        0.56
+      ]
     },
     {
       "id": "waterside_pavilion",
       "name": "红柱水亭",
       "category": "pavilion",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -267.75,
-        1.22,
-        247.0
+        -282.248,
+        0.78,
+        201.204
       ],
       "camera_pos": [
-        -275.75,
-        9.22,
-        238.0
+        -280.957,
+        6.8,
+        192.298
       ],
       "camera_target": [
-        -267.75,
-        4.22,
-        247.0
+        -282.248,
+        2.13,
+        201.204
       ],
-      "description": "香山书房旁的水亭以灰石方墩架在水面上，朱柱和彩梁托起四角翠瓦亭顶。沿深色木栏旁的曲廊可以回到南园。校友特意区分了这座书香园小亭和田径场南面的丹心亭。",
+      "description": "位于书香园池畔。朱柱和彩梁托起青绿瓦顶，深色花栏围住临水的亭台。",
       "blender_position": [
-        -267.75,
-        -247,
-        1.22
+        -282.248,
+        -201.204,
+        0.78
       ],
       "blender_camera_pos": [
-        -275.75,
-        -238,
-        9.22
+        -280.957,
+        -192.298,
+        6.8
       ],
       "blender_camera_target": [
-        -267.75,
-        -247,
-        4.22
+        -282.248,
+        -201.204,
+        2.13
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 书香园",
-        "camera_ground_elevation_three_y": 0.38,
-        "camera_above_ground_m": 8.84,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 红柱水亭",
-          "ground_z_blender": 1.22,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -267.75,
-            -247,
-            1.38
-          ]
-        }
-      }
+      "walk_pos": [
+        -282.004,
+        0.97,
+        199.522
+      ],
+      "blender_walk_pos": [
+        -282.004,
+        -199.522,
+        0.97
+      ]
     },
     {
       "id": "new_science_hall",
@@ -2003,7 +1966,7 @@
         8.24,
         58.017
       ],
-      "description": "位于状元桥北侧较高的场坪。馆舍按五处平面轮廓和兰溪湖实拍校对，采用红砖、绿瓦、米白檐带和钟塔，桥北端经坡道接架空入口。",
+      "description": "位于状元桥北侧较高的场坪。馆舍按第31版的五处轮廓和兰溪湖实拍校对。红砖钟塔有青绿翘檐、相邻两面钟盘和高竖窗，桥北端经坡道接入口。",
       "blender_position": [
         -180.016,
         -58.017,
@@ -3261,6 +3224,117 @@
       }
     },
     {
+      "id": "student_canteen_one",
+      "name": "学生第一餐厅",
+      "category": "dining",
+      "zone": "zone_02_campus_modern",
+      "position": [
+        -135.998,
+        0.28,
+        -331.027
+      ],
+      "blender_position": [
+        -135.998,
+        331.027,
+        0.28
+      ],
+      "camera_pos": [
+        -188.438,
+        16,
+        -350.268
+      ],
+      "blender_camera_pos": [
+        -188.438,
+        350.268,
+        16
+      ],
+      "camera_target": [
+        -151.213,
+        9,
+        -320.222
+      ],
+      "blender_camera_target": [
+        -151.213,
+        320.222,
+        9
+      ],
+      "walk_pos": [
+        -155.263,
+        -0.2,
+        -320.192
+      ],
+      "blender_walk_pos": [
+        -155.263,
+        320.192,
+        -0.2
+      ],
+      "zone_asset": "assets/zones/academies_v50.glb",
+      "description": "面向哲生广场，宽石阶通向入口柱廊。餐厅是红砖和大格窗立面，上方男生宿舍有三排可见的连续阳台。",
+      "survey": {
+        "id": 56,
+        "map_version": 31,
+        "footprints": [
+          630760479,
+          630760481
+        ]
+      }
+    },
+    {
+      "id": "student_canteen_two",
+      "name": "学生第二餐厅",
+      "category": "dining",
+      "zone": "zone_02_campus_modern",
+      "position": [
+        -135.527,
+        0.28,
+        -252.098
+      ],
+      "blender_position": [
+        -135.527,
+        252.098,
+        0.28
+      ],
+      "camera_pos": [
+        -100.579,
+        12,
+        -242.747
+      ],
+      "blender_camera_pos": [
+        -100.579,
+        242.747,
+        12
+      ],
+      "camera_target": [
+        -119.511,
+        5,
+        -241.06
+      ],
+      "blender_camera_target": [
+        -119.511,
+        241.06,
+        5
+      ],
+      "walk_pos": [
+        -150.494,
+        -0.2,
+        -255.388
+      ],
+      "blender_walk_pos": [
+        -150.494,
+        255.388,
+        -0.2
+      ],
+      "zone_asset": "assets/zones/academies_v50.glb",
+      "description": "位于生活区，紧邻学生第一餐厅。",
+      "survey": {
+        "id": 55,
+        "map_version": 31,
+        "footprints": [
+          630760480
+        ]
+      }
+    },
+    {
       "id": "third_canteen",
       "name": "第三饭堂",
       "category": "dining",
@@ -4106,11 +4180,11 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 11169596,
-      "size_mb": 10.652,
-      "size_mb_decimal": 11.17,
-      "faces": 1352142,
-      "objects": 433,
+      "bytes": 11167984,
+      "size_mb": 10.651,
+      "size_mb_decimal": 11.168,
+      "faces": 1334414,
+      "objects": 426,
       "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -4130,11 +4204,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 604840,
-      "size_mb": 0.577,
-      "size_mb_decimal": 0.605,
-      "faces": 163563,
-      "objects": 137,
+      "bytes": 603864,
+      "size_mb": 0.576,
+      "size_mb_decimal": 0.604,
+      "faces": 160751,
+      "objects": 133,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,
@@ -4178,6 +4252,12 @@
       1.023,
       2.065,
       1.042
+    ],
+    "photo_landmarks": [
+      20,
+      21,
+      55,
+      56
     ]
   }
 }

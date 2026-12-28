@@ -1,4 +1,4 @@
-"""Align the two retained halls, and remove the overlapping O13 placeholders."""
+"""Align the two retained halls and remove the O13 geometry replaced by the v50 export."""
 
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -15,7 +15,9 @@ BASELINES = {
 }
 # V31 location anchors 58 and 43, translated from the O13 scene into Three X/Y/Z.
 SHIFTS = {'初静堂': (26.845, 0, -53.317), '科学馆': (27.588, 0, -33.356)}
-REPLACED = re.compile(r'^(?:(?:新华学堂|艺术楼|O6 · 新科学馆)(?:$| · )|Foliage_新华学堂_)')
+REPLACED = re.compile(
+    r'^(?:(?:新华学堂|艺术楼|O6 · (?:新科学馆|书香园(?:林径)?|香山书房|红柱水亭))(?:$| · )|Foliage_新华学堂_)'
+)
 
 
 def read_helpers():
