@@ -356,7 +356,9 @@ def apply_2026_patches(scene):
         _patch_hill(hall, mountain, ground, road, depsgraph)
         _patch_plaza(north, shore, ground, road, depsgraph)
         depsgraph.update()
-        return _campus(scene, depsgraph, ground, north, _find(collections, "12  湖畔"))
+        survey = _campus(scene, depsgraph, ground, north, _find(collections, "12  湖畔"))
+        survey.info["geometry"]["o12"] = _grandstand(scene, depsgraph, ground)
+        return survey
 
 
 def render_minimap_bg(scene, world_bounds, out_path, *, view=None):
@@ -2068,3 +2070,440 @@ def _verify_lanxi(scene,dg,survey,terrain):
     survey.info["south_bank"].update(checked_sections=12, step_rise_m=.16, dry_landings=4)
     print("[O11] 四臂中心及两侧共 12 条通行断面通过，末级外实岸 ≥1m")
 
+# O12 · 2010.12 扩建二期看台。D 轴中点为平面原点，+X 向场内，+Y 向北。
+# 柱表从 hunningtu 柱结构平面 (-3128088.67,248838.93) 起算，单位 mm 转 m。
+OLD_STAND = {
+    "西看台 · 红砖后厅与台阶", "西看台 · 分区座席与护栏",
+    "西看台 · 挑篷桁架与立柱", "西看台 · 象牙白分跨顶棚",
+    "看台细部 · 弧梁、交叉斜撑与檐槽",
+    *(f"看台细部 · 第 {i:02} 区 · 组合座椅" for i in range(1, 9)),
+}
+STAND_GRID = (-43, -41, -31, -29, -19, -17, -7, -5, 5, 7, 17, 19, 29, 31, 41, 43)
+STAND_ROWS = (.30, .70, 1.10, 1.50, 1.95, 2.40, 2.85, 3.35, 3.85, 4.35,
+              4.85, 5.35, 5.90, 6.45, 7., 7.55, 8.10, 8.65, 9.20, 9.75)
+STAND_VIP = ((0, 1.), (2.6, 1.85), (4.1, 2.7), (5.6, 3.55))
+STAND_ROOFS = ((-45, -30, 14.2), (-31, -18, 16.2), (-19, 19, 18.2),
+               (18, 31, 16.2), (30, 45, 14.2))
+PALETTE.update({
+    "清水砼": (.48, .50, .48), "墙灰": (.105, .129, .14),
+    "席红": (.71, .072, .048), "席橙": (.94, .245, .055), "贵宾绛": (.39, .023, .035),
+    "浅翠压型板": (.25, .555, .446), "板肋": (.14, .36, .301),
+    "屋架": (.69, .74, .73), "弦杆": (.165, .243, .252),
+    "不锈钢": (.47, .55, .58), "室内跑道": (.405, .084, .048),
+})
+
+
+def _member(group, color, a, b, width, height=None):
+    """任意方向实心矩形钢管，宽度沿水平面内的法线。"""
+    axis = (Vector(b) - Vector(a)).normalized()
+    u = axis.cross(Vector((0, 0, 1)))
+    if u.length < 1e-6:
+        u = Vector((1, 0, 0))
+    u.normalize()
+    v = axis.cross(u) * ((height or width) / 2)
+    u *= width / 2
+    group.loft(color, [[Vector(p) + offset for offset in (-u-v, u-v, u+v, -u+v)]
+                       for p in (a, b)])
+
+
+def _stand_base(body, finish):
+    # 西侧既有支路斜伸入场地。保留原路面、路肩和地下体，支路上方用转换梁。
+    # 60 m 直道两头各留 10 m，面层跨过支路，不向下穿入其 0.107 m 路面。
+    # 保留田径场原有整片砂岩基面 (x >= -115, z=-.061…+.018)，分设下部筏板和面层。
+    body.box("清水砼", -2, 0, 9.8, 86.6, -1.4, -.062)
+    body.box("清水砼", -2, 0, 9.8, 86.6, .019, .08)
+    for a, b in ((-43.3, -20.1), (-11, 43.3)):
+        body.box("清水砼", -11.2, (a+b)/2, 8.6, b-a, -1.4, -.062)
+        body.box("清水砼", -12.41, (a+b)/2, 6.18, b-a, -.062, .019)
+        body.box("清水砼", -11.2, (a+b)/2, 8.6, b-a, .019, .115)
+    body.box("室内跑道", -10.2, 0, 5.4, 80, .115, .145)
+    for i in range(5):
+        finish.box("白线", -7.8-i*1.2, 0, .047, 80, .145, .151)
+    for y in (-30, 30):
+        finish.box("白线", -10.2, y, 4.84, .065, .145, .152)
+
+    for x, top, w in ((-15.2, 9.75, .65), (-13.2, 8.1, .65), (-7.2, 4.35, .5), (0, .3, .5)):
+        for i, y in enumerate(STAND_GRID):
+            if not x and abs(y) not in (7, 19, 31, 43):
+                continue
+            transfer = x and y in (-19, -17)
+            foot = .115 if x else .08
+            # C 轴柱头在第十排前沿向后收，避免出现在第九排座面上。
+            if x == -7.2:
+                body.box("清水砼", x, y, w, w, 2.95 if transfer else foot, 3.54)
+                body.box("清水砼", x-.25, y, w, w, 3.54, top)
+            else:
+                body.box("清水砼", x if x else -.25, y, w, w, 2.95 if transfer else foot, top)
+            if x and i:
+                prev = STAND_GRID[i-1]
+                # 主席台下 C 轴梁降低，避开 3.55 m 台面。
+                h = 3.34 if x == -7.2 and abs((prev+y)/2) < 10 else top-.24
+                beam_x = x-.25 if x in (-15.2, -7.2) else x
+                body.box("清水砼", beam_x, (prev+y)/2, .38, y-prev, h-.5, h)
+        if x:
+            for y in (-20.6, -10.5):
+                body.box("清水砼", x, y, .6, .6, .115, 2.95)
+            body.box("清水砼", x, -15.55, .62, 10.7, 2.95, 3.44)
+    for y in STAND_GRID:
+        _member(body, "清水砼", (-7.2, y, 3.46), (-15.2, y, 8.78), .32, .45)
+        # 梁端牛腿
+        for x, z in ((-15.2, 9.75), (-13.2, 8.10)):
+            body.box("清水砼", x, y, .85, .82, z-.36, z)
+
+    # 首层小卖铺、器械室、监控室、办公室和卫生间。±12 m 两处行人通道留空。
+    for a, b in ((-43, -31), (-31, -20.3), (-9.9, 4), (4, 9.9), (14.1, 30), (30, 36), (36, 43)):
+        mid = (a+b)/2
+        for y in (a+.09, b-.09):
+            body.box("墙灰", -5.63, y, 2.54, .18, .08, 2.15)
+            body.box("墙灰", -5.73, y, 1.38, .18, 2.15, 2.56)
+        body.box("墙灰", -4.45, mid, .18, b-a-.36, .08, 2.15)
+        # 面向柱廊的玻璃带和双扇门与墙体分开封口。
+        door = a+1.9
+        for left, right in ((a+.18, door-.8), (door+.8, b-.18)):
+            c = (left+right)/2
+            for low, high in ((.08, .92), (2.22, 3.18)):
+                body.box("墙灰", -6.81, c, .18, right-left, low, high)
+            body.box("窗", -6.81, c, .10, right-left, .92, 2.22)
+            count = math.ceil((right-left)/1.22)
+            for j in range(count+1):
+                finish.box("银白", -6.9, left+(right-left)*j/count, .07, .045, .91, 2.23)
+        body.box("墙灰", -6.81, door, .18, 1.6, 2.22, 3.18)
+        for s in (-1, 1):
+            body.box("铁青", -6.81, door+s*.4, .12, .8, .08, 2.22)
+            finish.box("灰蓝玻璃", -6.88, door+s*.4, .02, .68, .96, 2.10)
+            finish.box("银白", -6.92, door+s*.09, .07, .03, .8, 1.26)
+
+
+def _stand_deck(body, stairs, trim):
+    rows = [(i*.8, z) for i, z in enumerate(STAND_ROWS)]
+
+    def flight(landings):
+        # 逐排分级，最后一级与下一排齐平。保留每级独立水平踏面。
+        path = []
+        for (x, z), (end, high) in pairwise(landings):
+            n = math.ceil((high-z)/.168)
+            path.extend((x+(end-x)*i/n, z+(high-z)*i/n) for i in range(n))
+        path.append(landings[-1])
+        return path
+
+    def slab(dst, a, b, profile, color):
+        # J13/J14 折板沿纵向拉伸。只封一圈底面，避免踏步内部的重叠立面。
+        contour = []
+        for (d, z), (end, _) in pairwise(profile + [(17.2, 0)]):
+            contour.extend([(-d, z), (-end, z)])
+        underside = [(x if i in (0, len(contour)-1) else x-.125, max(.08, z-.2))
+                     for i, (x, z) in enumerate(contour)]
+        dst.loft(color, [[(x, y, z) for x, z in contour+underside[::-1]] for y in (a, b)])
+
+    walk = flight([(-.56, .08)] + rows)[1:]
+    vip_walk = flight([(-.55, .08), (.90, 1.), (2.6, 1.85), (4.1, 2.70),
+                       (5.6, 3.55), (7.6, 4.85)])[1:]
+    # 主席台后 4.85 m 横廊将两条边梯接到中线梯，避免上层座位占到边梯。
+    center = flight(rows[10:])
+    slab(stairs, -.8, .8, list(STAND_VIP)+[(7.1, 4.85)]+center[1:], "花岗岩")
+    body.box("墙灰", -.12, 0, .24, 17.1, .08, .8)
+    trim.box("浅金黄", .01, 0, .02, 17.1, .67, .73)
+    for d, z in center[1:]:
+        trim.box("浅金黄", -d-.025, 0, .05, 1.5, z, z+.007)
+    for sign in (-1, 1):
+        for a, b, profile in ((.8, 8.55, list(STAND_VIP)+[(7.1, 4.85)]+rows[11:]),
+                              (8.55, 10, vip_walk+rows[11:]), (10, 14.05, rows[7:]),
+                              (14.05, 15.65, walk), (15.65, 26.75, rows),
+                              (26.75, 28.4, walk), (28.4, 41.7, rows), (41.7, 43.3, walk)):
+            left, right = sorted((sign*a, sign*b))
+            is_walk = profile is walk or a == 8.55
+            slab(stairs if is_walk else body, left, right, profile, "浅灰" if is_walk else "清水砼")
+            if is_walk:
+                for d, z in (walk if profile is walk else vip_walk)[1:]:
+                    trim.box("浅金黄", -d-.025, (left+right)/2, .05, b-a-.08, z, z+.007)
+        # 步行入口两侧承重墙，入口净高 3.15 m。
+        for y in (10.09, 13.96):
+            body.box("墙灰", -6.13, sign*y, 1.06, .18, .08, 3.15)
+    return ((walk, (14.85, 27.575, 42.3), 17.2), (vip_walk, (9.275,), 8.8), (center, (0,), 17.2))
+
+
+def _stand_seating(seats, trim):
+    # 座位层只绘出半场。每项为首座外边线到中线的距离及座数，节距 550 mm。
+    side = [(41.65, 24), (26.7, 20)]
+    blocks = ([side]*7 + [side+[(13.85, 7)]]*2 + [side]*2 + [side+[(14, 24)]]*4 + [
+        [(41.1, 23), (26.7, 20), (14, 24)],
+        [(39.3, 14), (30.55, 2), (26.7, 13), (18.55, 2), (14, 11), (6.55, 2), (4.65, 7)],
+        [(39.85, 14), (26.7, 12), (14, 11), (4.1, 6)],
+        [(39.85, 13), (26.15, 10), (14, 10), (3.55, 5)],
+        [(38.75, 10), (25.6, 8), (14, 9), (3., 4)],
+    ])
+    ordinary = vip = 0
+    for row, (z, parts) in enumerate(zip(STAND_ROWS, blocks, strict=True)):
+        for edge, n in parts:
+            for s in (-1, 1):
+                for j in range(n):
+                    y = s*(edge-.275-j*.55)
+                    x = -.8*row-.49
+                    color = "席橙" if (abs(y) < 14 or abs(y) > 28) ^ (row in (4, 10, 15)) else "席红"
+                    # 一体成型无靠背座壳；下部收分的座墩直接承于踏板。
+                    seats.loft(color, [[(*p, h) for p in _rect(x, y, w, d)]
+                                       for w, d, h in ((.32, .42, z), (.45, .52, z+.16),
+                                                       (.45, .52, z+.205))])
+                    ordinary += 1
+    for i, ((d, z), count) in enumerate(zip(STAND_VIP, (17, 17, 19, 19))):
+        x = -(2.6, 4.1, 5.6, 7.1)[i]+.55
+        for j in range(count):
+            y = -8.1 + .9*j
+            seats.box("铁青", x, y, .36, .43, z, z+.34)
+            seats.box("贵宾绛", x, y, .6, .65, z+.34, z+.46)
+            _member(seats, "贵宾绛", (x-.25, y, z+.46), (x-.34, y, z+.93), .65, .105)
+            vip += 1
+        length = 15.4 if count == 17 else 17.1
+        mid = -8.55+length/2
+        trim.box("深木", x+.61, mid, .28, length, z+.71, z+.78)
+        trim.box("贵宾绛", x+.73, mid, .04, length, z+.39, z+.71)
+        for j in range(9):
+            trim.box("铁青", x+.61, mid+length*(j-4)/8.3, .18, .06, z, z+.71)
+    if (ordinary, vip) != (2000, 72):
+        raise RuntimeError(f"座位表不匹配 {ordinary}+{vip}")
+
+
+
+def _stand_rails(trim):
+    def rail(a, b, n):
+        a, b = Vector(a), Vector(b)
+        for h in (.28, .51, .74, 1.04):
+            dz = Vector((0, 0, h))
+            _member(trim, "不锈钢", a+dz, b+dz, .055 if h > 1 else .028)
+        shift = (b-a).xy.normalized()*.03
+        for j in range(n+1):
+            x, y, z = a.lerp(b, j/n)
+            for s in (-1, 1):
+                trim.box("弦杆", x+s*shift.x, y+s*shift.y, .023, .023, z, z+1.04)
+
+    rail((-17.11, -43.2, 9.75), (-17.11, 43.2, 9.75), 72)
+    rail((-.07, -8.5, 1), (-.07, 8.5, 1), 14)
+    for s in (-1, 1):
+        rail((-5.67, 10.05*s, 3.35), (-5.67, 14*s, 3.35), 4)
+        for a, b in ((15.7, 26.7), (28.45, 41.65)):
+            rail((-.06, s*a, .3), (-.06, s*b, .3), 10)
+        for i, j in ((0, 3), (3, 6), (6, 11), (11, 19)):
+            rail((-.8*i, s*43.23, STAND_ROWS[i]), (-.8*j, s*43.23, STAND_ROWS[j]), j-i)
+        rail((-15.2, s*43.23, 9.75), (-17.1, s*43.23, 9.75), 2)
+        for y in (14.09, 26.79, 41.74):
+            for i, j in ((0, 3), (3, 6), (6, 11), (11, 19)):
+                rail((-.8*i, s*y, STAND_ROWS[i]), (-.8*j, s*y, STAND_ROWS[j]), j-i)
+
+
+def _stand_steel(steel, skin, trim):
+    # J15 与 gangdingpeng 的 GWJ 剖面。D-C-B-A-后檐 = 7.2/6/2/2。
+    # 按任务要求将原图 B 轴高、东檐低的折线沿标高中线翻转，保留两坡水平投影与高差。
+    for start, end, low in STAND_ROOFS:
+        length, mid = end-start, (start+end)/2
+        frames = [y for y in STAND_GRID if start < y < end]
+
+        def top(x):
+            return low + 4.30*abs(x+13.2)/(13.2 if x >= -13.2 else 4.)
+
+        def bottom(x):
+            return low-1.90+max(0, x+13.2)*5.16/13.2
+
+        stations = [-17.2, -15.2, -13.2, -11.2, -9.2, -7.2, -5.2, -2.35, 0]
+        for y in frames:
+            for x, h in ((-15.2, 9.75), (-13.2, 8.1)):
+                steel.box("弦杆", x, y, .60, .6, h, h+.16)
+                steel.box("屋架", x, y, .4, .4, h+.16, bottom(x))
+                for dy in (-.22, .22):
+                    steel.box("弦杆", x, y+dy, .5, .045, h+.16, bottom(x))
+            _member(steel, "屋架", (-15.2, y, bottom(-15.2)-1.55),
+                    (-13.2, y, bottom(-13.2)), .19, .26)
+            for i, x in enumerate(stations):
+                _member(steel, "屋架", (x, y, bottom(x)), (x, y, top(x)-.43), .15, .16)
+                if i == 0:
+                    continue
+                prev = stations[i-1]
+                _member(steel, "屋架", (prev, y, top(prev)-.43), (x, y, top(x)-.43), .2, .4)
+                _member(steel, "弦杆", (prev, y, bottom(prev)), (x, y, bottom(x)), .2, .32)
+                u, v = (prev, x) if i % 2 else (x, prev)
+                _member(steel, "屋架", (u, y, bottom(u)), (v, y, top(v)-.43), .12, .16)
+            # B 轴上方水平系梁与两根斜撑
+            _member(steel, "屋架", (-15.2, y, low-.1), (-13.2, y, low-.1), .2, .30)
+
+        # 错层搭接只伸出屋面和檩条，横向下弦截止于边榀，避开低一级的板面。
+        for x in (-17.2, -15.2, -13.2, -7.2, -2.35, 0):
+            steel.box("弦杆", x, (frames[0]+frames[-1])/2, .18, frames[-1]-frames[0]+.2,
+                      bottom(x)-.12, bottom(x)+.12)
+        for a, b in pairwise(frames):
+            if b-a < 3:
+                continue
+            for x, t in ((-13.2, -7.2), (-7.2, -2.35)):
+                for y, k in ((a, b), (b, a)):
+                    _member(steel, "屋架", (x, y, bottom(x)), (t, k, bottom(t)), .095)
+            for x in (-13.2, -15.2):
+                for y, k in ((a, b), (b, a)):
+                    _member(steel, "屋架", (x, y, bottom(x)), (x, k, top(x)-.43), .11)
+
+        # 连续板面、压肋和横檩；立边封檐沿两坡分别放样，错层处留出 1 m 搭接。
+        for x, t, count in ((-17.2, -13.2, 4), (-13.2, 0, 11)):
+            def sheet(color, y, width, dz, thickness):
+                skin.loft(color, [[(u, v, top(u)+dz+h) for u, h in
+                                   ((x, -thickness), (t, -thickness), (t, 0), (x, 0))]
+                                  for v in (y-width/2, y+width/2)])
+            sheet("浅翠压型板", mid, length, 0, .075)
+            for i in range(length*3):
+                sheet("板肋", start+(i+.5)/3, .043, .044, .044)
+            for y in (start+.055, end-.055):
+                sheet("银白", y, .11, -.075, .38)
+            for i in range(count):
+                u = x+(t-x)*(i+.5)/count
+                steel.box("屋架", u, mid, .095, length-.22, top(u)-.245, top(u)-.075)
+        for x in (-17.2, 0):
+            skin.box("银白", x, mid, .14, length, top(x)-.58, top(x))
+            skin.box("板肋", x, mid, .16, length, top(x)-.63, top(x)-.56)
+        # 折谷天沟为底板与双侧翻边，不用开口面。
+        trim.box("不锈钢", -13.2, mid, .44, length, low-.19, low-.15)
+        for x in (-13.4, -13.0):
+            trim.box("不锈钢", x, mid, .04, length, low-.15, low+.07)
+        for y in (frames[0], frames[-1]):
+            trim.post("不锈钢", -13.2, y+.39, .055, 8.45, low-.19)
+            _member(trim, "不锈钢", (-13.2, y+.39, 8.45), (-15.2, y+.39, 8.0), .11)
+            trim.post("不锈钢", -15.2, y+.39, .055, 3.44 if y in (-19, -17) else .115, 8.)
+        # 后立面遮阳格栅，跑道层不封墙。
+        for z in (10.93, bottom(-17.2)-.12):
+            trim.box("弦杆", -17.14, mid, .10, length-.12, z-.05, z+.05)
+        for j in range(length*3):
+            trim.box("不锈钢", -17.14, start+(j+.5)/3, .14, .055, 10.98, bottom(-17.2)-.17)
+
+
+def _grandstand(scene, dg, ground):
+    sports = _find(scene.collection.children_recursive, "14  体育区")
+    old = [scene.objects[name] for name in OLD_STAND]
+    lo, hi = _bounds([scene.objects["西看台 · 红砖后厅与台阶"]], dg)
+    track, _ = _bounds([scene.objects["田径场 · 塑胶场地与径赛八道"]], dg)
+    origin = (track.x-3.2, (lo.y+hi.y)/2)
+    for obj in old:
+        obj.hide_render = obj.hide_viewport = True
+
+    base, deck, stairs, seats, steel, roof, trim = [Solids(origin) for _ in range(7)]
+    _stand_base(base, trim)
+    paths = _stand_deck(deck, stairs, trim)
+    _stand_seating(seats, trim)
+    _stand_rails(trim)
+    _stand_steel(steel, roof, trim)
+    objects = [group.emit(sports, "O12 · 西看台 · "+label, detail) for group, label, detail in (
+        (base, "风雨跑道与框架", False), (deck, "折板与主席台", False),
+        (stairs, "步行阶梯", False), (seats, "分区座椅", True),
+        (steel, "悬挑钢桁架", True), (roof, "错层压型钢板", True),
+        (trim, "栏杆格栅与排水", True))]
+    for color, roughness, metallic in (("不锈钢", .3, .72), ("屋架", .44, .35),
+                                       ("浅翠压型板", .42, .32), ("板肋", .42, .32)):
+        mat = bpy.data.materials["O6 · "+color]
+        bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Roughness"].default_value = roughness
+        bsdf.inputs["Metallic"].default_value = metallic
+
+    dg.update()
+    terrain = _surface([ground], dg)
+    depths = [_height(terrain, v.co.xy)-v.co.z for v in objects[0].data.vertices if v.co.z < -1]
+    if min(depths) < 1.2:
+        raise RuntimeError("西看台埋深不足")
+    # 仅在相交测试中抬起 3 mm，排除座墩底面与踏板的正常接触。
+    seat_mesh = objects[3].data
+    seat_mesh.calc_loop_triangles()
+    seat_tree = BVHTree.FromPolygons([v.co + Vector((0, 0, .003)) for v in seat_mesh.vertices],
+                                     [tuple(t.vertices) for t in seat_mesh.loop_triangles],
+                                     all_triangles=True)
+    for obj in objects:
+        if obj != objects[3] and seat_tree.overlap(_surface([obj], dg)):
+            raise RuntimeError(f"西看台座位穿插 {obj.name}")
+    floor = _surface(objects[:3], dg)
+    checked = 0
+    for path, offsets, limit in paths:
+        for y in offsets:
+            for sign in ((-1, 1) if y else (1,)):
+                for (d, z), (end, h) in pairwise(path+[(limit, path[-1][1])]):
+                    p = (origin[0]-(d+end)/2, origin[1]+sign*y)
+                    if h-z > .170001 or abs(_height(floor, p)-z) > .001:
+                        raise RuntimeError(f"西看台步行断面不连续 {p} {z} → {h}")
+                    checked += 1
+
+    envelope = _bounds(objects, dg)
+    tree = _surface(objects, dg)
+    conflicts = []
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj.hide_render or obj.hide_viewport or obj in objects or obj == ground:
+            continue
+        a, b = _bounds([obj], dg)
+        if any(a[i] > envelope[1][i] or b[i] < envelope[0][i] for i in range(3)):
+            continue
+        if tree.overlap(_surface([obj], dg)):
+            conflicts.append(obj.name)
+    if conflicts:
+        raise RuntimeError(f"西看台与现状冲突 {conflicts}")
+    print(f"[O12] {len(old)} 旧网格隐藏，{checked} 级踏步断面，埋深 ≥{min(depths):.3f} m，场地无穿插")
+    return dict(structures=[o.name for o in objects[:3]], details=[o.name for o in objects[3:]],
+                origin=origin, minimum_foundation_m=round(min(depths), 3), treads_checked=checked)
+
+
+def render_o12(scene):
+    """用同一组实物网格出两张视图，第二视角从端部看底层跑道。"""
+    import numpy as np
+    path = Path(__file__).resolve().parent / "renders/diff/o12_grandstand_verify.png"
+    path.parent.mkdir(exist_ok=True, parents=True)
+    pending = path.with_name(".o12_view.png")
+    preview = bpy.data.scenes.new("O12 · 看台验收")
+    world = bpy.data.worlds.new("O12 · 天空")
+    world.color = (.36, .48, .6)
+    preview.world = world
+    camera = bpy.data.cameras.new("O12 · 双视角")
+    obj = bpy.data.objects.new(camera.name, camera)
+    width, height, gap = 2560, 970, 10
+    sheet = bpy.data.images.new("O12 · 正反视图", width, height*2+gap, alpha=False)
+    try:
+        for item in scene.objects:
+            if item.name.startswith(("O12 · ", "田径场 · 塑胶", "田径场 · 弯道", "田径场 · 足球场",
+                                     "校园轮廓", "校舍基面与广场", "校道 · 车道")):
+                preview.collection.objects.link(item)
+        preview.collection.objects.link(obj)
+        preview.camera = obj
+        render = preview.render
+        render.engine = "BLENDER_WORKBENCH"
+        render.resolution_x, render.resolution_y = width, height
+        render.resolution_percentage = 100
+        render.image_settings.file_format = "PNG"
+        render.image_settings.color_mode = "RGB"
+        render.filepath = str(pending)
+        preview.view_settings.view_transform = "Standard"
+        preview.view_settings.look = "None"
+        preview.view_settings.exposure = .67
+        shading = preview.display.shading
+        shading.light = "STUDIO"
+        shading.color_type = "MATERIAL"
+        shading.show_shadows = shading.show_cavity = True
+        shading.cavity_type = "BOTH"
+        shading.cavity_valley_factor = 1.6
+        shading.curvature_valley_factor = 1.3
+        shading.curvature_ridge_factor = .7
+        shading.show_specular_highlight = False
+        preview.display.render_aa = '16'
+        pixels = np.full((height*2+gap, width, 4), 1., dtype=np.float32)
+        for offset, location, focus, lens in (
+                (height+gap, (-23, -199, 3.4), (-113, -199, 9.1), 30),
+                (0, (-196, -267, 31), (-114, -206, 7.6), 37.5)):
+            camera.lens = lens
+            obj.location = location
+            obj.rotation_euler = (Vector(focus)-Vector(location)).to_track_quat('-Z', 'Y').to_euler()
+            bpy.ops.render.render(scene=preview.name, write_still=True)
+            image = bpy.data.images.load(str(pending), check_existing=False)
+            try:
+                image.pixels.foreach_get(pixels[offset:offset+height].ravel())
+            finally:
+                bpy.data.images.remove(image)
+        sheet.pixels.foreach_set(pixels.ravel())
+        sheet.filepath_raw = str(pending)
+        sheet.file_format = 'PNG'
+        sheet.save()
+        os.replace(pending, path)
+        print(f"[O12] {width}×{2*height+gap} {path}")
+    finally:
+        pending.unlink(missing_ok=True)
+        bpy.data.images.remove(sheet)
+        bpy.data.scenes.remove(preview)
+        bpy.data.worlds.remove(world)
+        bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.cameras.remove(camera)

@@ -225,7 +225,26 @@
         "O6 · 小球馆",
         "O6 · 网球场",
         "O6 · 两馆林荫步道"
-      ]
+      ],
+      "o12": {
+        "structures": [
+          "O12 · 西看台 · 风雨跑道与框架",
+          "O12 · 西看台 · 折板与主席台",
+          "O12 · 西看台 · 步行阶梯"
+        ],
+        "details": [
+          "O12 · 西看台 · 分区座椅",
+          "O12 · 西看台 · 悬挑钢桁架",
+          "O12 · 西看台 · 错层压型钢板",
+          "O12 · 西看台 · 栏杆格栅与排水"
+        ],
+        "origin": [
+          -105.7,
+          -199.0
+        ],
+        "minimum_foundation_m": 1.335,
+        "treads_checked": 502
+      }
     }
   },
   "source_blend": "upstream_ref/中山纪念中学_漫游版.blend",
@@ -1106,7 +1125,7 @@
         0.5,
         198.5
       ],
-      "description": "位于校园西南侧的标准田径运动场，铺设八条塑胶环形跑道与足球场草皮，设有分道起点标线、球门及红色缓冲带。西侧红砖后厅看台配白色挑篷顶棚与阶梯座席，是纪中体育教学与运动赛事的主要场地。",
+      "description": "八条塑胶跑道环绕足球场。西看台有二十排阶梯座席，中央为四排主席台。浅翠色钢顶棚从两端向中间分三级升高。沿看台两端进入底层，可见贯通的六十米风雨跑道。",
       "blender_position": [
         -52.0,
         -198.5,
@@ -4274,12 +4293,12 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10800624,
-      "size_mb": 10.3,
-      "size_mb_decimal": 10.801,
-      "faces": 1294503,
-      "objects": 462,
-      "materials_count": 178,
+      "bytes": 10687604,
+      "size_mb": 10.192,
+      "size_mb_decimal": 10.688,
+      "faces": 1320295,
+      "objects": 456,
+      "materials_count": 184,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
       "max_faces_limit": null
@@ -4298,11 +4317,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 582716,
-      "size_mb": 0.556,
-      "size_mb_decimal": 0.583,
-      "faces": 154689,
-      "objects": 144,
+      "bytes": 585624,
+      "size_mb": 0.558,
+      "size_mb_decimal": 0.586,
+      "faces": 167711,
+      "objects": 146,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,
