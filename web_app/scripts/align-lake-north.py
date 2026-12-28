@@ -15,8 +15,14 @@ BASELINES = {
 }
 # V31 location anchors 58 and 43, translated from the O13 scene into Three X/Y/Z.
 SHIFTS = {'初静堂': (26.845, 0, -53.317), '科学馆': (27.588, 0, -33.356)}
+SOURCE_SHIFTS = {'校道 · 弧臂路灯.032': (3.3, 0, 0)}
+UPPER_TERRACE = re.compile(
+    r'^O6 · (?:第三饭堂|男生三区上层广场|男生宿舍三区[AB]座|山地球场步道|球场连接廊|男生三区旁篮球场)(?:$| · )'
+)
 REPLACED = re.compile(
-    r'^(?:(?:新华学堂|艺术楼|O6 · (?:新科学馆|书香园(?:林径)?|香山书房|红柱水亭))(?:$| · )|Foliage_新华学堂_)'
+    r'^(?:(?:新华学堂|艺术楼|北区 · 临湖公寓|膳堂与综合楼\.001|'
+    r'O6 · (?:新科学馆|书香园(?:林径)?|香山书房|红柱水亭|高三理科楼|高三文科楼|文理楼间庭院|广场下行楼梯))'
+    r'(?:$| · )|Foliage_新华学堂_)'
 )
 
 
@@ -41,8 +47,11 @@ def edit(data, helpers):
             removed.append(index)
             continue
         building = source.partition(' · ')[0]
-        if building in SHIFTS:
-            helpers.set_root_transform(document, index, 'translation', list(SHIFTS[building]))
+        shift = SOURCE_SHIFTS.get(source, SHIFTS.get(building))
+        if UPPER_TERRACE.match(source):
+            shift = (0, 28.10, 0)
+        if shift:
+            helpers.set_root_transform(document, index, 'translation', list(shift))
             translated.append(index)
     excluded = set(removed)
     kept = [index for index in range(len(document['nodes'])) if index not in excluded]

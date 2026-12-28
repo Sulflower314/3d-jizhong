@@ -10,7 +10,7 @@ ZONE = 'zone_02_campus_modern'
 ASSET = 'assets/zones/academies_v50.glb'
 GARDEN = (
     ('garden', 'shuxiang_garden', '从高一学堂正门外广场往南看，题名石后是红墙月洞门。进门可上三级石阶到雕像庭院和绿瓦廊亭，西侧水池上设白石拱桥。'),
-    ('study', 'xiangshan_reading', '在高一学堂南侧、高二学堂西侧的书香园一带。园内有水池、白石拱桥和临水阅读廊。'),
+    ('study', 'xiangshan_reading', '在高一学堂南侧、高二学堂西侧，临书香园池塘。书房用分格玻璃封窗，窗外可见白石拱桥与绿瓦亭。'),
     ('pavilion', 'waterside_pavilion', '位于书香园池畔。朱柱和彩梁托起青绿瓦顶，深色花栏围住临水的亭台。'),
 )
 CANTEENS = (
@@ -29,6 +29,63 @@ def update_pose(item, pose):
         item[f'blender_{key}'] = [x, -z, y]
     item['zone_asset'] = ASSET
     item.pop('verification', None)
+
+
+def senior_positions(landmarks, terrain):
+    science_footprint, *arts_footprints = terrain['source_footprints'][:5]
+    features = (
+        ('senior_science', terrain['science_grade_m'], [science_footprint], [-303,21,-279],
+         terrain['court_route'][-1], '四层理科楼按第31版的凹形轮廓定位。门前场坪接女生宿舍方向的下层步道，往南经缓坡到文科楼。'),
+        ('senior_arts', terrain['arts_grade_m'], arts_footprints, [-317,24,-202],
+         terrain['court_route'][1], '三层文科楼按第31版总图围成回字形。北侧通道通往中央庭院，出门可沿缓坡前往理科楼。'),
+    )
+    for landmark_id, grade, footprints, camera, walk, description in features:
+        item = landmarks[landmark_id]
+        survey = item['survey']
+        x,y = survey['projected_xy']
+        update_pose(item, {'position': [x,grade,-y], 'camera_pos': camera,
+                           'camera_target': [x,grade+4.7,-y], 'walk_pos': walk})
+        item['description'] = description
+        survey.update({'map_version': 31, 'offset_m': 0, 'footprints': footprints})
+    if 'stairs' in terrain:
+        segment = terrain['stairs']
+        stair = landmarks['terrace_stairs']
+        x,y,z = segment['position']
+        update_pose(stair, {'position': segment['position'], 'camera_pos': [x-24,y+15,z+19],
+                            'camera_target': [x,y+1.0,z], 'walk_pos': segment['start']})
+        stair['description'] = (f'从男生三区上层广场下到高三理科楼方向的石阶，共 {segment["flight_count"]} 段、'
+                                f'{segment["risers"]} 级。每段之间设休息平台，楼梯两侧设护栏。')
+        stair['stair_route'] = segment
+        stair['survey']['map_version'] = 31
+        plaza = landmarks['upper_plaza']
+        plaza['description'] = '第三饭堂与男生宿舍三区之间的上层广场。沿东北侧石阶下行，可接通高三理科楼和女生宿舍方向的步道。'
+
+
+def upper_positions(data, landmarks, terrain):
+    lift = terrain['landmark_lift_m']
+    grade = terrain['upper_grade_m']
+    sites = {
+        'third_canteen': [-370.0, grade, -309.7],
+        'upper_plaza': [-359.7, grade, -327.0],
+        'boys_three_a': [-360.3, grade, -350.6],
+        'boys_three_b': [-372.9, grade, -400.0],
+        'hillside_courts': [-337.2, grade, -385.0],
+    }
+    for key, walk in sites.items():
+        item = landmarks[key]
+        poses = {'walk_pos': walk}
+        for name in ('position', 'camera_pos', 'camera_target'):
+            x,y,z = item[name]
+            poses[name] = [x,y+lift,z]
+        update_pose(item, poses)
+        item['zone_asset'] = 'assets/zones/zone_02_campus_modern.glb'
+
+    bounds = data['world_bounds']
+    ymax = max(grade+27, bounds['max'][1])
+    bounds['max'][1] = bounds['blender_max'][2] = round(ymax, 3)
+    bounds['center'][1] = round((ymax+bounds['min'][1])/2, 3)
+    bounds['size'][1] = round(ymax-bounds['min'][1], 3)
+    data['local_revision']['upper_terrace'] = terrain
 
 
 def main():
@@ -65,6 +122,11 @@ def main():
     science['description'] = '位于状元桥北侧较高的场坪。馆舍按第31版的五处轮廓和兰溪湖实拍校对。红砖钟塔有青绿翘檐、相邻两面钟盘和高竖窗，桥北端经坡道接入口。'
     data['export_stats'].update(load(args.base_asset_stats))
     data['local_revision']['photo_landmarks'] = [20, 21, 55, 56]
+    if 'senior_terrain' in models:
+        senior_positions(landmarks, models['senior_terrain'])
+        data['local_revision']['senior_teaching_landmarks'] = [12, 16]
+    if 'upper_terrain' in models:
+        upper_positions(data, landmarks, models['upper_terrain'])
     args.output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 

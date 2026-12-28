@@ -24,6 +24,8 @@ PALETTE = {
     'beam': ('青蓝彩梁', '#214a4e', .78),
     'detail': ('檐枋浅金', '#c9a773', .79),
     'dark_wood': ('深色花栏', '#4a352a', .77),
+    'study_frame': ('香山书房深色窗框', '#343d3a', .63),
+    'study_glass': ('香山书房封窗玻璃', '#688d98', .26),
     'roof': ('青绿琉璃瓦', '#356650', .53),
     'tile': ('青绿瓦陇', '#4d7d64', .53),
     'ridge': ('深绿正脊', '#234e41', .58),
@@ -54,6 +56,10 @@ def build_materials():
         shader = material.node_tree.nodes.get('Principled BSDF')
         shader.inputs['Base Color'].default_value = (*rgb, 1)
         shader.inputs['Roughness'].default_value = roughness
+        if key == 'study_glass':
+            material.surface_render_method = 'BLENDED'
+            shader.inputs['Alpha'].default_value = .73
+            shader.inputs['Metallic'].default_value = .13
         materials[key] = material
     return materials
 
@@ -446,31 +452,65 @@ def pond_and_bridge(visible, collision, pond):
     return bridge.center, span
 
 
+def glazed_wall(visible, collision, a, b, floor, *, entrance):
+    span = (b-a).length
+    axis = (b-a).normalized()
+    up = Vector((0, 0, 1))
+    sill, head = floor+.48, floor+2.70
+    bays = max(1, ceil(span/1.75))
+    step = span/bays
+
+    def point(distance, height):
+        return (a+axis*distance).to_3d() + up*height
+
+    beam(visible, point(0, floor), point(span, floor), .25, floor+.25, 'plinth')
+    beam(visible, point(0, floor+3.05), point(span, floor+3.05), .23, .35, 'cream')
+    beam(collision, point(0, floor+3.05), point(span, floor+3.05), .19, 3.68, 'plinth')
+
+    door_bay = bays//2 if entrance else -1
+    for index in range(bays+1):
+        at = index*step
+        beam(visible, point(at-.046, head), point(at+.046, head), .14, head-floor, 'study_frame')
+    for index in range(bays):
+        start, end = index*step, (index+1)*step
+        bottom = floor if index == door_bay else sill
+        visible.face((point(start, bottom), point(end, bottom), point(end, head), point(start, head)), 'study_glass')
+        if index == door_bay:
+            center = (start+end)/2
+            beam(visible, point(center-.035, head), point(center+.035, head), .11, head-bottom, 'study_frame')
+        else:
+            beam(visible, point(start, sill), point(end, sill), .23, sill-floor+.20, 'plinth')
+            beam(visible, point(start, sill+1.04), point(end, sill+1.04), .11, .054, 'study_frame')
+
+
 def study_building(visible, collision, footprint):
+    if signed_area(footprint) < 0:
+        footprint = footprint[::-1]
     center=sum(footprint,Vector((0,0)))/len(footprint)
     main=max((b-a for a,b in edges(footprint)),key=lambda axis: axis.length_squared).normalized()
     front=Vector((-main.y,main.x))
     if front.y<0:
         front=-front
     frame=Frame(center,front)
-    width=max((point-center).dot(frame.right) for point in footprint)*2
-    depth=max((point-center).dot(frame.front) for point in footprint)*2
-    body_z=BASE_HEIGHT+.18
-    visible.polygon(footprint,body_z,'stone')
-    for a,b in edges(footprint):
-        if (b-a).length < 1:
-            continue
-        beam(visible,a.to_3d()+Vector((0,0,body_z+.29)),
-             b.to_3d()+Vector((0,0,body_z+.29)),.35,.31,'plinth')
-        beam(visible,a.to_3d()+Vector((0,0,body_z+2.94)),
-             b.to_3d()+Vector((0,0,body_z+2.94)),.30,.34,'cream')
-        # An open reading colonnade follows the survey's recesses.
-        for i in range(max(2,ceil((b-a).length/2.65))):
-            point=a.lerp(b,i/max(2,ceil((b-a).length/2.65))).to_3d()
-            tube(visible,point+Vector((0,0,body_z+.22)),point+Vector((0,0,body_z+2.68)),.12,'porch',10)
-    for x in (-width*.22,width*.20):
-        pavilion(visible,collision,frame.offset(x, -.40), width*.45,max(4.5,depth*.55),
-                 terrace=body_z,railing=False)
+    floor = BASE_HEIGHT+.18
+    ceiling = floor+3.04
+    visible.polygon(footprint, floor, 'stone')
+    visible.polygon(footprint, ceiling, 'cream')
+    sides = list(edges(footprint))
+    approach = frame.point(12,3).to_2d()
+    door_side = min((i for i, (a,b) in enumerate(sides) if (b-a).length >= 4),
+                    key=lambda i: (sum(sides[i], Vector((0,0)))/2-approach).length_squared)
+    for index, (a,b) in enumerate(sides):
+        glazed_wall(visible, collision, a, b, floor, entrance=index == door_side)
+
+    # The two glazed wings keep separate tiled roofs above the surveyed perimeter.
+    local = [((p-center).dot(frame.right), (p-center).dot(frame.front)) for p in footprint]
+    for half in (-1, 1):
+        wing = [(x,y) for x,y in local if (y-.75)*half >= 0]
+        x_min, x_max = min(x for x,_ in wing), max(x for x,_ in wing)
+        y_min, y_max = min(y for _,y in wing), max(y for _,y in wing)
+        middle = frame.offset((x_min+x_max)/2, (y_min+y_max)/2)
+        roof(visible, middle, x_max-x_min+.76, y_max-y_min+.80, ceiling+.03, 1.12)
     return frame
 
 

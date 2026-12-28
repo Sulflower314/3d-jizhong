@@ -257,17 +257,17 @@
     ],
     "max": [
       111.914,
-      38.914,
+      58.82,
       386.478
     ],
     "center": [
       -233.461,
-      13.957,
+      23.91,
       -42.303
     ],
     "size": [
       690.749,
-      49.914,
+      69.82,
       857.562
     ],
     "coordinate_space": "Three.js right-handed Y-Up (x, z, -y from Blender)",
@@ -280,7 +280,7 @@
     "blender_max": [
       111.914,
       471.084,
-      38.914
+      58.82
     ]
   },
   "spawn_point": {
@@ -1860,7 +1860,7 @@
         1.79,
         229.425
       ],
-      "description": "在高一学堂南侧、高二学堂西侧的书香园一带。园内有水池、白石拱桥和临水阅读廊。",
+      "description": "在高一学堂南侧、高二学堂西侧，临书香园池塘。书房用分格玻璃封窗，窗外可见白石拱桥与绿瓦亭。",
       "blender_position": [
         -281.329,
         -229.425,
@@ -2878,61 +2878,38 @@
       "name": "高三理科楼",
       "category": "teaching",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -279.0,
-        0.22,
-        -298.0
+        -256.513,
+        1.62,
+        -298.898
       ],
       "camera_pos": [
-        -294.0,
-        25.22,
-        -264.0
+        -303,
+        21,
+        -279
       ],
       "camera_target": [
-        -279.0,
-        7.22,
-        -298.0
+        -256.513,
+        6.32,
+        -298.898
       ],
-      "description": "高三理科楼与女生宿舍二区、三区同处下层平台。向南望去，开阔庭院另一头是高三文科楼，向西北可循台阶前往男生三区。",
+      "description": "四层理科楼按第31版的凹形轮廓定位。门前场坪接女生宿舍方向的下层步道，往南经缓坡到文科楼。",
       "blender_position": [
-        -279,
-        298,
-        0.22
+        -256.513,
+        298.898,
+        1.62
       ],
       "blender_camera_pos": [
-        -294,
-        264,
-        25.22
+        -303,
+        279,
+        21
       ],
       "blender_camera_target": [
-        -279,
-        298,
-        7.22
+        -256.513,
+        298.898,
+        6.32
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 文理楼间庭院 · 细部",
-        "camera_ground_elevation_three_y": 0.26,
-        "camera_above_ground_m": 24.96,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 高三理科楼",
-          "ground_z_blender": 0.22,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -279,
-            298,
-            0.38
-          ]
-        }
-      },
       "survey": {
         "id": 12,
         "match": "同名",
@@ -2940,69 +2917,60 @@
           -256.513,
           298.898
         ],
-        "offset_m": 22.505
-      }
+        "offset_m": 0,
+        "map_version": 31,
+        "footprints": [
+          630760451
+        ]
+      },
+      "walk_pos": [
+        -274.35,
+        1.586,
+        -299.616
+      ],
+      "blender_walk_pos": [
+        -274.35,
+        299.616,
+        1.586
+      ]
     },
     {
       "id": "senior_arts",
       "name": "高三文科楼",
       "category": "teaching",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -285.0,
+        -282.025,
         0.22,
-        -226.7182
+        -226.718
       ],
       "camera_pos": [
-        -310.0,
-        47.22,
-        -259.7182
+        -317,
+        24,
+        -202
       ],
       "camera_target": [
-        -290.5317,
-        15.2919,
-        -234.02
+        -282.025,
+        4.92,
+        -226.718
       ],
-      "description": "高三文科楼位于游泳馆附属间西北。校友确认了这两处建筑的区别，也指出文理楼间留有宽阔空地，课间行走可横穿庭院。",
+      "description": "三层文科楼按第31版总图围成回字形。北侧通道通往中央庭院，出门可沿缓坡前往理科楼。",
       "blender_position": [
-        -285,
-        226.7182,
+        -282.025,
+        226.718,
         0.22
       ],
       "blender_camera_pos": [
-        -310.0,
-        259.7182,
-        47.22
+        -317,
+        202,
+        24
       ],
       "blender_camera_target": [
-        -290.5317,
-        234.02,
-        15.2919
+        -282.025,
+        226.718,
+        4.92
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "榕荫 · 远景.013",
-        "camera_ground_elevation_three_y": 4.7082,
-        "camera_above_ground_m": 42.512,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 高三文科楼",
-          "ground_z_blender": 0.22,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -285,
-            226.7182,
-            0.38
-          ]
-        }
-      },
       "survey": {
         "id": 16,
         "match": "推定",
@@ -3010,8 +2978,25 @@
           -282.025,
           226.718
         ],
-        "offset_m": 2.975
-      }
+        "offset_m": 0,
+        "map_version": 31,
+        "footprints": [
+          -908,
+          -907,
+          -906,
+          -905
+        ]
+      },
+      "walk_pos": [
+        -282.154,
+        0.195,
+        -252.616
+      ],
+      "blender_walk_pos": [
+        -282.154,
+        252.616,
+        0.195
+      ]
     },
     {
       "id": "upper_plaza",
@@ -3021,58 +3006,35 @@
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
         -367.7534,
-        3.7418,
+        31.841800000000003,
         -327.8368
       ],
       "camera_pos": [
         -326.7534,
-        27.7418,
+        55.841800000000006,
         -317.8368
       ],
       "camera_target": [
         -367.7534,
-        4.0418,
+        32.1418,
         -327.8368
       ],
-      "description": "第三饭堂与男生宿舍三区之间的上层广场。广场东北方向有下行楼梯，连接高三教学区。漫游按现场反馈把上下两层的高差设为 3.5 米。",
+      "description": "第三饭堂与男生宿舍三区之间的上层广场。沿东北侧石阶下行，可接通高三理科楼和女生宿舍方向的步道。",
       "blender_position": [
         -367.7534,
         327.8368,
-        3.7418
+        31.841800000000003
       ],
       "blender_camera_pos": [
         -326.7534,
         317.8368,
-        27.7418
+        55.841800000000006
       ],
       "blender_camera_target": [
         -367.7534,
         327.8368,
-        4.0418
+        32.1418
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 27.807,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 男生三区上层广场 · 细部",
-          "ground_z_blender": 3.7418,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -367.7534,
-            327.8368,
-            3.9018
-          ]
-        }
-      },
       "survey": {
         "id": 61,
         "match": "推定",
@@ -3081,68 +3043,55 @@
           327.837
         ],
         "offset_m": 0.0
-      }
+      },
+      "walk_pos": [
+        -359.7,
+        31.82,
+        -327.0
+      ],
+      "blender_walk_pos": [
+        -359.7,
+        327.0,
+        31.82
+      ]
     },
     {
       "id": "terrace_stairs",
       "name": "广场下行楼梯",
       "category": "stairs",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -332.2567,
-        1.97,
-        -324.5598
+        -323.493,
+        16.017,
+        -321.897
       ],
       "camera_pos": [
-        -316.2567,
-        11.97,
-        -310.5598
+        -347.493,
+        31.017,
+        -302.897
       ],
       "camera_target": [
-        -332.2567,
-        2.07,
-        -324.5598
+        -323.493,
+        17.017,
+        -321.897
       ],
-      "description": "从男生三区广场循花岗岩石阶下行，台脚接通女生宿舍和高三理科楼一带。漫游将这段坡地分作二十二级，沿两侧扶手可辨认高差。",
+      "description": "从男生三区上层广场下到高三理科楼方向的石阶，共 8 段、176 级。每段之间设休息平台，楼梯两侧设护栏。",
       "blender_position": [
-        -332.2567,
-        324.5598,
-        1.97
+        -323.493,
+        321.897,
+        16.017
       ],
       "blender_camera_pos": [
-        -316.2567,
-        310.5598,
-        11.97
+        -347.493,
+        302.897,
+        31.017
       ],
       "blender_camera_target": [
-        -332.2567,
-        324.5598,
-        2.07
+        -323.493,
+        321.897,
+        17.017
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 12.035,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 广场下行楼梯",
-          "ground_z_blender": 1.97,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -332.2567,
-            324.5598,
-            2.13
-          ]
-        }
-      },
       "survey": {
         "id": 62,
         "match": "推定",
@@ -3150,7 +3099,213 @@
           -332.257,
           324.56
         ],
-        "offset_m": 0.0
+        "offset_m": 0.0,
+        "map_version": 31
+      },
+      "walk_pos": [
+        -341.0,
+        31.82,
+        -322.447
+      ],
+      "blender_walk_pos": [
+        -341.0,
+        322.447,
+        31.82
+      ],
+      "stair_route": {
+        "position": [
+          -323.493,
+          16.017,
+          -321.897
+        ],
+        "start": [
+          -341.0,
+          31.82,
+          -322.447
+        ],
+        "end": [
+          -311.043,
+          0.214,
+          -321.572
+        ],
+        "run_m": 109.572,
+        "rise_m": 31.606,
+        "risers": 176,
+        "flight_count": 8,
+        "tread_depth_m": 0.34,
+        "intermediate_landings": 7,
+        "route": [
+          [
+            -341.0,
+            31.82,
+            -322.447
+          ],
+          [
+            -337.2,
+            31.82,
+            -322.447
+          ],
+          [
+            -337.2,
+            31.82,
+            -323.147
+          ],
+          [
+            -337.2,
+            27.869,
+            -330.626
+          ],
+          [
+            -337.2,
+            27.869,
+            -331.876
+          ],
+          [
+            -333.773,
+            27.869,
+            -331.876
+          ],
+          [
+            -333.773,
+            27.869,
+            -330.626
+          ],
+          [
+            -333.773,
+            23.919,
+            -323.147
+          ],
+          [
+            -333.773,
+            23.919,
+            -321.897
+          ],
+          [
+            -330.347,
+            23.919,
+            -321.897
+          ],
+          [
+            -330.347,
+            23.919,
+            -323.147
+          ],
+          [
+            -330.347,
+            19.968,
+            -330.626
+          ],
+          [
+            -330.347,
+            19.968,
+            -331.876
+          ],
+          [
+            -326.92,
+            19.968,
+            -331.876
+          ],
+          [
+            -326.92,
+            19.968,
+            -330.626
+          ],
+          [
+            -326.92,
+            16.017,
+            -323.147
+          ],
+          [
+            -326.92,
+            16.017,
+            -321.897
+          ],
+          [
+            -323.493,
+            16.017,
+            -321.897
+          ],
+          [
+            -323.493,
+            16.017,
+            -323.147
+          ],
+          [
+            -323.493,
+            12.066,
+            -330.626
+          ],
+          [
+            -323.493,
+            12.066,
+            -331.876
+          ],
+          [
+            -320.066,
+            12.066,
+            -331.876
+          ],
+          [
+            -320.066,
+            12.066,
+            -330.626
+          ],
+          [
+            -320.066,
+            8.116,
+            -323.147
+          ],
+          [
+            -320.066,
+            8.116,
+            -321.897
+          ],
+          [
+            -316.64,
+            8.116,
+            -321.897
+          ],
+          [
+            -316.64,
+            8.116,
+            -323.147
+          ],
+          [
+            -316.64,
+            4.165,
+            -330.626
+          ],
+          [
+            -316.64,
+            4.165,
+            -331.876
+          ],
+          [
+            -313.213,
+            4.165,
+            -331.876
+          ],
+          [
+            -313.213,
+            4.165,
+            -330.626
+          ],
+          [
+            -313.213,
+            0.214,
+            -323.147
+          ],
+          [
+            -313.213,
+            0.214,
+            -321.572
+          ],
+          [
+            -311.043,
+            0.214,
+            -321.572
+          ]
+        ]
       }
     },
     {
@@ -3161,58 +3316,35 @@
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
         -324.0,
-        3.72,
+        31.82,
         -388.0
       ],
       "camera_pos": [
         -294.0,
-        42.72,
+        70.82,
         -359.0
       ],
       "camera_target": [
         -324.0,
-        4.12,
+        32.22,
         -388.0
       ],
       "description": "男生三区旁的篮球场设在较高的山地平台。球场与第三饭堂一带由宿舍外的步道相连，从场边可俯看下层宿舍区与通往心境湖的校道。",
       "blender_position": [
-        -324,
-        388,
-        3.72
+        -324.0,
+        388.0,
+        31.82
       ],
       "blender_camera_pos": [
-        -294,
-        359,
-        42.72
+        -294.0,
+        359.0,
+        70.82
       ],
       "blender_camera_target": [
-        -324,
-        388,
-        4.12
+        -324.0,
+        388.0,
+        32.22
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 42.785,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 男生三区旁篮球场",
-          "ground_z_blender": 3.72,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -324,
-            388,
-            3.88
-          ]
-        }
-      },
       "survey": {
         "id": 13,
         "match": "推定",
@@ -3221,7 +3353,17 @@
           438.869
         ],
         "offset_m": 51.049
-      }
+      },
+      "walk_pos": [
+        -337.2,
+        31.82,
+        -385.0
+      ],
+      "blender_walk_pos": [
+        -337.2,
+        385.0,
+        31.82
+      ]
     },
     {
       "id": "student_canteen_one",
@@ -3342,58 +3484,35 @@
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
         -372.0,
-        3.72,
+        31.82,
         -296.0
       ],
       "camera_pos": [
         -352.0,
-        42.72,
+        70.82,
         -325.0
       ],
       "camera_target": [
         -367.649,
-        16.1167,
+        44.2167,
         -302.309
       ],
       "description": "第三饭堂靠近男生三区上层广场。校友回忆中的就餐路线把宿舍、广场和下行石阶串联起来，往教学区走时要经过这段高差。",
       "blender_position": [
-        -372,
-        296,
-        3.72
+        -372.0,
+        296.0,
+        31.82
       ],
       "blender_camera_pos": [
         -352.0,
         325.0,
-        42.72
+        70.82
       ],
       "blender_camera_target": [
         -367.649,
         302.309,
-        16.1167
+        44.2167
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 男生三区上层广场",
-        "camera_ground_elevation_three_y": 3.72,
-        "camera_above_ground_m": 39.0,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 第三饭堂",
-          "ground_z_blender": 3.72,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -372,
-            296,
-            3.88
-          ]
-        }
-      },
       "survey": {
         "id": 14,
         "match": "推定",
@@ -3402,7 +3521,17 @@
           298.576
         ],
         "offset_m": 4.974
-      }
+      },
+      "walk_pos": [
+        -370.0,
+        31.82,
+        -309.7
+      ],
+      "blender_walk_pos": [
+        -370.0,
+        309.7,
+        31.82
+      ]
     },
     {
       "id": "boys_three_b",
@@ -3412,58 +3541,35 @@
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
         -377.5898,
-        3.72,
+        31.82,
         -412.853
       ],
       "camera_pos": [
         -346.5898,
-        40.72,
+        68.82,
         -397.853
       ],
       "camera_target": [
         -364.7227,
-        25.5117,
+        53.6117,
         -406.627
       ],
       "description": "男生宿舍三区的西北一座，校友辨认为 B 座。楼旁可通往山地篮球场，与东南侧的 A 座共同构成山坡上的生活区。",
       "blender_position": [
         -377.5898,
         412.853,
-        3.72
+        31.82
       ],
       "blender_camera_pos": [
         -346.5898,
         397.853,
-        40.72
+        68.82
       ],
       "blender_camera_target": [
         -364.7227,
         406.627,
-        25.5117
+        53.6117
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 40.785,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 男生宿舍三区B座 · 折翼",
-          "ground_z_blender": 3.72,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -377.5898,
-            412.853,
-            3.88
-          ]
-        }
-      },
       "survey": {
         "id": 59,
         "match": "推定",
@@ -3472,7 +3578,17 @@
           447.223
         ],
         "offset_m": 34.459
-      }
+      },
+      "walk_pos": [
+        -372.9,
+        31.82,
+        -400.0
+      ],
+      "blender_walk_pos": [
+        -372.9,
+        400.0,
+        31.82
+      ]
     },
     {
       "id": "boys_three_a",
@@ -3482,58 +3598,35 @@
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
         -359.65,
-        3.72,
+        31.82,
         -358.2368
       ],
       "camera_pos": [
         -344.65,
-        26.72,
+        54.82,
         -329.2368
       ],
       "camera_target": [
         -359.65,
-        13.72,
+        41.82,
         -358.2368
       ],
       "description": "男生宿舍三区的 A 座靠近上层广场。从宿舍前的开敞处向南能看到第三饭堂，沿广场边缘走可以找到通往下层的楼梯。",
       "blender_position": [
         -359.65,
         358.2368,
-        3.72
+        31.82
       ],
       "blender_camera_pos": [
         -344.65,
         329.2368,
-        26.72
+        54.82
       ],
       "blender_camera_target": [
         -359.65,
         358.2368,
-        13.72
+        41.82
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 男生三区上层广场",
-        "camera_ground_elevation_three_y": 3.72,
-        "camera_above_ground_m": 23.0,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 男生宿舍三区A座",
-          "ground_z_blender": 3.72,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -359.65,
-            358.2368,
-            3.88
-          ]
-        }
-      },
       "survey": {
         "id": 60,
         "match": "推定",
@@ -3542,7 +3635,17 @@
           367.693
         ],
         "offset_m": 11.36
-      }
+      },
+      "walk_pos": [
+        -360.3,
+        31.82,
+        -350.6
+      ],
+      "blender_walk_pos": [
+        -360.3,
+        350.6,
+        31.82
+      ]
     },
     {
       "id": "girls_two",
@@ -4180,11 +4283,11 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 11167984,
-      "size_mb": 10.651,
-      "size_mb_decimal": 11.168,
-      "faces": 1334414,
-      "objects": 426,
+      "bytes": 11165336,
+      "size_mb": 10.648,
+      "size_mb_decimal": 11.165,
+      "faces": 1284104,
+      "objects": 414,
       "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -4192,10 +4295,10 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 6234772,
-      "size_mb": 5.946,
-      "size_mb_decimal": 6.235,
-      "faces": 295115,
+      "bytes": 6408276,
+      "size_mb": 6.111,
+      "size_mb_decimal": 6.408,
+      "faces": 294195,
       "objects": 244,
       "materials_count": 34,
       "draco_enabled": true,
@@ -4204,11 +4307,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 603864,
-      "size_mb": 0.576,
-      "size_mb_decimal": 0.604,
-      "faces": 160751,
-      "objects": 133,
+      "bytes": 602520,
+      "size_mb": 0.575,
+      "size_mb_decimal": 0.603,
+      "faces": 155231,
+      "objects": 127,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,
@@ -4258,6 +4361,34 @@
       21,
       55,
       56
-    ]
+    ],
+    "senior_teaching_landmarks": [
+      12,
+      16
+    ],
+    "upper_terrace": {
+      "landmark_lift_m": 28.1,
+      "upper_grade_m": 31.82,
+      "source_footprints": [
+        -4,
+        -2,
+        -1,
+        630760512
+      ],
+      "terrain_reference": "03_模型参考/地形/XYZ.csv（随附 10 米等高线，约 30 米高程格网）",
+      "reference_elevation_m": {
+        "12": 18.03,
+        "13": 37.013,
+        "14": 28.564,
+        "59": 30.745,
+        "60": 31.82,
+        "61": 30.712
+      },
+      "model_ground_samples_m": {
+        "third_canteen": 31.795,
+        "upper_plaza": 31.795,
+        "stair_entrance": 31.795
+      }
+    }
   }
 }

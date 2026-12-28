@@ -115,6 +115,7 @@ function ViewSettings({ onClose }: { onClose: () => void }) {
         <p>校园底模 <a href="https://github.com/Candy-985/modeling" target="_blank" rel="noreferrer">Candy-985/modeling</a></p>
         <p>网页模型与漫游引擎 <a href="https://github.com/Sulflower314/3d-jizhong" target="_blank" rel="noreferrer">Sulflower314/3d-jizhong</a></p>
         <p>教学楼修订来自 v50 校园工程。兰溪湖和桥线依据迁移包的定位资料。地图底稿包含 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>数据。</p>
+        <p>小地图等高线来自随附地形格网。第三饭堂与理科楼的相对高程按校友核对值用于三维场坪和石阶。</p>
       </details>
     </section>
   );

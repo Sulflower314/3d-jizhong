@@ -159,7 +159,9 @@ def main():
         '新综合教学楼 · 五层示意独立组', '综合楼 · 过廊接板',
     )]
     select_scene(map_scene)
-    map_grade_one = list(map_scene.collection.children['19 · 高一学堂'].all_objects)
+    courtyard_trees = {'定位 · 19 高一 · 庭树0-0', '定位 · 19 高一 · 庭树1-0'}
+    map_grade_one = [obj for obj in map_scene.collection.children['19 · 高一学堂'].all_objects
+                     if obj.name not in courtyard_trees]
     map_grade_two = list(map_scene.collection.children['定位 · 22 高二 · 按标注定位'].all_objects)
     if not any('通风花窗' in ob.name or '通风砖' in ob.name for ob in map_grade_one):
         raise ValueError('Missing the v50 ventilation-window geometry from the saved location scene')
@@ -203,6 +205,12 @@ def main():
     metadata['science'] = science.build_science(visible, collision, map_path, projected)
     garden = load_export_module('v50-garden')
     metadata['garden'] = garden.build_garden(visible, collision, map_path, projected, grade_one_front=grade_one_front)
+    senior = load_export_module('v50-senior-halls')
+    senior.build_senior_halls(visible, collision, map_path, projected, garden)
+    terrain = load_export_module('v50-senior-terrain')
+    metadata['senior_terrain'] = terrain.build_senior_terrain(visible, collision, map_path, projected, garden)
+    upper_terrain = load_export_module('v50-upper-terrain')
+    metadata['upper_terrain'] = upper_terrain.build_upper_terrain(visible, collision, map_path, projected, garden)
     canteen = load_export_module('v50-canteen')
     metadata['canteen'] = canteen.build_canteen(visible, collision, map_path, projected)
     select_scene(visible)
