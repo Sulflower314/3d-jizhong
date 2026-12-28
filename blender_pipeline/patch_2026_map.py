@@ -2086,10 +2086,11 @@ STAND_ROOFS = ((-45, -30, 14.2), (-31, -18, 16.2), (-19, 19, 18.2),
                (18, 31, 16.2), (30, 45, 14.2))
 PALETTE.update({
     "清水砼": (.48, .50, .48), "墙灰": (.105, .129, .14),
-    "席红": (.71, .072, .048), "席橙": (.94, .245, .055), "贵宾绛": (.39, .023, .035),
-    "浅翠压型板": (.25, .555, .446), "板肋": (.14, .36, .301),
-    "屋架": (.69, .74, .73), "弦杆": (.165, .243, .252),
-    "不锈钢": (.47, .55, .58), "室内跑道": (.405, .084, .048),
+    "席红": (.36, .052, .026), "席黄": (.49, .23, .042), "席蓝": (.008, .068, .34),
+    "席橙": (.49, .23, .042), "贵宾绛": (.16, .026, .018),
+    "浅翠压型板": (.72, .75, .77), "板肋": (.55, .59, .62),
+    "屋架": (.34, .050, .028), "弦杆": (.24, .034, .020),
+    "不锈钢": (.62, .66, .68), "室内跑道": (.405, .084, .048),
 })
 
 
@@ -2212,7 +2213,8 @@ def _stand_deck(body, stairs, trim):
                               (26.75, 28.4, walk), (28.4, 41.7, rows), (41.7, 43.3, walk)):
             left, right = sorted((sign*a, sign*b))
             is_walk = profile is walk or a == 8.55
-            slab(stairs if is_walk else body, left, right, profile, "浅灰" if is_walk else "清水砼")
+            bay_color = "浅灰" if is_walk else ("席黄" if a == 28.4 else ("席蓝" if a == 15.65 else ("席红" if a == 10 else "贵宾绛")))
+            slab(stairs if is_walk else body, left, right, profile, bay_color)
             if is_walk:
                 for d, z in (walk if profile is walk else vip_walk)[1:]:
                     trim.box("浅金黄", -d-.025, (left+right)/2, .05, b-a-.08, z, z+.007)
@@ -2239,7 +2241,7 @@ def _stand_seating(seats, trim):
                 for j in range(n):
                     y = s*(edge-.275-j*.55)
                     x = -.8*row-.49
-                    color = "席橙" if (abs(y) < 14 or abs(y) > 28) ^ (row in (4, 10, 15)) else "席红"
+                    color = "席黄" if abs(y) > 27.5 else ("席蓝" if abs(y) > 14.5 else "席红")
                     # 一体成型无靠背座壳；下部收分的座墩直接承于踏板。
                     seats.loft(color, [[(*p, h) for p in _rect(x, y, w, d)]
                                        for w, d, h in ((.32, .42, z), (.45, .52, z+.16),
@@ -2386,7 +2388,7 @@ def _stand_steel(steel, skin, trim):
             section(skin, "板肋", rib, y-.0215, y+.0215)
         for y in (start, end-.09):
             fascia = list(_PANEL[3:]) + [(d, h-.28) for d, h in reversed(_PANEL[3:])]
-            section(skin, "银白", fascia, y, y+.09)
+            section(skin, "屋架", fascia, y, y+.09)
 
         # J15 的 280×80 檩条垂直坡面，直接按钢梁图层檩脚定位。
         east = [.12906, .93746, 1.74586, 2.55426] + [3.36266+i*.760845 for i in range(13)] + [13.18461]
@@ -2407,7 +2409,7 @@ def _stand_steel(steel, skin, trim):
                 (0, 0), (0, -.190), (.40529, -.190), (.51223, .14071),
                 (.50271, .14379), (.39802, -.180), (.010, -.180), (.010, 0))]
             section(trim, "不锈钢", gutter, start, end)
-            section(skin, "银白", [(d+sign*u, h) for u, h in (
+            section(skin, "屋架", [(d+sign*u, h) for u, h in (
                 (.37893, -.25891), (.42868, -.275), (.600, .254), (.550, .270))], start, end)
 
         # 格栅退到后檐沟内侧，搭接处只保留一排。

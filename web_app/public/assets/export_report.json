@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T18:39:22",
+  "generated_at": "2026-12-28T18:44:46",
   "all_passed": true,
   "summary": {
     "total_checks": 60,
@@ -28,13 +28,13 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10688132,
-      "size_mb_decimal": 10.688,
-      "size_mib": 10.193,
+      "bytes": 10690468,
+      "size_mb_decimal": 10.69,
+      "size_mib": 10.195,
       "faces_triangles": 1319947,
       "objects_mesh_nodes": 456,
       "unique_meshes": 456,
-      "materials_count": 184,
+      "materials_count": 185,
       "limits": {
         "max_bytes": 25000000,
         "max_faces": null
@@ -56,9 +56,9 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 585624,
-      "size_mb_decimal": 0.586,
-      "size_mib": 0.558,
+      "bytes": 600612,
+      "size_mb_decimal": 0.601,
+      "size_mib": 0.573,
       "faces_triangles": 167711,
       "objects_mesh_nodes": 146,
       "unique_meshes": 146,
@@ -165,12 +165,12 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10688132,
-      "size_mb": 10.193,
-      "size_mb_decimal": 10.688,
+      "bytes": 10690468,
+      "size_mb": 10.195,
+      "size_mb_decimal": 10.69,
       "faces": 1319947,
       "objects": 456,
-      "materials_count": 184,
+      "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
       "max_faces_limit": null
@@ -189,9 +189,9 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 585624,
-      "size_mb": 0.558,
-      "size_mb_decimal": 0.586,
+      "bytes": 600612,
+      "size_mb": 0.573,
+      "size_mb_decimal": 0.601,
       "faces": 167711,
       "objects": 146,
       "materials_count": 0,
@@ -249,12 +249,12 @@
     {
       "name": "zone_02_campus_modern.glb GLB 2.0 容器头与总长度正确",
       "passed": true,
-      "detail": "bytes=10,688,132"
+      "detail": "bytes=10,690,468"
     },
     {
       "name": "zone_02_campus_modern.glb 体积不超过硬上限",
       "passed": true,
-      "detail": "10,688,132 B (10.19 MiB / 10.69 MB) <= 25,000,000 B"
+      "detail": "10,690,468 B (10.20 MiB / 10.69 MB) <= 25,000,000 B"
     },
     {
       "name": "zone_02_campus_modern.glb 网格非空且启用 Draco 压缩",
@@ -262,14 +262,14 @@
       "detail": "Draco in extensionsUsed=True, faces=1,319,947"
     },
     {
-      "name": "zone_02_campus_modern.glb 所有 2167 个 mesh primitive 均走 Draco 编码",
+      "name": "zone_02_campus_modern.glb 所有 2171 个 mesh primitive 均走 Draco 编码",
       "passed": true,
-      "detail": "primitives=2167"
+      "detail": "primitives=2171"
     },
     {
       "name": "zone_02_campus_modern.glb 材质全部为 PBR (pbrMetallicRoughness) 材质",
       "passed": true,
-      "detail": "materials=184"
+      "detail": "materials=185"
     },
     {
       "name": "zone_02_campus_modern.glb 材质无全黑 baseColorFactor 异常",
@@ -324,12 +324,12 @@
     {
       "name": "campus_collider.glb GLB 2.0 容器头与总长度正确",
       "passed": true,
-      "detail": "bytes=585,624"
+      "detail": "bytes=600,612"
     },
     {
       "name": "campus_collider.glb 体积不超过硬上限",
       "passed": true,
-      "detail": "585,624 B (0.56 MiB / 0.59 MB) <= 8,000,000 B"
+      "detail": "600,612 B (0.57 MiB / 0.60 MB) <= 8,000,000 B"
     },
     {
       "name": "campus_collider.glb 面数不超过硬上限 180,000",
