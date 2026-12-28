@@ -894,15 +894,15 @@
       ],
       "camera_pos": [
         0,
-        10.8,
+        7.8,
         64.0
       ],
       "camera_target": [
         0,
-        5.4,
+        8.0,
         0
       ],
-      "description": "老校区三连牌坊式山门，中门题有宋庆龄书写的校名。青瓦直廊西接皓东堂、东接寿屏堂，两个堂的正面与中坊砖柱齐线。",
+      "description": "老校区三连牌坊式山门，中门题有宋庆龄书写的校名。中坊两侧的低檐接到侧坊，再沿青瓦直廊西接皓东堂、东接寿屏堂。两堂外墙与中坊砖柱齐线。",
       "blender_position": [
         0.0,
         0.0,
@@ -911,12 +911,12 @@
       "blender_camera_pos": [
         0,
         -64.0,
-        10.8
+        7.8
       ],
       "blender_camera_target": [
         0,
         0,
-        5.4
+        8.0
       ],
       "survey": {
         "id": 1,
@@ -1015,33 +1015,33 @@
       "zone": "zone_01_heritage_core",
       "zone_asset": "assets/zones/zone_01_heritage_core.glb",
       "position": [
-        -27.995,
+        -29.654,
         0.0,
         -4.26
       ],
       "camera_pos": [
-        -27.995,
+        -29.654,
         7.4,
         21.74
       ],
       "camera_target": [
-        -27.995,
+        -29.654,
         4.85,
         -1.36
       ],
       "description": "老校区民国一期（1931—1934）堂舍之一，位于中轴西侧，纪念孙中山同乡挚友陆皓东（1868—1895）。陆皓东为广东香山翠亨村人，1895年乙未广州起义失败后牺牲，被孙中山誉为为中国共和革命而牺牲之第一人。建筑为红墙绿琉璃瓦歇山顶与双层柱廊形制。 朝校门外的砖墙面与中坊砖柱对齐，沿青瓦直廊接至牌坊。",
       "blender_position": [
-        -27.995,
+        -29.654,
         4.26,
         0.0
       ],
       "blender_camera_pos": [
-        -27.995,
+        -29.654,
         -21.74,
         7.4
       ],
       "blender_camera_target": [
-        -27.995,
+        -29.654,
         1.36,
         4.85
       ],
@@ -1052,15 +1052,15 @@
           -29.968,
           1.127
         ],
-        "offset_m": 3.702
+        "offset_m": 3.149
       },
       "walk_pos": [
-        -27.995,
+        -29.654,
         0.034,
         13.5
       ],
       "blender_walk_pos": [
-        -27.995,
+        -29.654,
         -13.5,
         0.034
       ]
@@ -1072,33 +1072,33 @@
       "zone": "zone_01_heritage_core",
       "zone_asset": "assets/zones/zone_01_heritage_core.glb",
       "position": [
-        28.005,
+        31.532,
         0.0,
         -4.26
       ],
       "camera_pos": [
-        28.005,
+        31.532,
         7.4,
         21.74
       ],
       "camera_target": [
-        28.005,
+        31.532,
         4.85,
         -1.36
       ],
       "description": "位于中轴东侧的民国一期堂舍（1931—1934），与西侧皓东堂隔轴对称。堂名“寿屏”纪念孙中山长兄孙眉（字寿屏，1854—1915），孙眉早年赴檀香山垦殖经商，长期资助孙中山求学与革命事业。建筑采用红墙绿琉璃瓦歇山顶与朱红柱廊。 朝校门外的砖墙面与中坊砖柱对齐，沿青瓦直廊接至牌坊。",
       "blender_position": [
-        28.005,
+        31.532,
         4.26,
         0.0
       ],
       "blender_camera_pos": [
-        28.005,
+        31.532,
         -21.74,
         7.4
       ],
       "blender_camera_target": [
-        28.005,
+        31.532,
         1.36,
         4.85
       ],
@@ -1109,15 +1109,15 @@
           31.564,
           2.243
         ],
-        "offset_m": 4.091
+        "offset_m": 2.017
       },
       "walk_pos": [
-        28.005,
+        31.532,
         0.034,
         13.5
       ],
       "blender_walk_pos": [
-        28.005,
+        31.532,
         -13.5,
         0.034
       ]
@@ -6111,10 +6111,10 @@
   "export_stats": {
     "zone_01_heritage_core.glb": {
       "path": "web_app/public/assets/zones/zone_01_heritage_core.glb",
-      "bytes": 18285836,
-      "size_mb": 17.439,
-      "size_mb_decimal": 18.286,
-      "faces": 1731046,
+      "bytes": 18318564,
+      "size_mb": 17.47,
+      "size_mb_decimal": 18.319,
+      "faces": 1735398,
       "objects": 194,
       "materials_count": 73,
       "draco_enabled": true,
@@ -6135,9 +6135,9 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 7283392,
-      "size_mb": 6.946,
-      "size_mb_decimal": 7.283,
+      "bytes": 7392256,
+      "size_mb": 7.05,
+      "size_mb_decimal": 7.392,
       "faces": 256819,
       "objects": 199,
       "materials_count": 34,
@@ -6147,11 +6147,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 690564,
-      "size_mb": 0.659,
-      "size_mb_decimal": 0.691,
-      "faces": 130103,
-      "objects": 97,
+      "bytes": 693112,
+      "size_mb": 0.661,
+      "size_mb_decimal": 0.693,
+      "faces": 130127,
+      "objects": 99,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,

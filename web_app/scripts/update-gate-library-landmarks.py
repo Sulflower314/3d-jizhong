@@ -28,12 +28,14 @@ def place(item, coordinates, *, asset=None):
 
 
 def gate(item):
-    place(item,{'camera_pos':[0,10.8,64.0], 'camera_target':[0,5.4,0], 'walk_pos':[0,.09,8]})
-    item['description'] = '老校区三连牌坊式山门，中门题有宋庆龄书写的校名。青瓦直廊西接皓东堂、东接寿屏堂，两个堂的正面与中坊砖柱齐线。'
+    place(item,{'camera_pos':[0,7.8,64.0], 'camera_target':[0,8.0,0], 'walk_pos':[0,.09,8]})
+    item['description'] = '老校区三连牌坊式山门，中门题有宋庆龄书写的校名。中坊两侧的低檐接到侧坊，再沿青瓦直廊西接皓东堂、东接寿屏堂。两堂外墙与中坊砖柱齐线。'
 
 
-def gate_hall(item, forward):
+def gate_hall(item, forward, fit):
     x,y,z = item['position']
+    scale,shift = fit
+    x = round(x*scale+shift,3)
     place(item,{'position':[x,y,round(z+forward,3)],
                 'camera_pos':[x,7.4,round(z+forward+26,3)],
                 'camera_target':[x,4.85,round(z+forward+2.9,3)],
@@ -193,8 +195,10 @@ def main():
     landmarks = {item['id']: item for item in data['landmarks']}
     data['landmarks'] = [item for item in data['landmarks'] if item['id'] != 'lakeside_teaching']
     gate(landmarks['gate_paifang'])
+    gate_layout = import_module('rotate-heritage-halls')
     for id in ('haodongtang','shoupingtang'):
-        gate_hall(landmarks[id],import_module('rotate-heritage-halls').GATE_HALL_FORWARD_M)
+        item = landmarks[id]
+        gate_hall(item,gate_layout.GATE_HALL_FORWARD_M,gate_layout.gate_hall_fit(item['name']))
     lobby(landmarks['junior_academy'],models['grade_two_front'])
     surveyed(landmarks['campus_library'],models['library'],'图书馆紧贴湖的东岸。红砖外墙、连续横窗和临水楼梯塔连成一体，陆侧校道通往入口。')
     surveyed(landmarks['yixian_lake'],models['yixian_lake'],'第31版确认图的46号水域，湖东岸紧贴图书馆，西岸校道可望向临水楼梯塔。')

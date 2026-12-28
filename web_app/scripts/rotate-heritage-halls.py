@@ -25,8 +25,16 @@ HALLS = {
 }
 # Align the +5.00 m hall brick face to the main gate piers at Blender Y -1.94 m.
 GATE_HALL_FORWARD_M = 6.94
+# Footprint intersections with the aligned front on the supplied campus map.
+GATE_HALL_SPANS = {"皓东堂": (-42.087, -17.230), "寿屏堂": (18.091, 44.964)}
 LANTERN = "檐廊 · 六棱铜吊灯"
 BENCH_MOVES = {"庭园 · 休息椅.002": 0.66, "庭园 · 休息椅.007": -0.66}
+
+
+def gate_hall_fit(hall):
+    left, right = GATE_HALL_SPANS[hall]
+    scale = (right - left) / 28.06
+    return scale, (left + right) / 2 - scale * HALLS[hall][0]
 
 
 def read_glb(data):
