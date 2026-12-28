@@ -1,0 +1,117 @@
+{
+  "schema_version": "0.1.0",
+  "node": "N1",
+  "blend_file": "blender_pipeline/frozen/v0.1_terrain.blend",
+  "sha256": "d82d4912d62a6faae789c4ffc63034e00705a7e923c42af0e363229b269bb68f",
+  "file_size_bytes": 2264924,
+  "vertex_count": 84458,
+  "face_count": 84448,
+  "vertices": 84458,
+  "faces": 84448,
+  "material_count": 8,
+  "terrain_material_count": 7,
+  "materials": [
+    "Mat_Campus_Lawn",
+    "Mat_Granite_Axis",
+    "Mat_Lanxi_Water",
+    "Mat_Modern_Ground",
+    "Mat_Mountain_Green",
+    "Mat_Riverbed",
+    "Mat_Sports_Pad",
+    "Mat_Stair_Granite"
+  ],
+  "objects": {
+    "Terrain_Master": {
+      "vertices": 80938,
+      "faces": 80936,
+      "material_slots": [
+        "Mat_Granite_Axis",
+        "Mat_Stair_Granite",
+        "Mat_Campus_Lawn",
+        "Mat_Sports_Pad",
+        "Mat_Modern_Ground",
+        "Mat_Mountain_Green",
+        "Mat_Riverbed"
+      ]
+    },
+    "Lanxi_Water": {
+      "vertices": 1430,
+      "faces": 1428,
+      "material_slots": [
+        "Mat_Lanxi_Water"
+      ]
+    },
+    "Lanxi_Bridge": {
+      "vertices": 2090,
+      "faces": 2084,
+      "material_slots": [
+        "Mat_Stair_Granite",
+        "Mat_Granite_Axis"
+      ]
+    }
+  },
+  "topology_check": {
+    "Terrain_Master": {
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "degenerate_faces_lt_1e-6": 0,
+      "zero_length_edges": 0,
+      "min_face_area_m2": 0.0399932861328125,
+      "vertex_count": 80938,
+      "face_count": 80936,
+      "single_layer_xy_ok": true,
+      "passed": true
+    },
+    "Lanxi_Water": {
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "degenerate_faces_lt_1e-6": 0,
+      "zero_length_edges": 0,
+      "min_face_area_m2": 3.3999998569488525,
+      "vertex_count": 1430,
+      "face_count": 1428,
+      "single_layer_xy_ok": null,
+      "passed": true
+    },
+    "Lanxi_Bridge": {
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "degenerate_faces_lt_1e-6": 0,
+      "zero_length_edges": 0,
+      "min_face_area_m2": 0.2500024139881134,
+      "vertex_count": 2090,
+      "face_count": 2084,
+      "single_layer_xy_ok": null,
+      "passed": true
+    }
+  },
+  "axis_profile_check": {
+    "ok": true,
+    "x": 0.0,
+    "y_range": [
+      -30.0,
+      130.0
+    ],
+    "sample_step_m": 0.5,
+    "sample_count": 321,
+    "non_stair_max_delta_m": 0.03779413879180932,
+    "non_stair_failures": [],
+    "max_measured_riser_m": 0.16666666666666785,
+    "riser_count_checked": 60,
+    "riser_failures": [],
+    "landmarks": {
+      "bridge_south_bank_m": 0.0,
+      "river_center_off_bridge_m": -1.8,
+      "bridge_crest_m": 0.65,
+      "gate_flat_m": 0.0,
+      "terrace_1_m": 2.0,
+      "terrace_2_m": 5.5,
+      "terrace_3_m": 10.0,
+      "west_track_flat_m": 2.0,
+      "east_modern_pad_m": 2.0
+    },
+    "landmark_failures": []
+  },
+  "elevation_grid_file": "data/elevation_grid.json",
+  "preview_file": "blender_pipeline/renders/n1_terrain_preview.png"
+}

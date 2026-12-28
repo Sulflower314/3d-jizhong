@@ -1,0 +1,303 @@
+{
+  "gate_paifang": {
+    "name": "三连校门牌坊",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（1931-1934，具体落成年份待现场碑刻复核）",
+    "commemorates": "孙中山（私立总理故乡纪念中学校校门）",
+    "floors": 1,
+    "roof_style": "三连牌坊式琉璃瓦顶，仿清代官式高脊飞檐（绿琉璃瓦色板初值）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "正中主门洞地面中心定义坐标原点 (0,0,0)，门洞朝南 -Y，允许南北向步行通行",
+      "主门洞两侧各设小牌坊门楼/次门洞，与主牌坊并列成三连体（门洞净宽待实拍测量）",
+      "北侧接校门牌坊区 Y∈[-8,8], Z=0.0，向南衔接兰溪方向前导空间，向北衔接第一级台地抬升段"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://sunyat-sen.org/portal/article/index.html?cid=77&id=46315",
+      "https://sunyat-sen.org/portal/article/index.html?id=25610&cid=25"
+    ],
+    "reference_notes": "公开资料记载老校区大门为主牌坊门楼和两个小牌坊门楼并排而立；尺寸与门洞净宽均为 N0 参考初值。1978 年宋庆龄题写现校名。"
+  },
+  "sun_statue": {
+    "name": "孙中山铜像",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国时期（公开资料记载由夏威夷钟工宇基金捐款建造，具体落成年份待核）",
+    "commemorates": "孙中山",
+    "floors": 1,
+    "roof_style": "无屋面（雕像与基座纪念构筑物）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "坐落于第一级台地中轴线上，四面由 Z=2.0 平台环绕",
+      "基座台阶与地面连通，具体踏步级数待实拍复核"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://sunyat-sen.org/portal/article/index.html?id=25610&cid=25"
+    ],
+    "reference_notes": "任务命名为“孙中山铜像”；孙中山纪念网站公开介绍称中轴线中部为“孙中山汉白玉石雕像”。材质与年代存在表述差异，必须以后续现场实拍为准。"
+  },
+  "shoupingtang": {
+    "name": "寿屏堂(东)",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（1931-1934）",
+    "commemorates": "孙眉（字寿屏，孙中山长兄）",
+    "floors": 2,
+    "roof_style": "仿清代宫殿式歇山顶/重檐外观，绿琉璃瓦、红墙红柱、米白线脚",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主入口朝南 -Y，设台阶接第一级台地 Z=2.0",
+      "南北向穿堂与侧廊拓扑为骨架预留，门窗开间数量待正立面实拍复核",
+      "与周边连廊/庭院连接关系待现场测绘确认，不预设封闭室内家具"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd",
+      "https://zsrbapp.zsnews.cn/mobile/news/view/1/580786"
+    ],
+    "reference_notes": "东西方位按任务指定（东）录入；孙中山纪念网站另一篇公开简介称雕像两侧为寿屏堂和庆龄堂、校门两侧为皓东堂和鹤龄堂，方位表述差异留待正射/实拍核定。层数与尺寸均为参考初值。"
+  },
+  "haodongtang": {
+    "name": "皓东堂(西)",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（1931-1934）",
+    "commemorates": "陆皓东",
+    "floors": 2,
+    "roof_style": "仿清代宫殿式琉璃瓦顶，红墙绿瓦、朱红廊柱",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，门前台阶接第一级台地 Z=2.0",
+      "与寿屏堂隔中轴对称相望（按任务指定方位），连廊接口仅留骨架拓扑，待实拍核定"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd",
+      "https://zsrbapp.zsnews.cn/mobile/news/view/1/580786"
+    ],
+    "reference_notes": "方位按任务指定（西）录入。公开资料显示其位于老校区对称建筑群内；层高、开间与连廊细节未经实拍验证。"
+  },
+  "zheshengtang": {
+    "name": "哲生堂(东)",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（1931-1934）",
+    "commemorates": "宋庆龄（据中山市档案方志公开文章：庆龄堂原名哲生堂）",
+    "floors": 2,
+    "roof_style": "仿清代宫殿式歇山顶，绿琉璃瓦、红墙红柱、鎏金脊饰初值",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，门前台阶接第二级台地 Z=5.5（或邻近踏步段，以实测高程为准）",
+      "门厅与侧廊仅建立 skeleton_only 拓扑接口，开间、进深与连廊位置待实拍确认"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd",
+      "https://sunyat-sen.org/portal/article/index.html?id=25610&cid=25"
+    ],
+    "reference_notes": "命名沿革：公开校史文章称一期建成“庆龄堂（原名哲生堂）”纪念宋庆龄，另有资料将“哲生”关联孙科号哲生；本索引保留任务名称“哲生堂(东)”并标注两种公开线索，纪念对象与位置须现场匾额/碑刻复核。"
+  },
+  "helingtang": {
+    "name": "鹤龄堂(西)",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（1931-1934）",
+    "commemorates": "杨鹤龄",
+    "floors": 2,
+    "roof_style": "仿清代宫殿式琉璃瓦顶，红墙绿瓦、高脊飞檐",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，台阶接第二级台地 Z=5.5（以实测台地归属为准）",
+      "与哲生堂(东)按任务指定东西对称布置，侧向连廊接口仅作骨架预留"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd",
+      "https://sunyat-sen.org/portal/article/index.html?cid=77&id=46315"
+    ],
+    "reference_notes": "方位按任务指定（西）录入；具体台地高程归属与尺寸待正射/实拍复核。"
+  },
+  "hexagonal_stele": {
+    "name": "六角碑墙《总理故乡纪念学校记》",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（碑文撰于 1934 年前后，建筑形制落成年份待核）",
+    "commemorates": "孙中山（《总理故乡纪念学校记》，孙科撰文）",
+    "floors": 1,
+    "roof_style": "六角碑墙/碑亭式琉璃瓦顶（具体檐数与攒尖形制待实拍复核）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "六角碑墙位于 Y∈[88,98] 台地抬升段中轴，正面朝南 -Y",
+      "双阶梯自左右两侧绕行/攀升，连接第二级台地 Z=5.5 与第三级台地 Z=10.0",
+      "碑体本身不开通行门洞，行人通过两侧双阶梯通行（单级高差 <=0.17m）"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://sunyat-sen.org/portal/article/index.html?id=25610&cid=25",
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd"
+    ],
+    "reference_notes": "公开资料确认孙科撰写《总理故乡纪念学校记》碑文；六角碑墙具体几何、双阶梯平面线型须实拍测绘后精化。"
+  },
+  "yixiantang": {
+    "name": "逸仙堂(中央最高点)",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国二期（1934 动工，1936 建成）",
+    "commemorates": "孙中山（逸仙，原为礼堂和图书馆）",
+    "floors": 2,
+    "roof_style": "高脊飞檐仿清代宫殿式屋顶；公开资料记载逸仙堂为蓝琉璃瓦（色值待实拍比色），其余红墙朱柱",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "位于中轴最高核心台地 Z=10.0，主立面朝南 -Y 俯瞰中轴",
+      "正面大台阶及月台接第三级台地，台阶级数、栏杆与月台宽度待实拍测量",
+      "南门厅为主通行入口，后台/侧门连接仅登记骨架拓扑，不虚构内部礼堂座椅或家具"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://sunyat-sen.org/portal/article/index.html?id=25610&cid=25",
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd"
+    ],
+    "reference_notes": "第二期主体建筑，1936 年建成，处于中轴线最高处；公开资料明确其原为礼堂和图书馆、屋面为蓝琉璃瓦，屋面瓦色不强行套用绿瓦色号。"
+  },
+  "muzhentang": {
+    "name": "慕贞堂(西)",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（1931-1934）",
+    "commemorates": "卢慕贞（孙中山元配夫人，孙科生母）",
+    "floors": 2,
+    "roof_style": "仿清代宫殿式绿琉璃瓦顶，红墙红柱",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，位于逸仙堂西侧（任务指定西侧偏殿/配堂位置）",
+      "门前台阶接第三级台地 Z=10.0，侧廊与逸仙堂的关系仅留骨架接口"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://sunyat-sen.org/portal/article/index.html?cid=77&id=46315",
+      "https://sunyat-sen.org/portal/article/index.html?id=25610&cid=25",
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd"
+    ],
+    "reference_notes": "公开资料明确“逸仙堂西侧为慕贞堂”并纪念卢慕贞（纪念孙科先生之生母）；具体尺寸、层数与开间待实拍复核。"
+  },
+  "yuanshitang": {
+    "name": "原膳堂(东)",
+    "zone": "z02_central_axis_heritage",
+    "era": "民国一期（1934 同期建成学生膳堂等附属建筑）",
+    "commemorates": "非人物纪念命名（原学生膳堂配套建筑）",
+    "floors": 1,
+    "roof_style": "民国时期传统坡屋顶校舍形式（具体瓦色、歇山/硬山形制待实拍复核）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，基准高程按第三级台地 Z=10.0 参考登记",
+      "南侧出入口接台地铺装，后勤/侧门连接待现场实拍确认"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [
+      "https://mp.weixin.qq.com/s?__biz=MzA4NDI4NzgxNQ==&mid=2650759730&idx=1&sn=1bfca6764a7155947c28cdecaa8b4594&chksm=861fdc831c9c10f3ce914051db24f6a93d287acb4859a4fd5fc42774897746b0bf08a62f223d#rd"
+    ],
+    "reference_notes": "公开校史确认 1934 同期建成平房式学生宿舍和膳堂等；位置(东)、层数与尺寸按任务要求作参考初值，待实拍核验。"
+  },
+  "modern_teaching_a": {
+    "name": "外围现代教学楼 A（东侧参考楼 1）",
+    "zone": "z03_modern_teaching",
+    "era": "现代扩建（具体建成年份待校方公开档案核实）",
+    "commemorates": "纪念属性不适用（现代教学建筑）",
+    "floors": 5,
+    "roof_style": "现代校园教学楼坡屋顶/平屋顶组合（延续红墙或浅色调风格，待实拍确认）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，南侧主出入口接周边道路（道路线位待地形底盘与实拍确定）",
+      "连廊与楼梯间位置仅为骨架占位，待实拍/平面图核实"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [],
+    "reference_notes": "坐标、长宽高与层数全部为外围初始参考值，未经正射或实测验证。"
+  },
+  "modern_teaching_b": {
+    "name": "外围现代教学楼 B（东侧参考楼 2）",
+    "zone": "z03_modern_teaching",
+    "era": "现代扩建（具体建成年份待核）",
+    "commemorates": "纪念属性不适用（现代教学建筑）",
+    "floors": 5,
+    "roof_style": "现代校园教学楼屋面形式（待实拍确认）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，出入口与连廊拓扑仅作骨架预留，待实拍确认"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [],
+    "reference_notes": "坐标、长宽高与层数全部为外围初始参考值，未经正射或实测验证。"
+  },
+  "modern_teaching_c": {
+    "name": "外围现代教学楼 C（东侧参考楼 3）",
+    "zone": "z03_modern_teaching",
+    "era": "现代扩建（具体建成年份待核）",
+    "commemorates": "纪念属性不适用（现代教学建筑）",
+    "floors": 5,
+    "roof_style": "现代校园教学楼屋面形式（待实拍确认）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主立面朝南 -Y，出入口与连廊拓扑仅作骨架预留，待实拍确认"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [],
+    "reference_notes": "坐标、长宽高与层数全部为外围初始参考值，未经正射或实测验证。"
+  },
+  "track_400m": {
+    "name": "400m 标准田径场（西侧参考区）",
+    "zone": "z04_sports_living",
+    "era": "现代校园体育设施（建设/翻新年份待核）",
+    "commemorates": "纪念属性不适用（体育设施）",
+    "floors": 1,
+    "roof_style": "露天无顶（标准 400m 环形跑道与内场足球场包络）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "长轴沿 Y（南北向）参考布置，外包络约 94m×176m",
+      "环形跑道周边多向开口接运动区铺装，主席台/看台位置未取证前不建"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [],
+    "reference_notes": "位置、外包络尺寸与高程均为参考占位，N1 前需以正射影像核定实际田径场朝向和边界。"
+  },
+  "gymnasium": {
+    "name": "体育馆（西侧运动区参考馆）",
+    "zone": "z04_sports_living",
+    "era": "现代校园体育设施（具体建成年份待核）",
+    "commemorates": "纪念属性不适用（体育建筑）",
+    "floors": 2,
+    "roof_style": "大跨度现代屋面（具体结构形式与屋面材质待实拍核实）",
+    "facade_orientation": "-Y",
+    "openings_and_connections": [
+      "主入口朝南 -Y，集散广场接西侧运动区道路",
+      "内部仅保留场馆空腔骨架，不生成看台座椅或器材等未证实细节"
+    ],
+    "indoor_policy": "skeleton_only",
+    "evidence_status": "public_reference_only",
+    "photos": {"ortho": [], "aerial_45": [], "ground_front": [], "detail": []},
+    "public_sources": [],
+    "reference_notes": "坐标与体量均为外围参考值，未经正射或实拍测量验证。"
+  }
+}

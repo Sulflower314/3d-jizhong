@@ -1,0 +1,21 @@
+﻿# 临时目录与上游原始大文件（绝不推入本仓）
+.tmp/
+upstream_ref/
+
+# 原始参考照片与私有资料包（严禁推入公开库）
+data/raw_photos/
+blender_pipeline/renders/diff/o11_lanxi_redesign_blueprint.png
+
+# 前端构建产物与依赖
+web_app/node_modules/
+web_app/dist/
+web_app/.vite/
+
+# Python / Blender 缓存
+**/__pycache__/
+*.pyc
+*.pyo
+*.blend1
+*.blend2
+.DS_Store
+Thumbs.db

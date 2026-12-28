@@ -1,0 +1,4322 @@
+{
+  "schema_version": "1.0.0",
+  "coordinate_system": {
+    "space": "Three.js / glTF right-handed Y-Up",
+    "formula": "three_pos = (x, z, -y) for Blender (x, y, z)",
+    "x_axis": "+X East（东）",
+    "y_axis": "+Y Up（高程向上，对应 Blender +Z）",
+    "z_axis": "-Z North（北，对应 Blender +Y，指向牌坊北侧中轴与逸仙堂）",
+    "origin_note": "Blender (0,0,0) 为内山门主牌坊中心地面，转换后在 Three.js 原点 (0,0,0)。"
+  },
+  "source_scene": "02  |  翠亨 · 全校沙盘",
+  "map18_registration": {
+    "scale": 0.9341412734392736,
+    "rotation_deg": -47.406812247528805,
+    "residuals_m": [
+      0.0,
+      0.0
+    ],
+    "anchors": [
+      1,
+      2
+    ],
+    "point_count": 65,
+    "source": "纪中建模资料 第18版，19版中轴复核。© OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright",
+    "note": "测绘点包含推定位置。为保留漫游原有建筑及岸线，逐地块配准，标高与楼高为建模估计。",
+    "split_roofs": {
+      "29": {
+        "main_dimensions_m": [
+          [
+            29.8,
+            8.8
+          ],
+          [
+            30.8,
+            8.8
+          ]
+        ],
+        "end_buildings": 2,
+        "min_eave_gap_m": 1.595,
+        "site_dimensions_m": [
+          36,
+          41
+        ]
+      },
+      "junior_academy": {
+        "main_dimensions_m": [
+          [
+            17.2,
+            9.6
+          ],
+          [
+            17.2,
+            9.6
+          ],
+          [
+            17.2,
+            9.6
+          ],
+          [
+            17.2,
+            9.6
+          ],
+          [
+            17.2,
+            9.6
+          ],
+          [
+            17.2,
+            9.6
+          ]
+        ],
+        "end_buildings": 2,
+        "min_eave_gap_m": 0.695,
+        "site_dimensions_m": [
+          56,
+          56
+        ]
+      },
+      "19": {
+        "main_dimensions_m": [
+          [
+            36,
+            9.6
+          ],
+          [
+            36,
+            9.6
+          ],
+          [
+            36,
+            9.6
+          ]
+        ],
+        "end_buildings": 1,
+        "min_eave_gap_m": 1.695,
+        "site_dimensions_m": [
+          50,
+          56
+        ]
+      },
+      "22": {
+        "main_dimensions_m": [
+          [
+            35.4,
+            8.8
+          ],
+          [
+            35.6,
+            8.8
+          ],
+          [
+            34,
+            8.8
+          ]
+        ],
+        "end_buildings": 2,
+        "min_eave_gap_m": 6.4,
+        "site_dimensions_m": [
+          38,
+          44
+        ],
+        "west_wing_floors": [
+          4,
+          2
+        ]
+      }
+    },
+    "south_bank": {
+      "bridge_xy": [
+        -246,
+        -148
+      ],
+      "landings_xy": {
+        "南": [
+          -246.0,
+          -214.0
+        ],
+        "北": [
+          -246.0,
+          -123.0
+        ],
+        "东": [
+          -218.0,
+          -148.0
+        ],
+        "西": [
+          -271.0,
+          -148.0
+        ]
+      },
+      "tree_plaza_xy": [
+        -246,
+        -226
+      ],
+      "junior_xy": [
+        -204,
+        -250
+      ],
+      "grade_one_xy": [
+        -296,
+        -182
+      ],
+      "grade_two_xy": [
+        -349,
+        -187
+      ],
+      "turnaround_xy": [
+        -355,
+        -149
+      ],
+      "checked_sections": 12,
+      "step_rise_m": 0.16,
+      "dry_landings": 4
+    },
+    "geometry": {
+      "new_meshes": 126,
+      "triangles": 350160,
+      "protected_checked": 86,
+      "conflicts": 0,
+      "minimum_foundation_m": 1.25,
+      "o9_structures": [
+        "O6 · 宋庆龄体育馆（庆龄堂）",
+        "O6 · 小球馆",
+        "O6 · 网球场"
+      ],
+      "o11_structures": [
+        "O6 · 初中学堂",
+        "O6 · 初中学堂 · 主楼1",
+        "O6 · 初中学堂 · 主楼2",
+        "O6 · 初中学堂 · 主楼3",
+        "O6 · 初中学堂 · 主楼4",
+        "O6 · 初中学堂 · 主楼5",
+        "O6 · 初中学堂 · 主楼6",
+        "O6 · 初中学堂 · 端楼1",
+        "O6 · 初中学堂 · 端楼2",
+        "O6 · 高一学堂",
+        "O6 · 高一学堂 · 主楼1",
+        "O6 · 高一学堂 · 主楼2",
+        "O6 · 高一学堂 · 主楼3",
+        "O6 · 高一学堂 · 端楼1",
+        "O6 · 高二学堂（新综合楼）",
+        "O6 · 高二学堂（新综合楼） · 主楼1",
+        "O6 · 高二学堂（新综合楼） · 主楼2",
+        "O6 · 高二学堂（新综合楼） · 主楼3",
+        "O6 · 新综合楼 · 西翼1",
+        "O6 · 新综合楼 · 西翼2",
+        "O6 · 新综合楼 · 入口转盘",
+        "O6 · 兰溪湖",
+        "O6 · 兰溪石岸",
+        "O6 · 状元桥",
+        "O6 · 桥头圆形树坛广场",
+        "O6 · 艺术馆陆地广场",
+        "O6 · 艺术馆银白展馆",
+        "O6 · 艺术馆方形附楼",
+        "O6 · 跨湾人行石桥",
+        "O6 · 书香园",
+        "O6 · 香山书房",
+        "O6 · 红柱水亭",
+        "O6 · 书香园林径",
+        "O6 · 滨水大道与桥头广场",
+        "O6 · 状元桥北岸广场",
+        "O6 · 南门校道",
+        "O6 · 学堂南园步道",
+        "O6 · 宋庆龄体育馆（庆龄堂）",
+        "O6 · 小球馆",
+        "O6 · 网球场",
+        "O6 · 两馆林荫步道"
+      ]
+    }
+  },
+  "source_blend": "upstream_ref/中山纪念中学_漫游版.blend",
+  "source_blend_sha256": "c90964bedf597411f9f2c44c1bcc00835a18e4beabc868dff4c3964cd2087764",
+  "world_bounds": {
+    "min": [
+      -578.835,
+      -11.0,
+      -471.084
+    ],
+    "max": [
+      111.914,
+      38.914,
+      386.478
+    ],
+    "center": [
+      -233.461,
+      13.957,
+      -42.303
+    ],
+    "size": [
+      690.749,
+      49.914,
+      857.562
+    ],
+    "coordinate_space": "Three.js right-handed Y-Up (x, z, -y from Blender)",
+    "note": "由三个渲染分区导出网格的世界包围盒合并计算（不含6.5km远景背景平板），已转为Three.js右手系Y-Up。",
+    "blender_min": [
+      -578.835,
+      -386.478,
+      -11.0
+    ],
+    "blender_max": [
+      111.914,
+      471.084,
+      38.914
+    ]
+  },
+  "spawn_point": {
+    "position": [
+      0.0,
+      1.71,
+      23.0
+    ],
+    "target": [
+      0.0,
+      6.8,
+      6.0
+    ],
+    "look_at": [
+      0.0,
+      6.8,
+      6.0
+    ],
+    "forward": [
+      0.0,
+      0.28683,
+      -0.95798
+    ],
+    "rotation_y_rad": -0.0,
+    "height_above_ground_m": 1.65,
+    "blender_position": [
+      0.0,
+      -23.0,
+      1.71
+    ],
+    "blender_target": [
+      0.0,
+      -6.0,
+      6.8
+    ],
+    "raycast_ground_z": 0.06,
+    "ground_raycast": {
+      "verified": true,
+      "hit_object": "中山广场 · 分缝石铺与甬道",
+      "ground_z_blender": 0.06,
+      "ground_y_three": 0.06,
+      "normal_three": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "ray_origin_blender": [
+        0.0,
+        -23.0,
+        3.2
+      ],
+      "ray_direction_blender": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "headroom_clear": true,
+      "obstruction_above": null
+    },
+    "facing_note": "面向北（Three.js -Z），沿中轴正对宋庆龄题字校门牌坊（Three.js Z≈0）与逸仙堂（Three.js Z≈-75.5）。"
+  },
+  "landmarks": [
+    {
+      "id": "gate_paifang",
+      "name": "校门牌坊",
+      "category": "gate",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        0.0,
+        0.06,
+        -0.0
+      ],
+      "camera_pos": [
+        0.0,
+        4.8,
+        24.5
+      ],
+      "camera_target": [
+        0.0,
+        6.2,
+        -0.0
+      ],
+      "description": "中山纪念中学老校区三连牌坊式山门，红墙绿琉璃瓦、仿清官式高脊飞檐，中门门楼正中题有宋庆龄题写的“中山纪念中学”校名（据公开校史资料，1978年题写）。门洞南北贯通，向南为前导广场，向北接中山广场三层台地。",
+      "blender_position": [
+        0.0,
+        0.0,
+        0.06
+      ],
+      "blender_camera_pos": [
+        0.0,
+        -24.5,
+        4.8
+      ],
+      "blender_camera_target": [
+        0.0,
+        0.0,
+        6.2
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
+        "camera_ground_elevation_three_y": 0.06,
+        "camera_above_ground_m": 4.74,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "中山广场 · 分缝石铺与甬道",
+          "ground_z_blender": 0.06,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            0.0,
+            0.0,
+            0.22
+          ]
+        }
+      },
+      "survey": {
+        "id": 1,
+        "match": "推定",
+        "projected_xy": [
+          0.0,
+          0.0
+        ],
+        "offset_m": 0.0
+      }
+    },
+    {
+      "id": "zhongshan_square",
+      "name": "中山广场",
+      "category": "plaza",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        0.0,
+        0.06,
+        24.8975
+      ],
+      "camera_pos": [
+        15.0,
+        18.0,
+        47.0
+      ],
+      "camera_target": [
+        0.0,
+        1.2,
+        19.8975
+      ],
+      "description": "中山广场位于牌坊正南，是进入翠亨旧址的前广场。从这里向北穿过牌坊，循三层石阶而上，依次经过纪念浮雕、六角碑壁，抵达逸仙堂。",
+      "blender_position": [
+        0.0,
+        -24.8975,
+        0.06
+      ],
+      "blender_camera_pos": [
+        15.0,
+        -47.0,
+        18.0
+      ],
+      "blender_camera_target": [
+        0.0,
+        -19.8975,
+        1.2
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 18.065,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "中山广场 · 分缝石铺与甬道",
+          "ground_z_blender": 0.06,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            0.0,
+            -24.8975,
+            0.22
+          ]
+        }
+      },
+      "survey": {
+        "id": 42,
+        "match": "同名",
+        "projected_xy": [
+          0.937,
+          -24.898
+        ],
+        "offset_m": 0.937
+      }
+    },
+    {
+      "id": "haodongtang",
+      "name": "皓东堂",
+      "category": "heritage_hall",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        -27.995,
+        0.0,
+        -11.2
+      ],
+      "camera_pos": [
+        -8.0,
+        5.8,
+        -11.2
+      ],
+      "camera_target": [
+        -27.995,
+        5.26,
+        -11.2
+      ],
+      "description": "老校区民国一期（1931—1934）堂舍之一，位于中轴西侧，纪念孙中山同乡挚友陆皓东（1868—1895）。陆皓东为广东香山翠亨村人，1895年乙未广州起义失败后牺牲，被孙中山誉为为中国共和革命而牺牲之第一人。建筑为红墙绿琉璃瓦歇山顶与双层柱廊形制。",
+      "blender_position": [
+        -27.995,
+        11.2,
+        0.0
+      ],
+      "blender_camera_pos": [
+        -8.0,
+        11.2,
+        5.8
+      ],
+      "blender_camera_target": [
+        -27.995,
+        11.2,
+        5.26
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
+        "camera_ground_elevation_three_y": 0.06,
+        "camera_above_ground_m": 5.74,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 0.0,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -27.995,
+            11.2,
+            0.22
+          ]
+        }
+      },
+      "survey": {
+        "id": 38,
+        "match": "同名",
+        "projected_xy": [
+          -29.968,
+          1.127
+        ],
+        "offset_m": 10.264
+      }
+    },
+    {
+      "id": "shoupingtang",
+      "name": "寿屏堂",
+      "category": "heritage_hall",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        28.005,
+        0.0,
+        -11.2
+      ],
+      "camera_pos": [
+        8.0,
+        5.8,
+        -11.2
+      ],
+      "camera_target": [
+        28.005,
+        5.26,
+        -11.2
+      ],
+      "description": "位于中轴东侧的民国一期堂舍（1931—1934），与西侧皓东堂隔轴对称。堂名“寿屏”纪念孙中山长兄孙眉（字寿屏，1854—1915），孙眉早年赴檀香山垦殖经商，长期资助孙中山求学与革命事业。建筑采用红墙绿琉璃瓦歇山顶与朱红柱廊。",
+      "blender_position": [
+        28.005,
+        11.2,
+        0.0
+      ],
+      "blender_camera_pos": [
+        8.0,
+        11.2,
+        5.8
+      ],
+      "blender_camera_target": [
+        28.005,
+        11.2,
+        5.26
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
+        "camera_ground_elevation_three_y": 0.06,
+        "camera_above_ground_m": 5.74,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 0.0,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            28.005,
+            11.2,
+            0.22
+          ]
+        }
+      },
+      "survey": {
+        "id": 3,
+        "match": "同名",
+        "projected_xy": [
+          31.564,
+          2.243
+        ],
+        "offset_m": 9.638
+      }
+    },
+    {
+      "id": "helingtang",
+      "name": "鹤龄堂",
+      "category": "heritage_hall",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        -27.995,
+        3.651,
+        -42.0
+      ],
+      "camera_pos": [
+        -7.0,
+        12.2,
+        -42.0
+      ],
+      "camera_target": [
+        -27.995,
+        8.9,
+        -42.0
+      ],
+      "description": "老校区中轴西侧堂舍（民国一期，1931—1934），位于皓东堂以北台地，与东侧哲生堂相对。纪中早期堂舍多以孙中山亲属故旧命名以寄追思；公开校史资料将其与孙中山少年挚友、“四大寇”之一的杨鹤龄相关联（具体匾额沿革以现场碑刻为准）。建筑红墙绿瓦、高脊飞檐并设雕花石栏柱廊。",
+      "blender_position": [
+        -27.995,
+        42.0,
+        3.651
+      ],
+      "blender_camera_pos": [
+        -7.0,
+        42.0,
+        12.2
+      ],
+      "blender_camera_target": [
+        -27.995,
+        42.0,
+        8.9
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "花圃 · 杜鹃、冬青与庭灯",
+        "camera_ground_elevation_three_y": 4.229,
+        "camera_above_ground_m": 7.971,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 3.651,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -27.995,
+            42.0,
+            3.86
+          ]
+        }
+      },
+      "survey": {
+        "id": 40,
+        "match": "同名",
+        "projected_xy": [
+          -29.135,
+          36.661
+        ],
+        "offset_m": 5.46
+      }
+    },
+    {
+      "id": "zheshengtang",
+      "name": "哲生堂",
+      "category": "heritage_hall",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        28.005,
+        3.651,
+        -42.0
+      ],
+      "camera_pos": [
+        7.0,
+        12.2,
+        -42.0
+      ],
+      "camera_target": [
+        28.005,
+        8.9,
+        -42.0
+      ],
+      "description": "位于中轴东侧、寿屏堂以北台地的民国一期堂舍，与西侧鹤龄堂对称相望，绿琉璃瓦歇山顶、红墙朱柱。公开资料对“哲生堂/庆龄堂”命名沿革记载不一：一载庆龄堂原名哲生堂纪念宋庆龄，亦有与孙科（号哲生）相关的表述，本模型沿用原场景堂名并保留现场碑刻复核说明。",
+      "blender_position": [
+        28.005,
+        42.0,
+        3.651
+      ],
+      "blender_camera_pos": [
+        7.0,
+        42.0,
+        12.2
+      ],
+      "blender_camera_target": [
+        28.005,
+        42.0,
+        8.9
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "花圃 · 杜鹃、冬青与庭灯",
+        "camera_ground_elevation_three_y": 4.229,
+        "camera_above_ground_m": 7.971,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 3.651,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            28.005,
+            42.0,
+            3.86
+          ]
+        }
+      },
+      "survey": {
+        "id": 39,
+        "match": "同名",
+        "projected_xy": [
+          32.407,
+          38.041
+        ],
+        "offset_m": 5.921
+      }
+    },
+    {
+      "id": "yixiantang",
+      "name": "逸仙堂",
+      "category": "heritage_hall",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        0.0,
+        8.771,
+        -75.5
+      ],
+      "camera_pos": [
+        -5.0,
+        13.5,
+        -47.0
+      ],
+      "camera_target": [
+        0.0,
+        15.26,
+        -75.5
+      ],
+      "description": "老校区中轴最高核心台地上的主体建筑，民国二期工程（1934年动工、1936年建成），原为礼堂与图书馆。“逸仙”为孙中山字号。主体五开间红墙朱柱，覆蓝琉璃瓦（区别于配堂绿瓦），高脊飞檐、三色彩绘梁枋与八字石阶雕栏构成纪中标志性的建筑景观。",
+      "blender_position": [
+        0.0,
+        75.5,
+        8.771
+      ],
+      "blender_camera_pos": [
+        -5.0,
+        47.0,
+        13.5
+      ],
+      "blender_camera_target": [
+        0.0,
+        75.5,
+        15.26
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
+        "camera_ground_elevation_three_y": 3.7,
+        "camera_above_ground_m": 9.8,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 8.771,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            0.0,
+            75.5,
+            8.92
+          ]
+        }
+      },
+      "survey": {
+        "id": 2,
+        "match": "同名",
+        "projected_xy": [
+          0.0,
+          75.5
+        ],
+        "offset_m": 0.0
+      }
+    },
+    {
+      "id": "muzhentang",
+      "name": "慕贞堂",
+      "category": "heritage_hall",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        -30.82,
+        8.771,
+        -76.995
+      ],
+      "camera_pos": [
+        -30.82,
+        16.3034,
+        -55.995
+      ],
+      "camera_target": [
+        -30.82,
+        14.235,
+        -76.995
+      ],
+      "description": "位于逸仙堂西侧第三级高台地上的民国一期堂舍（1931—1934），红墙绿琉璃瓦歇山顶、双层柱廊。公开校史明确“逸仙堂西侧为慕贞堂”，纪念孙中山元配夫人卢慕贞（1867—1952，广东香山外沙村人）。",
+      "blender_position": [
+        -30.82,
+        76.995,
+        8.771
+      ],
+      "blender_camera_pos": [
+        -30.82,
+        55.995,
+        16.3034
+      ],
+      "blender_camera_target": [
+        -30.82,
+        76.995,
+        14.235
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "鹤龄堂 · 歇山与山花",
+        "camera_ground_elevation_three_y": 13.8034,
+        "camera_above_ground_m": 2.5,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 8.771,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -30.82,
+            76.995,
+            8.895
+          ]
+        }
+      },
+      "survey": {
+        "id": 41,
+        "match": "同名",
+        "projected_xy": [
+          -71.814,
+          70.387
+        ],
+        "offset_m": 41.524
+      }
+    },
+    {
+      "id": "dongban_office",
+      "name": "东办公楼",
+      "category": "heritage_hall",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        30.82,
+        8.771,
+        -76.995
+      ],
+      "camera_pos": [
+        30.82,
+        16.2983,
+        -55.995
+      ],
+      "camera_target": [
+        30.82,
+        14.235,
+        -76.995
+      ],
+      "description": "位于逸仙堂东侧高台地上，与西侧慕贞堂隔中轴对称布置，模型命名为东办公楼。红墙绿琉璃瓦歇山顶与双层柱廊形制，是中轴文物保护建筑群东侧的重要堂舍。",
+      "blender_position": [
+        30.82,
+        76.995,
+        8.771
+      ],
+      "blender_camera_pos": [
+        30.82,
+        55.995,
+        16.2983
+      ],
+      "blender_camera_target": [
+        30.82,
+        76.995,
+        14.235
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "哲生堂 · 歇山与山花",
+        "camera_ground_elevation_three_y": 13.7983,
+        "camera_above_ground_m": 2.5,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 8.771,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            30.82,
+            76.995,
+            8.895
+          ]
+        }
+      }
+    },
+    {
+      "id": "tianxiangguan",
+      "name": "天象馆",
+      "category": "observatory",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -88.0,
+        0.17,
+        61.0
+      ],
+      "camera_pos": [
+        -88.0,
+        13.5,
+        96.0
+      ],
+      "camera_target": [
+        -88.0,
+        10.5,
+        61.0
+      ],
+      "description": "位于中轴西南侧、邻近运动球场的特色文化场馆（模型“天象馆”组），三重攒尖琉璃瓦圆檐层层收分，顶立鎏金宝顶，环以朱柱与弧形窗带；前方星穹广场铺有星轨石拼花与方位玫瑰，融合传统楼阁形制与天文科普主题。",
+      "blender_position": [
+        -88.0,
+        -61.0,
+        0.17
+      ],
+      "blender_camera_pos": [
+        -88.0,
+        -96.0,
+        13.5
+      ],
+      "blender_camera_target": [
+        -88.0,
+        -61.0,
+        10.5
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校道 · 车道与浅色路肩",
+        "camera_ground_elevation_three_y": 0.086,
+        "camera_above_ground_m": 13.414,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "天象馆 · 环廊与基座",
+          "ground_z_blender": 0.17,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -88.0,
+            -61.0,
+            0.17
+          ]
+        }
+      },
+      "survey": {
+        "id": 28,
+        "match": "同名",
+        "projected_xy": [
+          -83.25,
+          -77.422
+        ],
+        "offset_m": 17.095
+      }
+    },
+    {
+      "id": "xiaoyoumei_art_museum",
+      "name": "萧友梅艺术馆与状元桥",
+      "category": "art_museum",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -152.138,
+        -0.0,
+        166.107
+      ],
+      "camera_pos": [
+        -209.1381,
+        43.0,
+        202.1066
+      ],
+      "camera_target": [
+        -152.1381,
+        10.01,
+        173.1066
+      ],
+      "description": "萧友梅（1884—1940）为广东中山人、中国近代著名音乐教育家与作曲家、国立音乐院创办人之一。艺术馆坐落在兰溪湖东岸的广场上。弧形主剧场西侧临水，南侧是带采光天窗的银白展馆与方形附楼。沿跨湾石桥可步行至初中学堂。",
+      "blender_position": [
+        -152.138,
+        -166.107,
+        -0.0
+      ],
+      "blender_camera_pos": [
+        -209.1381,
+        -202.1066,
+        43.0
+      ],
+      "blender_camera_target": [
+        -152.1381,
+        -173.1066,
+        10.01
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 兰溪湖",
+        "camera_ground_elevation_three_y": 0.14,
+        "camera_above_ground_m": 42.86,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 艺术馆陆地广场",
+          "ground_z_blender": -0.0,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -152.138,
+            -166.107,
+            0.17
+          ]
+        }
+      },
+      "survey": {
+        "id": 26,
+        "match": "同名",
+        "projected_xy": [
+          -150.547,
+          -174.819
+        ],
+        "offset_m": 8.857
+      }
+    },
+    {
+      "id": "track_field",
+      "name": "田径场",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -52.0,
+        0.203,
+        198.5
+      ],
+      "camera_pos": [
+        -52.0,
+        52.0,
+        276.5
+      ],
+      "camera_target": [
+        -52.0,
+        0.5,
+        198.5
+      ],
+      "description": "位于校园西南侧的标准田径运动场，铺设八条塑胶环形跑道与足球场草皮，设有分道起点标线、球门及红色缓冲带。西侧红砖后厅看台配白色挑篷顶棚与阶梯座席，是纪中体育教学与运动赛事的主要场地。",
+      "blender_position": [
+        -52.0,
+        -198.5,
+        0.203
+      ],
+      "blender_camera_pos": [
+        -52.0,
+        -276.5,
+        52.0
+      ],
+      "blender_camera_target": [
+        -52.0,
+        -198.5,
+        0.5
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "田径场 · 塑胶场地与径赛八道",
+        "camera_ground_elevation_three_y": 0.125,
+        "camera_above_ground_m": 51.875,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "田径场 · 足球场标线",
+          "ground_z_blender": 0.203,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -52.0,
+            -198.5,
+            0.363
+          ]
+        }
+      },
+      "survey": {
+        "id": 25,
+        "match": "推定",
+        "projected_xy": [
+          -57.292,
+          -222.704
+        ],
+        "offset_m": 24.775
+      }
+    },
+    {
+      "id": "lakeside_teaching",
+      "name": "湖畔教学区",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -191.0,
+        -0.065,
+        -94.715
+      ],
+      "camera_pos": [
+        -243.0001,
+        30.0,
+        -94.7148
+      ],
+      "camera_target": [
+        -191.0,
+        8.5,
+        -94.715
+      ],
+      "description": "机位面向逸仙湖东翼与湖东教学楼。沿湖岸向南可到新华学堂和兰溪湖，状元桥西端的岸边步道直通高一学堂，隔校道便是高二学堂的新综合楼。",
+      "blender_position": [
+        -191.0,
+        94.715,
+        -0.065
+      ],
+      "blender_camera_pos": [
+        -243.0001,
+        94.7148,
+        30.0
+      ],
+      "blender_camera_target": [
+        -191.0,
+        94.715,
+        8.5
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "映波 · 逸仙湖",
+        "camera_ground_elevation_three_y": 0.143,
+        "camera_above_ground_m": 29.857,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "校园轮廓 · 近似边界",
+          "ground_z_blender": -0.065,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -191.0,
+            94.715,
+            0.16
+          ]
+        }
+      }
+    },
+    {
+      "id": "north_living_teaching",
+      "name": "北区教学生活区",
+      "category": "residential",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -350.0,
+        -0.065,
+        -195.323
+      ],
+      "camera_pos": [
+        -285.0,
+        48.0,
+        -195.3232
+      ],
+      "camera_target": [
+        -350.0,
+        12.0,
+        -195.323
+      ],
+      "description": "位于校园北部与西北片区的现代教学和生活组团，包含多栋学生公寓、宿舍侧翼、教工宿舍、膳堂与综合楼。楼群以行列式院落与连廊组合布置；本机位以西北区学生公寓群为主要观景对象，可概览北区生活区尺度与布局。",
+      "blender_position": [
+        -350.0,
+        195.323,
+        -0.065
+      ],
+      "blender_camera_pos": [
+        -285.0,
+        195.3232,
+        48.0
+      ],
+      "blender_camera_target": [
+        -350.0,
+        195.323,
+        12.0
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "香樟 · 远景.059",
+        "camera_ground_elevation_three_y": 4.5483,
+        "camera_above_ground_m": 43.452,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "校园轮廓 · 近似边界",
+          "ground_z_blender": -0.065,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -350.0,
+            195.323,
+            0.16
+          ]
+        }
+      }
+    },
+    {
+      "id": "shanxing_pavilions",
+      "name": "山径亭台",
+      "category": "pavilion",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        3.0,
+        22.4532,
+        -141.0
+      ],
+      "camera_pos": [
+        30.0,
+        44.32,
+        -112.0
+      ],
+      "camera_target": [
+        3.0,
+        27.32,
+        -141.0
+      ],
+      "description": "寿屏山林地上的登山游径与观景亭台群（本机位对准寿屏山山顶亭），沿山脊铺设登山石阶与林间游径，串联山顶亭、丹心亭、湖亭等传统攒尖凉亭，登高可俯瞰逸仙堂蓝瓦屋顶与全校三层台地格局。",
+      "blender_position": [
+        3.0,
+        141.0,
+        22.4532
+      ],
+      "blender_camera_pos": [
+        30.0,
+        112.0,
+        44.32
+      ],
+      "blender_camera_target": [
+        3.0,
+        141.0,
+        27.32
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "园路 · 林间游径.001",
+        "camera_ground_elevation_three_y": 5.6802,
+        "camera_above_ground_m": 38.64,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "寿屏山 · 2026 2.5m 等高阶地",
+          "ground_z_blender": 22.4532,
+          "normal_blender": [
+            0.1014,
+            0.0075,
+            0.9948
+          ],
+          "ray_origin_blender": [
+            3.0,
+            141.0,
+            22.48
+          ]
+        }
+      }
+    },
+    {
+      "id": "basketball_courts",
+      "name": "红绿篮球场",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -37.5,
+        0.1491,
+        78.0
+      ],
+      "camera_pos": [
+        -37.5,
+        24.0,
+        112.0
+      ],
+      "camera_target": [
+        -37.5,
+        0.949,
+        78.0
+      ],
+      "description": "位于天象馆南侧球场组团的室外篮球场（多片场地并列），采用赤陶红与海松绿双色运动硅胶面层配白色划线，配钢化玻璃篮板篮球架、球网与外围护网，红绿相映，是校园日常球类活动的集中场地。",
+      "blender_position": [
+        -37.5,
+        -78.0,
+        0.1491
+      ],
+      "blender_camera_pos": [
+        -37.5,
+        -112.0,
+        24.0
+      ],
+      "blender_camera_target": [
+        -37.5,
+        -78.0,
+        0.949
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "田径场 · 塑胶场地与径赛八道",
+        "camera_ground_elevation_three_y": 0.114,
+        "camera_above_ground_m": 23.886,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "篮球场 · 弧线、罚球区与油漆区.001",
+          "ground_z_blender": 0.1491,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -37.5,
+            -78.0,
+            0.309
+          ]
+        }
+      },
+      "survey": {
+        "id": 64,
+        "match": "推定",
+        "projected_xy": [
+          -25.18,
+          -95.73
+        ],
+        "offset_m": 21.59
+      }
+    },
+    {
+      "id": "south_gate_tower",
+      "name": "外南门楼（碧瓦门楼）",
+      "category": "gate",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        0.0,
+        -0.065,
+        88.0
+      ],
+      "camera_pos": [
+        0.0,
+        7.0,
+        110.0
+      ],
+      "camera_target": [
+        0.0,
+        5.506,
+        88.0
+      ],
+      "description": "位于主牌坊以南的外南门楼建筑群（模型“南门”细部组），含歇山顶中楼、东西两侧门房与花岗岩入口步道，门侧设校名题字，形成进入翠亨老校区前的南向门户序列。",
+      "blender_position": [
+        0.0,
+        -88.0,
+        -0.065
+      ],
+      "blender_camera_pos": [
+        0.0,
+        -110.0,
+        7.0
+      ],
+      "blender_camera_target": [
+        0.0,
+        -88.0,
+        5.506
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校道 · 车道与浅色路肩",
+        "camera_ground_elevation_three_y": 0.12,
+        "camera_above_ground_m": 6.88,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "校园轮廓 · 近似边界",
+          "ground_z_blender": -0.065,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            0.0,
+            -88.0,
+            0.066
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun_memorial_relief",
+      "name": "孙中山纪念浮雕",
+      "category": "memorial",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        0.0,
+        3.795,
+        -35.068
+      ],
+      "camera_pos": [
+        -6.5,
+        6.897,
+        -24.0678
+      ],
+      "camera_target": [
+        0.0,
+        5.597,
+        -35.068
+      ],
+      "description": "位于中山广场中轴台地段上的孙中山纪念浮雕（铭文“1866—1925”标示孙中山生卒年份），处在校门牌坊通往台地大台阶与逸仙堂的轴线序列中段，与六角碑壁共同构成校园近代纪念叙事节点。",
+      "blender_position": [
+        0.0,
+        35.068,
+        3.795
+      ],
+      "blender_camera_pos": [
+        -6.5,
+        24.0678,
+        6.897
+      ],
+      "blender_camera_target": [
+        0.0,
+        35.068,
+        5.597
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "三道石阶 · 石栏",
+        "camera_ground_elevation_three_y": 2.4202,
+        "camera_above_ground_m": 4.477,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "孙中山先生纪念浮雕 · 1866—1925",
+          "ground_z_blender": 3.795,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            0.0,
+            35.068,
+            3.857
+          ]
+        }
+      }
+    },
+    {
+      "id": "hexagonal_stele",
+      "name": "六角碑墙《总理故乡纪念学校记》",
+      "category": "memorial",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        0.0,
+        3.651,
+        -54.464
+      ],
+      "camera_pos": [
+        11.0,
+        11.648,
+        -40.4639
+      ],
+      "camera_target": [
+        0.0,
+        7.248,
+        -54.464
+      ],
+      "description": "中山广场上层台地的碑壁纪念构筑（模型“六角碑壁 · 总理故乡纪念学校记”），碑面镌刻《总理故乡纪念学校记》碑题与碑文，记述纪念中学建校缘起；据公开校史资料碑文撰于1934年前后。碑壁坐落于大台阶与逸仙堂之间。",
+      "blender_position": [
+        0.0,
+        54.464,
+        3.651
+      ],
+      "blender_camera_pos": [
+        11.0,
+        40.4639,
+        11.648
+      ],
+      "blender_camera_target": [
+        0.0,
+        54.464,
+        7.248
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "中山广场 · 分缝石铺与甬道",
+        "camera_ground_elevation_three_y": 3.7,
+        "camera_above_ground_m": 7.948,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "三重台地 · 依山而上",
+          "ground_z_blender": 3.651,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            0.0,
+            54.464,
+            3.808
+          ]
+        }
+      }
+    },
+    {
+      "id": "yixian_lake",
+      "name": "逸仙湖",
+      "category": "lake",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        -247.391,
+        0.143,
+        -83.814
+      ],
+      "camera_pos": [
+        -247.3912,
+        42.0,
+        -11.8142
+      ],
+      "camera_target": [
+        -247.391,
+        0.143,
+        -83.814
+      ],
+      "description": "位于文保中轴西侧的开阔湖泊（模型“逸仙湖”水域），湖面与石砌驳岸、曲岸及环湖校道相接，西望西区小湖与湖畔教学组团，东望纪中三层台地建筑群，是校园山水格局与慢行漫游的重要景观核。",
+      "blender_position": [
+        -247.391,
+        83.814,
+        0.143
+      ],
+      "blender_camera_pos": [
+        -247.3912,
+        11.8142,
+        42.0
+      ],
+      "blender_camera_target": [
+        -247.391,
+        83.814,
+        0.143
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "庆龄广场及庭园",
+        "camera_ground_elevation_three_y": 0.329,
+        "camera_above_ground_m": 41.671,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "映波 · 逸仙湖",
+          "ground_z_blender": 0.143,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -247.391,
+            83.814,
+            0.303
+          ]
+        }
+      },
+      "survey": {
+        "id": 46,
+        "match": "同名",
+        "projected_xy": [
+          -200.268,
+          145.931
+        ],
+        "offset_m": 77.968
+      }
+    },
+    {
+      "id": "grade_one",
+      "name": "高一学堂",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -296.0,
+        0.247,
+        182.0
+      ],
+      "camera_pos": [
+        -259.0,
+        48.247,
+        153.0
+      ],
+      "camera_target": [
+        -296.0,
+        13.247,
+        182.0
+      ],
+      "description": "高一学堂紧邻兰溪湖西岸。状元桥西端接楼前步道，临湖长楼沿南北方向展开，三排红砖楼向西围合出两座采光庭院。",
+      "blender_position": [
+        -296,
+        -182,
+        0.247
+      ],
+      "blender_camera_pos": [
+        -259,
+        -153,
+        48.247
+      ],
+      "blender_camera_target": [
+        -296,
+        -182,
+        13.247
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 兰溪湖",
+        "camera_ground_elevation_three_y": 0.14,
+        "camera_above_ground_m": 48.107,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 高一学堂 · 主楼2",
+          "ground_z_blender": 0.247,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -296,
+            -182,
+            0.407
+          ]
+        }
+      },
+      "survey": {
+        "id": 19,
+        "match": "推定",
+        "projected_xy": [
+          -332.682,
+          -140.124
+        ],
+        "offset_m": 55.67
+      }
+    },
+    {
+      "id": "grade_two",
+      "name": "高二学堂（新综合楼）",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -349.0,
+        0.247,
+        187.0
+      ],
+      "camera_pos": [
+        -376.0,
+        49.247,
+        148.0
+      ],
+      "camera_target": [
+        -349.0,
+        15.247,
+        187.0
+      ],
+      "description": "2026 年启用的新综合楼紧邻高一学堂西南侧，北门转盘面向西岸林荫校道。三排翠绿歇山顶教学楼由架空连廊串联，西侧接错层的米白平顶翼楼。",
+      "blender_position": [
+        -349,
+        -187,
+        0.247
+      ],
+      "blender_camera_pos": [
+        -376,
+        -148,
+        49.247
+      ],
+      "blender_camera_target": [
+        -349,
+        -187,
+        15.247
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 49.312,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 高二学堂（新综合楼） · 主楼2",
+          "ground_z_blender": 0.247,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -349,
+            -187,
+            0.407
+          ]
+        }
+      },
+      "survey": {
+        "id": 22,
+        "match": "推定",
+        "projected_xy": [
+          -216.71,
+          -210.648
+        ],
+        "offset_m": 134.387
+      }
+    },
+    {
+      "id": "junior_academy",
+      "name": "初中学堂",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -204.0,
+        0.302,
+        250.0
+      ],
+      "camera_pos": [
+        -232.0,
+        54.302,
+        215.0
+      ],
+      "camera_target": [
+        -204.0,
+        10.302,
+        250.0
+      ],
+      "description": "位于兰溪湖南岸东南侧，紧邻萧友梅艺术馆和蓝球场。2026 年新综合楼启用后，原高二学堂改作初中学堂。三排教学楼分列在中央连廊两侧，北端两座短翼朝向圆形树坛广场。",
+      "blender_position": [
+        -204,
+        -250,
+        0.302
+      ],
+      "blender_camera_pos": [
+        -232,
+        -215,
+        54.302
+      ],
+      "blender_camera_target": [
+        -204,
+        -250,
+        10.302
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 滨水大道与桥头广场 · 细部",
+        "camera_ground_elevation_three_y": 6.6528,
+        "camera_above_ground_m": 47.649,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 初中学堂",
+          "ground_z_blender": 0.302,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -204,
+            -250,
+            0.462
+          ]
+        }
+      }
+    },
+    {
+      "id": "shuxiang_garden",
+      "name": "书香园",
+      "category": "garden",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -274.0,
+        0.38,
+        247.0
+      ],
+      "camera_pos": [
+        -277.0,
+        24.38,
+        229.0
+      ],
+      "camera_target": [
+        -274.0,
+        0.78,
+        247.0
+      ],
+      "description": "从圆形树坛广场向西南，初中学堂与高一学堂之间的绿荫深处便是书香园。水池、亭子与低矮的书房围合出课间休憩空间，向北可以望见横过兰溪湖的状元桥。",
+      "blender_position": [
+        -274,
+        -247,
+        0.38
+      ],
+      "blender_camera_pos": [
+        -277,
+        -229,
+        24.38
+      ],
+      "blender_camera_target": [
+        -274,
+        -247,
+        0.78
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 香山书房 · 细部",
+        "camera_ground_elevation_three_y": 4.4547,
+        "camera_above_ground_m": 19.925,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 书香园",
+          "ground_z_blender": 0.38,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -274,
+            -247,
+            0.54
+          ]
+        }
+      },
+      "survey": {
+        "id": 20,
+        "match": "同名",
+        "projected_xy": [
+          -293.254,
+          -207.166
+        ],
+        "offset_m": 44.243
+      }
+    },
+    {
+      "id": "xiangshan_reading",
+      "name": "香山书房",
+      "category": "library",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -271.0,
+        0.34,
+        224.0
+      ],
+      "camera_pos": [
+        -259.0,
+        12.34,
+        214.0
+      ],
+      "camera_target": [
+        -271.0,
+        3.34,
+        224.0
+      ],
+      "description": "香山是中山的旧称。书房临书香园水池而建，低矮瓦顶下留出遮阳外廊，面向红柱水亭，是南岸学堂之间的阅读与休憩节点。",
+      "blender_position": [
+        -271,
+        -224,
+        0.34
+      ],
+      "blender_camera_pos": [
+        -259,
+        -214,
+        12.34
+      ],
+      "blender_camera_target": [
+        -271,
+        -224,
+        3.34
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 学堂南园步道",
+        "camera_ground_elevation_three_y": 0.184,
+        "camera_above_ground_m": 12.156,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 香山书房",
+          "ground_z_blender": 0.34,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -271,
+            -224,
+            0.5
+          ]
+        }
+      },
+      "survey": {
+        "id": 21,
+        "match": "同名",
+        "projected_xy": [
+          -280.426,
+          -229.126
+        ],
+        "offset_m": 10.729
+      }
+    },
+    {
+      "id": "waterside_pavilion",
+      "name": "红柱水亭",
+      "category": "pavilion",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -267.75,
+        1.22,
+        247.0
+      ],
+      "camera_pos": [
+        -275.75,
+        9.22,
+        238.0
+      ],
+      "camera_target": [
+        -267.75,
+        4.22,
+        247.0
+      ],
+      "description": "香山书房旁的水亭以灰石方墩架在水面上，朱柱和彩梁托起四角翠瓦亭顶。沿深色木栏旁的曲廊可以回到南园。校友特意区分了这座书香园小亭和田径场南面的丹心亭。",
+      "blender_position": [
+        -267.75,
+        -247,
+        1.22
+      ],
+      "blender_camera_pos": [
+        -275.75,
+        -238,
+        9.22
+      ],
+      "blender_camera_target": [
+        -267.75,
+        -247,
+        4.22
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 书香园",
+        "camera_ground_elevation_three_y": 0.38,
+        "camera_above_ground_m": 8.84,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 红柱水亭",
+          "ground_z_blender": 1.22,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -267.75,
+            -247,
+            1.38
+          ]
+        }
+      }
+    },
+    {
+      "id": "new_science_hall",
+      "name": "新科学馆",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -148.9602,
+        0.235,
+        94.0
+      ],
+      "camera_pos": [
+        -161.9602,
+        30.235,
+        119.0
+      ],
+      "camera_target": [
+        -148.9602,
+        8.235,
+        94.0
+      ],
+      "description": "兰溪湖北岸的新科学馆分为两排平行主楼，临湖一排面向状元桥和艺术馆。两端的短楼与主楼之间留出开口，可由廊下步入中央庭园。",
+      "blender_position": [
+        -148.9602,
+        -94,
+        0.235
+      ],
+      "blender_camera_pos": [
+        -161.9602,
+        -119,
+        30.235
+      ],
+      "blender_camera_target": [
+        -148.9602,
+        -94,
+        8.235
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校道 · 车道与浅色路肩",
+        "camera_ground_elevation_three_y": 0.105,
+        "camera_above_ground_m": 30.13,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 新科学馆",
+          "ground_z_blender": 0.235,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -148.9602,
+            -94,
+            0.395
+          ]
+        }
+      },
+      "survey": {
+        "id": 29,
+        "match": "推定",
+        "projected_xy": [
+          -180.016,
+          -58.017
+        ],
+        "offset_m": 47.531
+      }
+    },
+    {
+      "id": "science_courts",
+      "name": "科学馆旁篮球场",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -84.0,
+        0.273,
+        7.6938
+      ],
+      "camera_pos": [
+        -57.0,
+        47.273,
+        43.6938
+      ],
+      "camera_target": [
+        -84.0,
+        0.773,
+        7.6938
+      ],
+      "description": "科学馆附近的三片主场和两片小场，主场长边与科学馆平行。沿球场往南可到天象馆，圆顶另一侧还能望见东门旁原有的红绿球场。",
+      "blender_position": [
+        -84,
+        -7.6938,
+        0.273
+      ],
+      "blender_camera_pos": [
+        -57,
+        -43.6938,
+        47.273
+      ],
+      "blender_camera_target": [
+        -84,
+        -7.6938,
+        0.773
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "排球场 · 1",
+        "camera_ground_elevation_three_y": 0.146,
+        "camera_above_ground_m": 47.127,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 科学馆旁篮球场 · 细部",
+          "ground_z_blender": 0.273,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -84,
+            -7.6938,
+            0.433
+          ]
+        }
+      },
+      "survey": {
+        "id": 31,
+        "match": "推定",
+        "projected_xy": [
+          -106.367,
+          -7.694
+        ],
+        "offset_m": 22.367
+      }
+    },
+    {
+      "id": "danxin_pavilion",
+      "name": "丹心亭",
+      "category": "pavilion",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -95.0,
+        0.61,
+        325.0
+      ],
+      "camera_pos": [
+        -82.0,
+        10.61,
+        340.0
+      ],
+      "camera_target": [
+        -95.0,
+        4.61,
+        325.0
+      ],
+      "description": "田径场南门一侧的六角纪念亭。2014 年操场局部定向图与校友回忆共同帮助辨认了位置，拾级登亭可回望运动场南弯道。",
+      "blender_position": [
+        -95,
+        -325,
+        0.61
+      ],
+      "blender_camera_pos": [
+        -82,
+        -340,
+        10.61
+      ],
+      "blender_camera_target": [
+        -95,
+        -325,
+        4.61
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 10.675,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 丹心亭",
+          "ground_z_blender": 0.61,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -95,
+            -325,
+            0.77
+          ]
+        }
+      },
+      "survey": {
+        "id": 24,
+        "match": "同名",
+        "projected_xy": [
+          -103.011,
+          -336.809
+        ],
+        "offset_m": 14.27
+      }
+    },
+    {
+      "id": "huanxia_pavilion",
+      "name": "浣霞亭",
+      "category": "pavilion",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -292.0,
+        0.61,
+        -107.0
+      ],
+      "camera_pos": [
+        -306.0,
+        11.61,
+        -96.0
+      ],
+      "camera_target": [
+        -292.0,
+        3.61,
+        -107.0
+      ],
+      "description": "逸仙湖西岸的小亭。由亭前向东可越过石岸望见湖畔教学楼，向西则接泳池一带的校道。亭址依据校友辨认与原有岸线复原。",
+      "blender_position": [
+        -292.0,
+        107,
+        0.61
+      ],
+      "blender_camera_pos": [
+        -306.0,
+        96,
+        11.61
+      ],
+      "blender_camera_target": [
+        -292.0,
+        107,
+        3.61
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 11.675,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 浣霞亭",
+          "ground_z_blender": 0.61,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -292.0,
+            107,
+            0.77
+          ]
+        }
+      },
+      "survey": {
+        "id": 34,
+        "match": "推定",
+        "projected_xy": [
+          -218.21,
+          179.939
+        ],
+        "offset_m": 103.755
+      }
+    },
+    {
+      "id": "wenchang_pavilion",
+      "name": "文昌阁",
+      "category": "pavilion",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -69.0,
+        0.61,
+        -107.0
+      ],
+      "camera_pos": [
+        -82.0,
+        12.61,
+        -92.0
+      ],
+      "camera_target": [
+        -69.0,
+        4.61,
+        -107.0
+      ],
+      "description": "文昌阁位于旧址建筑群西北一带。这里靠近寿屏山林缘，从阁旁望向中轴，可看到逸仙堂蓝瓦与两旁堂舍绿瓦之间的色彩变化。",
+      "blender_position": [
+        -69,
+        107,
+        0.61
+      ],
+      "blender_camera_pos": [
+        -82,
+        92,
+        12.61
+      ],
+      "blender_camera_target": [
+        -69,
+        107,
+        4.61
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 12.675,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 文昌阁",
+          "ground_z_blender": 0.61,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -69,
+            107,
+            0.77
+          ]
+        }
+      },
+      "survey": {
+        "id": 8,
+        "match": "同名",
+        "projected_xy": [
+          -27.099,
+          144.867
+        ],
+        "offset_m": 56.476
+      }
+    },
+    {
+      "id": "qingling_square",
+      "name": "庆龄广场",
+      "category": "plaza",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -250.0,
+        1.154,
+        -6.0
+      ],
+      "camera_pos": [
+        -235.0,
+        25.154,
+        9.0
+      ],
+      "camera_target": [
+        -250.0,
+        2.154,
+        -6.0
+      ],
+      "description": "知难堂前的庆龄广场是湖畔教学区与体育场馆之间的集散处。沿旗杆旁的环形步道走一圈，可辨认出通向逸仙湖和兰溪湖的不同方向。",
+      "blender_position": [
+        -250,
+        6,
+        1.154
+      ],
+      "blender_camera_pos": [
+        -235,
+        -9,
+        25.154
+      ],
+      "blender_camera_target": [
+        -250,
+        6,
+        2.154
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "庆龄广场及庭园",
+        "camera_ground_elevation_three_y": 0.175,
+        "camera_above_ground_m": 24.979,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "庆龄广场及庭园",
+          "ground_z_blender": 1.154,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -250,
+            6,
+            1.314
+          ]
+        }
+      },
+      "survey": {
+        "id": 32,
+        "match": "同名",
+        "projected_xy": [
+          -200.154,
+          58.989
+        ],
+        "offset_m": 72.749
+      }
+    },
+    {
+      "id": "zhinan_hall",
+      "name": "知难堂",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -226.0001,
+        0.472,
+        30.3347
+      ],
+      "camera_pos": [
+        -257.0001,
+        44.472,
+        62.3347
+      ],
+      "camera_target": [
+        -226.0001,
+        11.472,
+        30.3347
+      ],
+      "description": "沿庆龄广场往南，临校道的红砖教学楼是知难堂。从楼前向西可望见宋庆龄体育馆，向东沿路可到旧科学馆和红绿篮球场。",
+      "blender_position": [
+        -226.0001,
+        -30.3347,
+        0.472
+      ],
+      "blender_camera_pos": [
+        -257.0001,
+        -62.3347,
+        44.472
+      ],
+      "blender_camera_target": [
+        -226.0001,
+        -30.3347,
+        11.472
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 44.537,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "初静堂",
+          "ground_z_blender": 0.472,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -226.0001,
+            -30.3347,
+            0.632
+          ]
+        }
+      },
+      "survey": {
+        "id": 58,
+        "match": "推定",
+        "projected_xy": [
+          -199.155,
+          22.982
+        ],
+        "offset_m": 59.693
+      }
+    },
+    {
+      "id": "old_science_hall",
+      "name": "科学馆（旧）",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -175.0001,
+        0.472,
+        -1.6652
+      ],
+      "camera_pos": [
+        -150.0001,
+        42.472,
+        40.3348
+      ],
+      "camera_target": [
+        -175.0001,
+        12.472,
+        -1.6652
+      ],
+      "description": "旧科学馆在知难堂东侧、庆龄广场东南方向，长立面朝向南侧校道。向东是红绿篮球场，往南经过林荫路可到兰溪湖北岸的新科学馆。",
+      "blender_position": [
+        -175.0001,
+        1.6652,
+        0.472
+      ],
+      "blender_camera_pos": [
+        -150.0001,
+        -40.3348,
+        42.472
+      ],
+      "blender_camera_target": [
+        -175.0001,
+        1.6652,
+        12.472
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 42.537,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "科学馆",
+          "ground_z_blender": 0.472,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -175.0001,
+            1.6652,
+            0.632
+          ]
+        }
+      },
+      "survey": {
+        "id": 43,
+        "match": "同名",
+        "projected_xy": [
+          -147.412,
+          35.021
+        ],
+        "offset_m": 43.286
+      }
+    },
+    {
+      "id": "qingling_gym",
+      "name": "宋庆龄体育馆（庆龄堂）",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -337.0,
+        0.94,
+        -5.6
+      ],
+      "camera_pos": [
+        -299.0,
+        47.94,
+        33.4
+      ],
+      "camera_target": [
+        -337.0,
+        19.94,
+        -5.6
+      ],
+      "description": "从主泳池穿过校道，迎面就是宋庆龄体育馆。红砖外墙外环绕米白柱廊，浅青绿色四坡屋顶上有两条交叉的白色采光带，东侧正对庆龄广场。",
+      "blender_position": [
+        -337,
+        5.6,
+        0.94
+      ],
+      "blender_camera_pos": [
+        -299,
+        -33.4,
+        47.94
+      ],
+      "blender_camera_target": [
+        -337,
+        5.6,
+        19.94
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 48.005,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 宋庆龄体育馆（庆龄堂）",
+          "ground_z_blender": 0.94,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -337,
+            5.6,
+            1.1
+          ]
+        }
+      },
+      "survey": {
+        "id": 33,
+        "match": "同名",
+        "projected_xy": [
+          -272.369,
+          56.933
+        ],
+        "offset_m": 82.537
+      }
+    },
+    {
+      "id": "tennis_court",
+      "name": "网球场",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -341.0,
+        1.1475,
+        25.5
+      ],
+      "camera_pos": [
+        -324.0,
+        27.1475,
+        37.5
+      ],
+      "camera_target": [
+        -341.0,
+        1.9475,
+        25.5
+      ],
+      "description": "宋庆龄体育馆与小球馆之间的室外网球场。砖红色缓冲区包围翠绿色场地，白色端线、单打和双打边线分列在球网两侧。",
+      "blender_position": [
+        -341,
+        -25.5,
+        1.1475
+      ],
+      "blender_camera_pos": [
+        -324,
+        -37.5,
+        27.1475
+      ],
+      "blender_camera_target": [
+        -341,
+        -25.5,
+        1.9475
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 两馆林荫步道 · 细部",
+        "camera_ground_elevation_three_y": 9.304,
+        "camera_above_ground_m": 17.843,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 网球场 · 细部",
+          "ground_z_blender": 1.1475,
+          "normal_blender": [
+            0.0,
+            -0.003,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -341,
+            -25.5,
+            1.3075
+          ]
+        }
+      },
+      "survey": {
+        "id": 17,
+        "match": "推定",
+        "projected_xy": [
+          -281.569,
+          6.347
+        ],
+        "offset_m": 67.426
+      }
+    },
+    {
+      "id": "small_ball_gym",
+      "name": "小球馆",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -331.0,
+        16.12,
+        54.0
+      ],
+      "camera_pos": [
+        -303.0,
+        47.12,
+        98.0
+      ],
+      "camera_target": [
+        -331.0,
+        16.12,
+        54.0
+      ],
+      "description": "从网球场往南，浅金色条纹四坡顶下是小球馆。场馆沿东西向展开，外墙以红砖和浅灰色柱列相间，南侧校道通往兰溪湖西岸入口。",
+      "blender_position": [
+        -331,
+        -54,
+        16.12
+      ],
+      "blender_camera_pos": [
+        -303,
+        -98,
+        47.12
+      ],
+      "blender_camera_target": [
+        -331,
+        -54,
+        16.12
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "林荫车位 · 透水铺地与限位挡",
+        "camera_ground_elevation_three_y": 0.066,
+        "camera_above_ground_m": 47.054,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 小球馆 · 细部",
+          "ground_z_blender": 16.12,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -331,
+            -54,
+            16.28
+          ]
+        }
+      },
+      "survey": {
+        "id": 45,
+        "match": "同名",
+        "projected_xy": [
+          -266.426,
+          -25.031
+        ],
+        "offset_m": 70.774
+      }
+    },
+    {
+      "id": "campus_library",
+      "name": "图书馆",
+      "category": "library",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -151.0,
+        0.22,
+        -134.0
+      ],
+      "camera_pos": [
+        -127.0,
+        43.22,
+        -104.0
+      ],
+      "camera_target": [
+        -145.8613,
+        15.7139,
+        -127.5767
+      ],
+      "description": "早期的逸仙堂兼具礼堂和图书馆功能。今天的校园地图上，图书馆在旧址西侧独立成楼，连接湖边教学区与山脚林荫校道。",
+      "blender_position": [
+        -151,
+        134,
+        0.22
+      ],
+      "blender_camera_pos": [
+        -127.0,
+        104.0,
+        43.22
+      ],
+      "blender_camera_target": [
+        -145.8613,
+        127.5767,
+        15.7139
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 43.285,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 图书馆",
+          "ground_z_blender": 0.22,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -151,
+            134,
+            0.38
+          ]
+        }
+      },
+      "survey": {
+        "id": 6,
+        "match": "同名",
+        "projected_xy": [
+          -162.226,
+          148.166
+        ],
+        "offset_m": 18.075
+      }
+    },
+    {
+      "id": "alumni_hall",
+      "name": "校友楼",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -94.6643,
+        0.472,
+        -78.0
+      ],
+      "camera_pos": [
+        -62.6643,
+        44.472,
+        -54.0
+      ],
+      "camera_target": [
+        -88.0001,
+        15.9693,
+        -73.0018
+      ],
+      "description": "校友楼位于文保中轴以西，向东通往旧址堂舍，向西可往图书馆。沿这段校道回望，可以同时看到老校舍与后来扩展的教学楼。",
+      "blender_position": [
+        -94.6643,
+        78.0,
+        0.472
+      ],
+      "blender_camera_pos": [
+        -62.6643,
+        54.0,
+        44.472
+      ],
+      "blender_camera_target": [
+        -88.0001,
+        73.0018,
+        15.9693
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 44.537,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "西侧教学楼",
+          "ground_z_blender": 0.472,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -94.6643,
+            78.0,
+            0.632
+          ]
+        }
+      },
+      "survey": {
+        "id": 5,
+        "match": "同名",
+        "projected_xy": [
+          -101.867,
+          86.79
+        ],
+        "offset_m": 11.364
+      }
+    },
+    {
+      "id": "shouping_deck",
+      "name": "寿屏山观景台",
+      "category": "pavilion",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        16.4625,
+        21.9514,
+        -143.5
+      ],
+      "camera_pos": [
+        30.4625,
+        35.9514,
+        -162.5
+      ],
+      "camera_target": [
+        16.4625,
+        22.9514,
+        -143.5
+      ],
+      "description": "逸仙堂背后的寿屏山上，观景台与山顶亭相邻。漫游中的花岗岩游径从北坡绕行约 86.4 米抵达台边，可俯瞰旧址中轴的层层台地。",
+      "blender_position": [
+        16.4625,
+        143.5,
+        21.9514
+      ],
+      "blender_camera_pos": [
+        30.4625,
+        162.5,
+        35.9514
+      ],
+      "blender_camera_target": [
+        16.4625,
+        143.5,
+        22.9514
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "黄槐 · 远景.084",
+        "camera_ground_elevation_three_y": 16.9525,
+        "camera_above_ground_m": 18.999,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "寿屏山 · 2026 山顶观景平台",
+          "ground_z_blender": 21.9514,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            16.4625,
+            143.5,
+            22.1114
+          ]
+        }
+      }
+    },
+    {
+      "id": "senior_science",
+      "name": "高三理科楼",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -279.0,
+        0.22,
+        -298.0
+      ],
+      "camera_pos": [
+        -294.0,
+        25.22,
+        -264.0
+      ],
+      "camera_target": [
+        -279.0,
+        7.22,
+        -298.0
+      ],
+      "description": "高三理科楼与女生宿舍二区、三区同处下层平台。向南望去，开阔庭院另一头是高三文科楼，向西北可循台阶前往男生三区。",
+      "blender_position": [
+        -279,
+        298,
+        0.22
+      ],
+      "blender_camera_pos": [
+        -294,
+        264,
+        25.22
+      ],
+      "blender_camera_target": [
+        -279,
+        298,
+        7.22
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 文理楼间庭院 · 细部",
+        "camera_ground_elevation_three_y": 0.26,
+        "camera_above_ground_m": 24.96,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 高三理科楼",
+          "ground_z_blender": 0.22,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -279,
+            298,
+            0.38
+          ]
+        }
+      },
+      "survey": {
+        "id": 12,
+        "match": "同名",
+        "projected_xy": [
+          -256.513,
+          298.898
+        ],
+        "offset_m": 22.505
+      }
+    },
+    {
+      "id": "senior_arts",
+      "name": "高三文科楼",
+      "category": "teaching",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -285.0,
+        0.22,
+        -226.7182
+      ],
+      "camera_pos": [
+        -310.0,
+        47.22,
+        -259.7182
+      ],
+      "camera_target": [
+        -290.5317,
+        15.2919,
+        -234.02
+      ],
+      "description": "高三文科楼位于游泳馆附属间西北。校友确认了这两处建筑的区别，也指出文理楼间留有宽阔空地，课间行走可横穿庭院。",
+      "blender_position": [
+        -285,
+        226.7182,
+        0.22
+      ],
+      "blender_camera_pos": [
+        -310.0,
+        259.7182,
+        47.22
+      ],
+      "blender_camera_target": [
+        -290.5317,
+        234.02,
+        15.2919
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "榕荫 · 远景.013",
+        "camera_ground_elevation_three_y": 4.7082,
+        "camera_above_ground_m": 42.512,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 高三文科楼",
+          "ground_z_blender": 0.22,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -285,
+            226.7182,
+            0.38
+          ]
+        }
+      },
+      "survey": {
+        "id": 16,
+        "match": "推定",
+        "projected_xy": [
+          -282.025,
+          226.718
+        ],
+        "offset_m": 2.975
+      }
+    },
+    {
+      "id": "upper_plaza",
+      "name": "男生三区上层广场",
+      "category": "plaza",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -367.7534,
+        3.7418,
+        -327.8368
+      ],
+      "camera_pos": [
+        -326.7534,
+        27.7418,
+        -317.8368
+      ],
+      "camera_target": [
+        -367.7534,
+        4.0418,
+        -327.8368
+      ],
+      "description": "第三饭堂与男生宿舍三区之间的上层广场。广场东北方向有下行楼梯，连接高三教学区。漫游按现场反馈把上下两层的高差设为 3.5 米。",
+      "blender_position": [
+        -367.7534,
+        327.8368,
+        3.7418
+      ],
+      "blender_camera_pos": [
+        -326.7534,
+        317.8368,
+        27.7418
+      ],
+      "blender_camera_target": [
+        -367.7534,
+        327.8368,
+        4.0418
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 27.807,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 男生三区上层广场 · 细部",
+          "ground_z_blender": 3.7418,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -367.7534,
+            327.8368,
+            3.9018
+          ]
+        }
+      },
+      "survey": {
+        "id": 61,
+        "match": "推定",
+        "projected_xy": [
+          -367.753,
+          327.837
+        ],
+        "offset_m": 0.0
+      }
+    },
+    {
+      "id": "terrace_stairs",
+      "name": "广场下行楼梯",
+      "category": "stairs",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -332.2567,
+        1.97,
+        -324.5598
+      ],
+      "camera_pos": [
+        -316.2567,
+        11.97,
+        -310.5598
+      ],
+      "camera_target": [
+        -332.2567,
+        2.07,
+        -324.5598
+      ],
+      "description": "从男生三区广场循花岗岩石阶下行，台脚接通女生宿舍和高三理科楼一带。漫游将这段坡地分作二十二级，沿两侧扶手可辨认高差。",
+      "blender_position": [
+        -332.2567,
+        324.5598,
+        1.97
+      ],
+      "blender_camera_pos": [
+        -316.2567,
+        310.5598,
+        11.97
+      ],
+      "blender_camera_target": [
+        -332.2567,
+        324.5598,
+        2.07
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 12.035,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 广场下行楼梯",
+          "ground_z_blender": 1.97,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -332.2567,
+            324.5598,
+            2.13
+          ]
+        }
+      },
+      "survey": {
+        "id": 62,
+        "match": "推定",
+        "projected_xy": [
+          -332.257,
+          324.56
+        ],
+        "offset_m": 0.0
+      }
+    },
+    {
+      "id": "hillside_courts",
+      "name": "男生三区旁篮球场",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -324.0,
+        3.72,
+        -388.0
+      ],
+      "camera_pos": [
+        -294.0,
+        42.72,
+        -359.0
+      ],
+      "camera_target": [
+        -324.0,
+        4.12,
+        -388.0
+      ],
+      "description": "男生三区旁的篮球场设在较高的山地平台。球场与第三饭堂一带由宿舍外的步道相连，从场边可俯看下层宿舍区与通往心境湖的校道。",
+      "blender_position": [
+        -324,
+        388,
+        3.72
+      ],
+      "blender_camera_pos": [
+        -294,
+        359,
+        42.72
+      ],
+      "blender_camera_target": [
+        -324,
+        388,
+        4.12
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 42.785,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 男生三区旁篮球场",
+          "ground_z_blender": 3.72,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -324,
+            388,
+            3.88
+          ]
+        }
+      },
+      "survey": {
+        "id": 13,
+        "match": "推定",
+        "projected_xy": [
+          -319.717,
+          438.869
+        ],
+        "offset_m": 51.049
+      }
+    },
+    {
+      "id": "third_canteen",
+      "name": "第三饭堂",
+      "category": "dining",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -372.0,
+        3.72,
+        -296.0
+      ],
+      "camera_pos": [
+        -352.0,
+        42.72,
+        -325.0
+      ],
+      "camera_target": [
+        -367.649,
+        16.1167,
+        -302.309
+      ],
+      "description": "第三饭堂靠近男生三区上层广场。校友回忆中的就餐路线把宿舍、广场和下行石阶串联起来，往教学区走时要经过这段高差。",
+      "blender_position": [
+        -372,
+        296,
+        3.72
+      ],
+      "blender_camera_pos": [
+        -352.0,
+        325.0,
+        42.72
+      ],
+      "blender_camera_target": [
+        -367.649,
+        302.309,
+        16.1167
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 男生三区上层广场",
+        "camera_ground_elevation_three_y": 3.72,
+        "camera_above_ground_m": 39.0,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 第三饭堂",
+          "ground_z_blender": 3.72,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -372,
+            296,
+            3.88
+          ]
+        }
+      },
+      "survey": {
+        "id": 14,
+        "match": "推定",
+        "projected_xy": [
+          -376.256,
+          298.576
+        ],
+        "offset_m": 4.974
+      }
+    },
+    {
+      "id": "boys_three_b",
+      "name": "男生宿舍三区B座",
+      "category": "residential",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -368.0,
+        3.72,
+        -387.0
+      ],
+      "camera_pos": [
+        -393.0,
+        49.72,
+        -411.0
+      ],
+      "camera_target": [
+        -376.2297,
+        26.2416,
+        -394.9005
+      ],
+      "description": "男生宿舍三区的西北一座，校友辨认为 B 座。楼旁可通往山地篮球场，与东南侧的 A 座共同构成山坡上的生活区。",
+      "blender_position": [
+        -368,
+        387,
+        3.72
+      ],
+      "blender_camera_pos": [
+        -393.0,
+        411.0,
+        49.72
+      ],
+      "blender_camera_target": [
+        -376.2297,
+        394.9005,
+        26.2416
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 49.785,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 男生宿舍三区B座",
+          "ground_z_blender": 3.72,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -368,
+            387,
+            3.88
+          ]
+        }
+      },
+      "survey": {
+        "id": 59,
+        "match": "推定",
+        "projected_xy": [
+          -380.057,
+          447.223
+        ],
+        "offset_m": 61.419
+      }
+    },
+    {
+      "id": "boys_three_a",
+      "name": "男生宿舍三区A座",
+      "category": "residential",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -363.0,
+        3.72,
+        -360.0
+      ],
+      "camera_pos": [
+        -348.0,
+        46.72,
+        -331.0
+      ],
+      "camera_target": [
+        -358.8853,
+        22.7722,
+        -352.045
+      ],
+      "description": "男生宿舍三区的 A 座靠近上层广场。从宿舍前的开敞处向南能看到第三饭堂，沿广场边缘走可以找到通往下层的楼梯。",
+      "blender_position": [
+        -363,
+        360,
+        3.72
+      ],
+      "blender_camera_pos": [
+        -348.0,
+        331.0,
+        46.72
+      ],
+      "blender_camera_target": [
+        -358.8853,
+        352.045,
+        22.7722
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 男生三区上层广场",
+        "camera_ground_elevation_three_y": 3.72,
+        "camera_above_ground_m": 43.0,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 男生宿舍三区A座",
+          "ground_z_blender": 3.72,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -363,
+            360,
+            3.88
+          ]
+        }
+      },
+      "survey": {
+        "id": 60,
+        "match": "推定",
+        "projected_xy": [
+          -365.946,
+          367.693
+        ],
+        "offset_m": 8.237
+      }
+    },
+    {
+      "id": "girls_two",
+      "name": "女生宿舍二区",
+      "category": "residential",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -287.0,
+        0.22,
+        -344.0
+      ],
+      "camera_pos": [
+        -313.0,
+        45.22,
+        -323.0
+      ],
+      "camera_target": [
+        -294.7517,
+        19.2513,
+        -337.739
+      ],
+      "description": "女生宿舍二区所在的下层平台向南连接高三理科楼，向北通往女生宿舍三区。由此向西看，男生三区广场位于更高一层。",
+      "blender_position": [
+        -287,
+        344,
+        0.22
+      ],
+      "blender_camera_pos": [
+        -313.0,
+        323.0,
+        45.22
+      ],
+      "blender_camera_target": [
+        -294.7517,
+        337.739,
+        19.2513
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 高三下层平台",
+        "camera_ground_elevation_three_y": 0.22,
+        "camera_above_ground_m": 45.0,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 女生宿舍二区",
+          "ground_z_blender": 0.22,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -287,
+            344,
+            0.38
+          ]
+        }
+      },
+      "survey": {
+        "id": 53,
+        "match": "同名",
+        "projected_xy": [
+          -262.481,
+          418.018
+        ],
+        "offset_m": 77.974
+      }
+    },
+    {
+      "id": "girls_three",
+      "name": "女生宿舍三区",
+      "category": "residential",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -287.0,
+        0.22,
+        -374.0
+      ],
+      "camera_pos": [
+        -310.0,
+        43.22,
+        -351.0
+      ],
+      "camera_target": [
+        -294.1164,
+        19.0492,
+        -366.8836
+      ],
+      "description": "女生宿舍三区与二区在同一层校道旁。附近有心境湖畔的集散场地，从楼旁可辨认山地球场的高台和湖区的低岸。",
+      "blender_position": [
+        -287,
+        374,
+        0.22
+      ],
+      "blender_camera_pos": [
+        -310.0,
+        351.0,
+        43.22
+      ],
+      "blender_camera_target": [
+        -294.1164,
+        366.8836,
+        19.0492
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 坡脚林荫步道",
+        "camera_ground_elevation_three_y": 0.22,
+        "camera_above_ground_m": 43.0,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 女生宿舍三区",
+          "ground_z_blender": 0.22,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -287,
+            374,
+            0.38
+          ]
+        }
+      },
+      "survey": {
+        "id": 54,
+        "match": "同名",
+        "projected_xy": [
+          -263.115,
+          467.431
+        ],
+        "offset_m": 96.436
+      }
+    },
+    {
+      "id": "lanxi_lake",
+      "name": "兰溪湖",
+      "category": "lake",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -215.0,
+        0.14,
+        181.0
+      ],
+      "camera_pos": [
+        -201.0,
+        65.14,
+        143.0
+      ],
+      "camera_target": [
+        -215.0,
+        0.24,
+        181.0
+      ],
+      "description": "兰溪湖把南岸学堂和北岸教学楼分隔开来，状元桥在湖中交叉，东侧是弧形的萧友梅艺术馆。湖岸是辨认纪中新旧教学区的好位置。",
+      "blender_position": [
+        -215,
+        -181,
+        0.14
+      ],
+      "blender_camera_pos": [
+        -201,
+        -143,
+        65.14
+      ],
+      "blender_camera_target": [
+        -215,
+        -181,
+        0.24
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "O6 · 兰溪湖",
+        "camera_ground_elevation_three_y": 0.14,
+        "camera_above_ground_m": 65.0,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 兰溪湖",
+          "ground_z_blender": 0.14,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -215,
+            -181,
+            0.3
+          ]
+        }
+      },
+      "survey": {
+        "id": 47,
+        "match": "同名",
+        "projected_xy": [
+          -195.807,
+          -153.745
+        ],
+        "offset_m": 33.335
+      }
+    },
+    {
+      "id": "xinjing_lake",
+      "name": "心境湖",
+      "category": "lake",
+      "zone": "zone_01_heritage_core",
+      "zone_asset": "assets/zones/zone_01_heritage_core.glb",
+      "position": [
+        -228.7435,
+        0.143,
+        -350.9075
+      ],
+      "camera_pos": [
+        -189.7435,
+        44.143,
+        -307.9075
+      ],
+      "camera_target": [
+        -228.7435,
+        0.243,
+        -350.9075
+      ],
+      "description": "心境湖位于北区生活组团一带，旧模型也写作“心镜湖”。湖西北有暖黄色集散广场，从环湖校道向西可以走向山地宿舍和球场。",
+      "blender_position": [
+        -228.7435,
+        350.9075,
+        0.143
+      ],
+      "blender_camera_pos": [
+        -189.7435,
+        307.9075,
+        44.143
+      ],
+      "blender_camera_target": [
+        -228.7435,
+        350.9075,
+        0.243
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
+        "camera_ground_elevation_three_y": -0.065,
+        "camera_above_ground_m": 44.208,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "映波 · 北区 · 心镜湖",
+          "ground_z_blender": 0.143,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -228.7435,
+            350.9075,
+            0.303
+          ]
+        }
+      },
+      "survey": {
+        "id": 48,
+        "match": "同名",
+        "projected_xy": [
+          -152.244,
+          412.393
+        ],
+        "offset_m": 98.146
+      }
+    },
+    {
+      "id": "zhuangyuan_bridge",
+      "name": "状元桥",
+      "category": "bridge",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [
+        -246.0,
+        1.232,
+        148.0
+      ],
+      "camera_pos": [
+        -229.0,
+        47.232,
+        121.0
+      ],
+      "camera_target": [
+        -246.0,
+        1.732,
+        148.0
+      ],
+      "description": "状元桥是兰溪湖上的十字形木栈道。南端石阶接圆形树坛广场，北端通往新科学馆与小球馆之间的广场，东臂接滨水大道，西臂通往高一学堂。",
+      "blender_position": [
+        -246,
+        -148,
+        1.232
+      ],
+      "blender_camera_pos": [
+        -229,
+        -121,
+        47.232
+      ],
+      "blender_camera_target": [
+        -246,
+        -148,
+        1.732
+      ],
+      "verification": {
+        "coordinate_rule": "three = (x, z, -y) from Blender",
+        "camera_ground_raycast_object": "校道 · 车道与浅色路肩",
+        "camera_ground_elevation_three_y": 0.105,
+        "camera_above_ground_m": 47.127,
+        "sightline_clear_to_target": true,
+        "sightline_last_blocker": null,
+        "ground_raycast": {
+          "verified": true,
+          "hit_object": "O6 · 状元桥 · 细部",
+          "ground_z_blender": 1.232,
+          "normal_blender": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "ray_origin_blender": [
+            -246,
+            -148,
+            1.392
+          ]
+        }
+      },
+      "survey": {
+        "id": 30,
+        "match": "同名",
+        "projected_xy": [
+          -226.389,
+          -88.595
+        ],
+        "offset_m": 62.558
+      }
+    }
+  ],
+  "tour_keyframes": [
+    {
+      "id": "tour_01_gate_forecourt",
+      "name": "牌坊广场远眺",
+      "time": 0.0,
+      "duration_hint_s": 0.0,
+      "position": [
+        0.0,
+        3.6,
+        34.0
+      ],
+      "target": [
+        0.0,
+        7.0,
+        -5.0
+      ],
+      "camera_pos": [
+        0.0,
+        3.6,
+        34.0
+      ],
+      "camera_target": [
+        0.0,
+        7.0,
+        -5.0
+      ],
+      "blender_position": [
+        0.0,
+        -34.0,
+        3.6
+      ],
+      "blender_target": [
+        0.0,
+        5.0,
+        7.0
+      ],
+      "ground_elevation_blender_z": 0.119,
+      "height_above_ground_m": 3.481,
+      "description": "镜头自牌坊正南广场缓缓推近，红墙绿瓦的三连牌坊与远处高台上的逸仙堂构成纵深画幅。"
+    },
+    {
+      "id": "tour_02_before_paifang",
+      "name": "牌坊正前仰观校名",
+      "time": 5.5,
+      "duration_hint_s": 5.5,
+      "position": [
+        0.0,
+        2.6,
+        22.0
+      ],
+      "target": [
+        0.0,
+        6.4,
+        -0.0
+      ],
+      "camera_pos": [
+        0.0,
+        2.6,
+        22.0
+      ],
+      "camera_target": [
+        0.0,
+        6.4,
+        -0.0
+      ],
+      "blender_position": [
+        0.0,
+        -22.0,
+        2.6
+      ],
+      "blender_target": [
+        0.0,
+        0.0,
+        6.4
+      ],
+      "ground_elevation_blender_z": 0.034,
+      "height_above_ground_m": 2.566,
+      "description": "来到宋庆龄题字牌坊正前方，低角度仰观琉璃门楼与校名题字，花坛位于视线下方。"
+    },
+    {
+      "id": "tour_03_through_gate",
+      "name": "穿过牌坊门洞",
+      "time": 11.5,
+      "duration_hint_s": 6.0,
+      "position": [
+        0.0,
+        1.76,
+        -0.0
+      ],
+      "target": [
+        0.0,
+        6.5,
+        -38.0
+      ],
+      "camera_pos": [
+        0.0,
+        1.76,
+        -0.0
+      ],
+      "camera_target": [
+        0.0,
+        6.5,
+        -38.0
+      ],
+      "blender_position": [
+        0.0,
+        0.0,
+        1.76
+      ],
+      "blender_target": [
+        0.0,
+        38.0,
+        6.5
+      ],
+      "ground_elevation_blender_z": 0.06,
+      "height_above_ground_m": 1.7,
+      "description": "以步行视角穿入门洞中心（地面射线验证，视线高1.7m），前方中山广场台地与台阶豁然展开。"
+    },
+    {
+      "id": "tour_04_terrace_stairs",
+      "name": "中山广场三级台地大台阶",
+      "time": 18.0,
+      "duration_hint_s": 6.5,
+      "position": [
+        4.0,
+        5.227,
+        -26.0
+      ],
+      "target": [
+        0.0,
+        8.5,
+        -54.0
+      ],
+      "camera_pos": [
+        4.0,
+        5.227,
+        -26.0
+      ],
+      "camera_target": [
+        0.0,
+        8.5,
+        -54.0
+      ],
+      "blender_position": [
+        4.0,
+        26.0,
+        5.227
+      ],
+      "blender_target": [
+        0.0,
+        54.0,
+        8.5
+      ],
+      "ground_elevation_blender_z": 3.227,
+      "height_above_ground_m": 2.0,
+      "description": "沿中山广场台地甬道拾级而上，镜头掠过三道石阶石栏，朝向上层碑壁与台地。"
+    },
+    {
+      "id": "tour_05_stele_and_axis",
+      "name": "六角碑壁回望与仰视",
+      "time": 24.0,
+      "duration_hint_s": 6.0,
+      "position": [
+        -9.0,
+        6.4,
+        -43.0
+      ],
+      "target": [
+        0.0,
+        8.2,
+        -54.5
+      ],
+      "camera_pos": [
+        -9.0,
+        6.4,
+        -43.0
+      ],
+      "camera_target": [
+        0.0,
+        8.2,
+        -54.5
+      ],
+      "blender_position": [
+        -9.0,
+        43.0,
+        6.4
+      ],
+      "blender_target": [
+        0.0,
+        54.5,
+        8.2
+      ],
+      "ground_elevation_blender_z": 4.1654,
+      "height_above_ground_m": 2.235,
+      "description": "行至六角碑壁侧前方，近观《总理故乡纪念学校记》碑刻与层叠台地。"
+    },
+    {
+      "id": "tour_06_yixiantang_front",
+      "name": "逸仙堂正面与八字石阶",
+      "time": 31.0,
+      "duration_hint_s": 7.0,
+      "position": [
+        0.0,
+        13.0,
+        -48.0
+      ],
+      "target": [
+        0.0,
+        14.76,
+        -75.5
+      ],
+      "camera_pos": [
+        0.0,
+        13.0,
+        -48.0
+      ],
+      "camera_target": [
+        0.0,
+        14.76,
+        -75.5
+      ],
+      "blender_position": [
+        0.0,
+        48.0,
+        13.0
+      ],
+      "blender_target": [
+        0.0,
+        75.5,
+        14.76
+      ],
+      "ground_elevation_blender_z": 3.7,
+      "height_above_ground_m": 9.3,
+      "description": "机位抬升至碑壁之上，正对逸仙堂南立面，完整呈现八字石阶、彩绘梁枋与蓝琉璃瓦大屋顶。"
+    },
+    {
+      "id": "tour_07_turn_to_lake",
+      "name": "拉升转向逸仙湖与湖畔",
+      "time": 38.0,
+      "duration_hint_s": 7.0,
+      "position": [
+        -80.0,
+        74.0,
+        15.0
+      ],
+      "target": [
+        -235.0,
+        4.0,
+        -82.0
+      ],
+      "camera_pos": [
+        -80.0,
+        74.0,
+        15.0
+      ],
+      "camera_target": [
+        -235.0,
+        4.0,
+        -82.0
+      ],
+      "blender_position": [
+        -80.0,
+        -15.0,
+        74.0
+      ],
+      "blender_target": [
+        -235.0,
+        82.0,
+        4.0
+      ],
+      "ground_elevation_blender_z": 0.273,
+      "height_above_ground_m": 73.727,
+      "description": "镜头自中轴向西南高空拉升转向，俯瞰逸仙湖湖面与湖畔现代教学楼群。"
+    },
+    {
+      "id": "tour_08_campus_panorama",
+      "name": "俯瞰全校湖畔与运动场",
+      "time": 46.0,
+      "duration_hint_s": 8.0,
+      "position": [
+        165.0,
+        178.0,
+        370.0
+      ],
+      "target": [
+        -150.0,
+        5.0,
+        40.0
+      ],
+      "camera_pos": [
+        165.0,
+        178.0,
+        370.0
+      ],
+      "camera_target": [
+        -150.0,
+        5.0,
+        40.0
+      ],
+      "blender_position": [
+        165.0,
+        -370.0,
+        178.0
+      ],
+      "blender_target": [
+        -150.0,
+        -40.0,
+        5.0
+      ],
+      "ground_elevation_blender_z": -11.12,
+      "height_above_ground_m": 189.12,
+      "description": "升至全校东南高空大全景，西望田径场、红绿球场、天象馆、萧友梅艺术馆湖区与文保中轴全景。"
+    }
+  ],
+  "export_stats": {
+    "zone_01_heritage_core.glb": {
+      "path": "web_app/public/assets/zones/zone_01_heritage_core.glb",
+      "bytes": 18003756,
+      "size_mb": 17.17,
+      "size_mb_decimal": 18.004,
+      "faces": 1737525,
+      "objects": 190,
+      "materials_count": 73,
+      "draco_enabled": true,
+      "max_bytes_limit": 25000000,
+      "max_faces_limit": null
+    },
+    "zone_02_campus_modern.glb": {
+      "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
+      "bytes": 10800624,
+      "size_mb": 10.3,
+      "size_mb_decimal": 10.801,
+      "faces": 1294503,
+      "objects": 462,
+      "materials_count": 178,
+      "draco_enabled": true,
+      "max_bytes_limit": 25000000,
+      "max_faces_limit": null
+    },
+    "zone_03_foliage.glb": {
+      "path": "web_app/public/assets/zones/zone_03_foliage.glb",
+      "bytes": 6267608,
+      "size_mb": 5.977,
+      "size_mb_decimal": 6.268,
+      "faces": 311277,
+      "objects": 248,
+      "materials_count": 34,
+      "draco_enabled": true,
+      "max_bytes_limit": 15000000,
+      "max_faces_limit": 400000
+    },
+    "campus_collider.glb": {
+      "path": "web_app/public/assets/colliders/campus_collider.glb",
+      "bytes": 582716,
+      "size_mb": 0.556,
+      "size_mb_decimal": 0.583,
+      "faces": 154689,
+      "objects": 144,
+      "materials_count": 0,
+      "draco_enabled": true,
+      "max_bytes_limit": 8000000,
+      "max_faces_limit": 180000
+    }
+  },
+  "foliage_reduction": {
+    "collections": [
+      "10  园林 · 南洋杉与凤凰木",
+      "15  校园林带"
+    ],
+    "faces_before": 6056628,
+    "faces_after": 283175,
+    "zone_03_total_faces": 311277,
+    "note": "faces 为三角形数口径；faces_before 为 10 园林 + 15 校园林带原始多边形约 616.7 万三角化后的面数。"
+  }
+}

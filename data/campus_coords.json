@@ -1,0 +1,349 @@
+{
+  "schema_version": "0.1.0",
+  "project": "广东省中山纪念中学（翠亨村老校区三级台地文保中轴群 + 外围现代校园）3D 开放世界",
+  "coordinate_system": "Blender 右手系：X 向东，Y 沿中轴线向北指向寿屏山，Z 为海拔/相对高程向上；1 unit = 1m",
+  "origin": [0.0, 0.0, 0.0],
+  "origin_description": "校门主牌坊正中门洞地面中心",
+  "axes": {
+    "handedness": "right",
+    "x": "+X = 东（向量 [1, 0, 0]）",
+    "y": "+Y = 北，沿中轴线指向寿屏山顶（向量 [0, 1, 0]）",
+    "z": "+Z = 海拔高程向上（向量 [0, 0, 1]）"
+  },
+  "unit": "m",
+  "blender_executable": "D:/Blender/blender.exe",
+  "foundation_embed_m_default": 1.3,
+  "max_step_riser_m": 0.17,
+  "terraces": [
+    {
+      "id": "lanxi_water_system",
+      "name": "兰溪水系",
+      "y_range": [-35.0, -8.0],
+      "z_start": -0.6,
+      "z_end": -0.6,
+      "z_water": -0.6,
+      "surface_z_m": -0.6,
+      "is_stepped": false,
+      "step_count": 1,
+      "riser_m": 0.0,
+      "notes": "常水位 -0.6m；非踏步段以 1 个零高差包络段登记，满足 (z_end-z_start)/step_count <= 0.17。"
+    },
+    {
+      "id": "gate_paifang_zone",
+      "name": "校门牌坊区",
+      "y_range": [-8.0, 8.0],
+      "z_start": 0.0,
+      "z_end": 0.0,
+      "surface_z_m": 0.0,
+      "is_stepped": false,
+      "step_count": 1,
+      "riser_m": 0.0,
+      "notes": "校门及南北门洞集散平地，设计高程 Z=0.0m。"
+    },
+    {
+      "id": "terrace_1",
+      "name": "第一级台地",
+      "y_range": [8.0, 46.0],
+      "z_start": 2.0,
+      "z_end": 2.0,
+      "surface_z_m": 2.0,
+      "is_stepped": false,
+      "step_count": 1,
+      "riser_m": 0.0,
+      "notes": "校门北侧第一级平台（Y=8m 处由校门区抬升至 2.0m 的连接台阶计入 z01 踏步构件，单级高差 <=0.17m）。"
+    },
+    {
+      "id": "mid_transition_grand_stair",
+      "name": "中层过渡大台阶",
+      "y_range": [46.0, 56.0],
+      "z_start": 2.0,
+      "z_end": 5.5,
+      "surface_z_m": null,
+      "is_stepped": true,
+      "step_count": 21,
+      "riser_m": 0.16666666666666666,
+      "tread_run_m": 0.47619047619047616,
+      "notes": "抬升 3.5m / 21 级 = 0.16667m/级；10m 水平投影内平均踏面宽 0.476m，可作为 N1 几何生成初值。"
+    },
+    {
+      "id": "terrace_2",
+      "name": "第二级台地",
+      "y_range": [56.0, 88.0],
+      "z_start": 5.5,
+      "z_end": 5.5,
+      "surface_z_m": 5.5,
+      "is_stepped": false,
+      "step_count": 1,
+      "riser_m": 0.0,
+      "notes": "第二级平台，设计高程 Z=5.5m。"
+    },
+    {
+      "id": "hexagonal_stele_double_stair",
+      "name": "六角碑墙双阶梯",
+      "y_range": [88.0, 98.0],
+      "z_start": 5.5,
+      "z_end": 10.0,
+      "surface_z_m": null,
+      "is_stepped": true,
+      "step_count": 27,
+      "riser_m": 0.16666666666666666,
+      "tread_run_m": 0.37037037037037035,
+      "flights": 2,
+      "notes": "双跑/双翼阶梯合计抬升 4.5m，27 级 × 0.16667m；净水平进深按 10m 均分初算，双阶梯绕行拓扑以六角碑墙为中心分列左右。"
+    },
+    {
+      "id": "terrace_3",
+      "name": "第三级台地",
+      "y_range": [98.0, 132.0],
+      "z_start": 10.0,
+      "z_end": 10.0,
+      "surface_z_m": 10.0,
+      "is_stepped": false,
+      "step_count": 1,
+      "riser_m": 0.0,
+      "notes": "第三级（最高核心台地）平台，设计高程 Z=10.0m，逸仙堂坐落其上。"
+    },
+    {
+      "id": "shouping_mountain_background",
+      "name": "寿屏山背景",
+      "y_range": [132.0, 220.0],
+      "z_start": 10.0,
+      "z_end": 48.0,
+      "surface_z_m": null,
+      "is_stepped": true,
+      "step_count": 228,
+      "riser_m": 0.16666666666666666,
+      "tread_run_m": 0.38596491228070173,
+      "notes": "自然山体背景坡度包络：抬升 38m 按等效踏步 228 级折算平均高差 0.16667m；实际建模为连续山体地形网格而非人工踏步。"
+    }
+  ],
+  "zones": [
+    {
+      "id": "z01_terrain_paving",
+      "name": "单一地形与铺装底盘区（兰溪、水系护岸、台地挡墙与踏步铺装）",
+      "bounds_xy": [-220.0, -35.0, 220.0, -8.0],
+      "polygon_xy": [[-220.0, -35.0], [220.0, -35.0], [220.0, -8.0], [-220.0, -8.0]],
+      "z_range_m": [-2.5, 1.0],
+      "scope_note": "负责全园区 N1 单一连续地形基准与铺装底盘；为避免与楼栋分区 XY 边界重叠，本表边界仅登记南侧兰溪与入口前导区，其余分区的地面高程引用 terraces。"
+    },
+    {
+      "id": "z02_central_axis_heritage",
+      "name": "中轴文保建筑群区",
+      "bounds_xy": [-48.0, -8.0, 48.0, 132.0],
+      "polygon_xy": [[-48.0, -8.0], [48.0, -8.0], [48.0, 132.0], [-48.0, 132.0]],
+      "z_range_m": [0.0, 48.0]
+    },
+    {
+      "id": "z03_modern_teaching",
+      "name": "东侧外围现代教学区",
+      "bounds_xy": [48.0, -8.0, 220.0, 132.0],
+      "polygon_xy": [[48.0, -8.0], [220.0, -8.0], [220.0, 132.0], [48.0, 132.0]],
+      "z_range_m": [0.0, 40.0]
+    },
+    {
+      "id": "z04_sports_living",
+      "name": "西侧体育运动与生活区",
+      "bounds_xy": [-220.0, -8.0, -48.0, 170.0],
+      "polygon_xy": [[-220.0, -8.0], [-48.0, -8.0], [-48.0, 170.0], [-220.0, 170.0]],
+      "z_range_m": [0.0, 40.0]
+    },
+    {
+      "id": "z05_landscape_foliage",
+      "name": "北部寿屏山与外围山林景观分区",
+      "bounds_xy": [-220.0, 170.0, 220.0, 220.0],
+      "polygon_xy": [[-220.0, 170.0], [220.0, 170.0], [220.0, 220.0], [-220.0, 220.0]],
+      "z_range_m": [2.0, 60.0],
+      "scope_note": "树木坐标未取证前一律由 tree_slots.json 保持空列表，本分区仅定义非重叠管理边界。"
+    }
+  ],
+  "zones_non_overlap_rule": "以上 5 个分区均为轴对齐矩形 XY 边界，内部开集两两不相交（仅允许共享边界线），所有内部点归属唯一分区。",
+  "buildings": [
+    {
+      "id": "gate_paifang",
+      "name": "三连校门牌坊",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_gate",
+      "position": [0.0, 0.0, 0.0],
+      "base_elevation_m": 0.0,
+      "footprint_m": {"length_x": 24.0, "width_y": 3.6, "height_z": 10.5},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "sun_statue",
+      "name": "孙中山铜像",
+      "zone": "z02_central_axis_heritage",
+      "category": "memorial_statue",
+      "position": [0.0, 28.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 4.0, "width_y": 4.0, "height_z": 9.8},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "shoupingtang",
+      "name": "寿屏堂(东)",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_hall",
+      "position": [23.0, 24.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 18.0, "width_y": 15.0, "height_z": 11.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "haodongtang",
+      "name": "皓东堂(西)",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_hall",
+      "position": [-23.0, 24.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 18.0, "width_y": 15.0, "height_z": 11.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "zheshengtang",
+      "name": "哲生堂(东)",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_hall",
+      "position": [30.0, 70.0, 5.5],
+      "base_elevation_m": 5.5,
+      "footprint_m": {"length_x": 20.0, "width_y": 15.0, "height_z": 12.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "helingtang",
+      "name": "鹤龄堂(西)",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_hall",
+      "position": [-30.0, 70.0, 5.5],
+      "base_elevation_m": 5.5,
+      "footprint_m": {"length_x": 20.0, "width_y": 15.0, "height_z": 12.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "hexagonal_stele",
+      "name": "六角碑墙《总理故乡纪念学校记》",
+      "zone": "z02_central_axis_heritage",
+      "category": "memorial_stele_wall",
+      "position": [0.0, 93.0, 5.5],
+      "base_elevation_m": 5.5,
+      "footprint_m": {"length_x": 10.0, "width_y": 8.0, "height_z": 9.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "yixiantang",
+      "name": "逸仙堂(中央最高点)",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_hall",
+      "position": [0.0, 118.0, 10.0],
+      "base_elevation_m": 10.0,
+      "footprint_m": {"length_x": 34.0, "width_y": 22.0, "height_z": 18.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "muzhentang",
+      "name": "慕贞堂(西)",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_hall",
+      "position": [-29.0, 116.0, 10.0],
+      "base_elevation_m": 10.0,
+      "footprint_m": {"length_x": 18.0, "width_y": 14.0, "height_z": 11.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "yuanshitang",
+      "name": "原膳堂(东)",
+      "zone": "z02_central_axis_heritage",
+      "category": "heritage_dining_hall",
+      "position": [29.0, 116.0, 10.0],
+      "base_elevation_m": 10.0,
+      "footprint_m": {"length_x": 20.0, "width_y": 14.0, "height_z": 10.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y"
+    },
+    {
+      "id": "modern_teaching_a",
+      "name": "外围现代教学楼 A（东侧参考楼 1）",
+      "zone": "z03_modern_teaching",
+      "category": "modern_teaching",
+      "position": [92.0, 30.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 52.0, "width_y": 18.0, "height_z": 21.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y",
+      "reference_note": "外围初始参考坐标与体量，非实测坐标；待 N1/正射资料校正。"
+    },
+    {
+      "id": "modern_teaching_b",
+      "name": "外围现代教学楼 B（东侧参考楼 2）",
+      "zone": "z03_modern_teaching",
+      "category": "modern_teaching",
+      "position": [150.0, 30.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 52.0, "width_y": 18.0, "height_z": 21.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y",
+      "reference_note": "外围初始参考坐标与体量，非实测坐标；待 N1/正射资料校正。"
+    },
+    {
+      "id": "modern_teaching_c",
+      "name": "外围现代教学楼 C（东侧参考楼 3）",
+      "zone": "z03_modern_teaching",
+      "category": "modern_teaching",
+      "position": [122.0, 82.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 64.0, "width_y": 18.0, "height_z": 21.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y",
+      "reference_note": "外围初始参考坐标与体量，非实测坐标；待 N1/正射资料校正。"
+    },
+    {
+      "id": "track_400m",
+      "name": "400m 标准田径场（西侧参考区）",
+      "zone": "z04_sports_living",
+      "category": "sports_track",
+      "position": [-136.0, 81.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 94.0, "width_y": 176.0, "height_z": 0.4},
+      "long_axis": "Y（南北向布置）",
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y",
+      "reference_note": "94m×176m 为标准 400m 田径场外包络参考尺寸，长轴沿 Y；非实测坐标。"
+    },
+    {
+      "id": "gymnasium",
+      "name": "体育馆（西侧运动区参考馆）",
+      "zone": "z04_sports_living",
+      "category": "gymnasium",
+      "position": [-68.0, 124.0, 2.0],
+      "base_elevation_m": 2.0,
+      "footprint_m": {"length_x": 34.0, "width_y": 44.0, "height_z": 18.0},
+      "foundation_embed_m": 1.3,
+      "facade_orientation": "-Y",
+      "reference_note": "外围初始参考坐标与体量，非实测坐标；待实拍与正射资料校正。"
+    }
+  ],
+  "palette": {
+    "glazed_tile_green_primary": "#1B6B4A",
+    "glazed_tile_green_secondary": "#237A57",
+    "ridge_ornament_gilt": "#D4AF37",
+    "column_vermilion_red": "#9E2A2B",
+    "wall_red": "#B23A3A",
+    "trim_off_white": "#EAE4D3",
+    "granite": "#B8B5AD",
+    "lanxi_water": "#3B8EA5",
+    "notes": "纪中红墙绿瓦基础权威色板；公开资料记载逸仙堂为蓝琉璃瓦，具体蓝色色号待实拍比色后补入，本阶段不臆造。"
+  },
+  "reference_notes": [
+    "楼栋坐标、footprint 长宽高、外围现代区与田径场位置均为 N0 初始参考值，非正射测绘成果；N1/N2 须依据正射、无人机与实拍数据校核。",
+    "公开史料对局部堂名与方位记载存在差异（如庆龄堂原名哲生堂、寿屏堂与哲生堂相对方位表述差异）；本文件方位严格采用任务指定值，并在 evidence_index.json 中保留溯源说明。",
+    "寿屏山背景 Z:10→48m 的山体自然地形采用等效踏步高差折算记录，不代表在山体上铺设人工台阶。"
+  ]
+}
