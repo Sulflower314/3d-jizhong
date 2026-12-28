@@ -10,8 +10,11 @@ from struct import pack, unpack_from
 HERITAGE = Path("zones/zone_01_heritage_core.glb")
 COLLIDER = Path("colliders/campus_collider.glb")
 BASELINES = {
-    HERITAGE: "7dbfa6abbe916729546685210089cee5a9d3364e08351db899292a993c546dbe",
-    COLLIDER: "b8228a1480bb50548222f5c7ee7bb1944e5ab7f6903cc9c7649d8b8303945d4b",
+    HERITAGE: {"7dbfa6abbe916729546685210089cee5a9d3364e08351db899292a993c546dbe"},
+    COLLIDER: {
+        "b8228a1480bb50548222f5c7ee7bb1944e5ab7f6903cc9c7649d8b8303945d4b",  # O12
+        "0e77bd8bf5787bd4ffccf623fcf12d13a5c46d0e8b4a67cb75c2b8425dba97b4",  # O13
+    },
 }
 # Center X/Z and the first source-object number for each hall's six lanterns.
 HALLS = {
@@ -99,7 +102,7 @@ def modify_scene(scene, relative_path):
 
 def add_transforms(data, relative_path):
     digest = sha256(data).hexdigest()
-    if digest != BASELINES[relative_path]:
+    if digest not in BASELINES[relative_path]:
         raise ValueError(f"Unexpected baseline for {relative_path} (SHA-256 {digest})")
     scene, binary = read_glb(data)
     changes = modify_scene(scene, relative_path)

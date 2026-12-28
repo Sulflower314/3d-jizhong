@@ -46,14 +46,14 @@ export interface WorldEngineCallbacks {
 
 export const ZONE_ASSETS: Record<ZoneId, string> = {
   zone_01_heritage_core: resolveAssetUrl('assets/zones/zone_01_heritage_core.glb?rev=campus-v50'),
-  zone_02_campus_modern: resolveAssetUrl('assets/zones/zone_02_campus_modern.glb'),
-  zone_03_foliage: resolveAssetUrl('assets/zones/zone_03_foliage.glb'),
+  zone_02_campus_modern: resolveAssetUrl('assets/zones/zone_02_campus_modern.glb?rev=o13'),
+  zone_03_foliage: resolveAssetUrl('assets/zones/zone_03_foliage.glb?rev=o13'),
 };
 
-const COLLIDER_ASSET = resolveAssetUrl('assets/colliders/campus_collider.glb?rev=campus-v50');
+const COLLIDER_ASSET = resolveAssetUrl('assets/colliders/campus_collider.glb?rev=o13');
 const ACADEMIES_ASSET = resolveAssetUrl('assets/zones/academies_v50.glb');
 const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl('assets/colliders/academies_v50_collider.glb');
-const LANDMARKS_ASSET = resolveAssetUrl('assets/landmarks.json?rev=campus-v50');
+const LANDMARKS_ASSET = resolveAssetUrl('assets/landmarks.json?rev=o13');
 const DRACO_PATH = resolveAssetUrl('draco/');
 const DOWNLOAD_SIZE_ESTIMATES: Record<string, number> = {
   [ZONE_ASSETS.zone_01_heritage_core]: 18_024_944,

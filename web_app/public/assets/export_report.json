@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T18:44:46",
+  "generated_at": "2026-12-28T19:30:45",
   "all_passed": true,
   "summary": {
     "total_checks": 60,
@@ -28,12 +28,12 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10690468,
-      "size_mb_decimal": 10.69,
-      "size_mib": 10.195,
-      "faces_triangles": 1319947,
-      "objects_mesh_nodes": 456,
-      "unique_meshes": 456,
+      "bytes": 11176492,
+      "size_mb_decimal": 11.176,
+      "size_mib": 10.659,
+      "faces_triangles": 1422719,
+      "objects_mesh_nodes": 460,
+      "unique_meshes": 460,
       "materials_count": 185,
       "limits": {
         "max_bytes": 25000000,
@@ -42,12 +42,12 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 6267608,
-      "size_mb_decimal": 6.268,
-      "size_mib": 5.977,
-      "faces_triangles": 311277,
-      "objects_mesh_nodes": 248,
-      "unique_meshes": 248,
+      "bytes": 6235096,
+      "size_mb_decimal": 6.235,
+      "size_mib": 5.946,
+      "faces_triangles": 309999,
+      "objects_mesh_nodes": 246,
+      "unique_meshes": 246,
       "materials_count": 34,
       "limits": {
         "max_bytes": 15000000,
@@ -56,12 +56,12 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 600612,
-      "size_mb_decimal": 0.601,
-      "size_mib": 0.573,
-      "faces_triangles": 167711,
-      "objects_mesh_nodes": 146,
-      "unique_meshes": 146,
+      "bytes": 592248,
+      "size_mb_decimal": 0.592,
+      "size_mib": 0.565,
+      "faces_triangles": 169691,
+      "objects_mesh_nodes": 148,
+      "unique_meshes": 148,
       "materials_count": 0,
       "limits": {
         "max_bytes": 8000000,
@@ -165,11 +165,11 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10690468,
-      "size_mb": 10.195,
-      "size_mb_decimal": 10.69,
-      "faces": 1319947,
-      "objects": 456,
+      "bytes": 11176492,
+      "size_mb": 10.659,
+      "size_mb_decimal": 11.176,
+      "faces": 1422719,
+      "objects": 460,
       "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -177,11 +177,11 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 6267608,
-      "size_mb": 5.977,
-      "size_mb_decimal": 6.268,
-      "faces": 311277,
-      "objects": 248,
+      "bytes": 6235096,
+      "size_mb": 5.946,
+      "size_mb_decimal": 6.235,
+      "faces": 309999,
+      "objects": 246,
       "materials_count": 34,
       "draco_enabled": true,
       "max_bytes_limit": 15000000,
@@ -189,11 +189,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 600612,
-      "size_mb": 0.573,
-      "size_mb_decimal": 0.601,
-      "faces": 167711,
-      "objects": 146,
+      "bytes": 592248,
+      "size_mb": 0.565,
+      "size_mb_decimal": 0.592,
+      "faces": 169691,
+      "objects": 148,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,
@@ -249,22 +249,22 @@
     {
       "name": "zone_02_campus_modern.glb GLB 2.0 容器头与总长度正确",
       "passed": true,
-      "detail": "bytes=10,690,468"
+      "detail": "bytes=11,176,492"
     },
     {
       "name": "zone_02_campus_modern.glb 体积不超过硬上限",
       "passed": true,
-      "detail": "10,690,468 B (10.20 MiB / 10.69 MB) <= 25,000,000 B"
+      "detail": "11,176,492 B (10.66 MiB / 11.18 MB) <= 25,000,000 B"
     },
     {
       "name": "zone_02_campus_modern.glb 网格非空且启用 Draco 压缩",
       "passed": true,
-      "detail": "Draco in extensionsUsed=True, faces=1,319,947"
+      "detail": "Draco in extensionsUsed=True, faces=1,422,719"
     },
     {
-      "name": "zone_02_campus_modern.glb 所有 2171 个 mesh primitive 均走 Draco 编码",
+      "name": "zone_02_campus_modern.glb 所有 2206 个 mesh primitive 均走 Draco 编码",
       "passed": true,
-      "detail": "primitives=2171"
+      "detail": "primitives=2206"
     },
     {
       "name": "zone_02_campus_modern.glb 材质全部为 PBR (pbrMetallicRoughness) 材质",
@@ -284,27 +284,27 @@
     {
       "name": "zone_03_foliage.glb GLB 2.0 容器头与总长度正确",
       "passed": true,
-      "detail": "bytes=6,267,608"
+      "detail": "bytes=6,235,096"
     },
     {
       "name": "zone_03_foliage.glb 体积不超过硬上限",
       "passed": true,
-      "detail": "6,267,608 B (5.98 MiB / 6.27 MB) <= 15,000,000 B"
+      "detail": "6,235,096 B (5.95 MiB / 6.24 MB) <= 15,000,000 B"
     },
     {
       "name": "zone_03_foliage.glb 面数不超过硬上限 400,000",
       "passed": true,
-      "detail": "三角面数=311,277, 对象节点数=248"
+      "detail": "三角面数=309,999, 对象节点数=246"
     },
     {
       "name": "zone_03_foliage.glb 网格非空且启用 Draco 压缩",
       "passed": true,
-      "detail": "Draco in extensionsUsed=True, faces=311,277"
+      "detail": "Draco in extensionsUsed=True, faces=309,999"
     },
     {
-      "name": "zone_03_foliage.glb 所有 2673 个 mesh primitive 均走 Draco 编码",
+      "name": "zone_03_foliage.glb 所有 2650 个 mesh primitive 均走 Draco 编码",
       "passed": true,
-      "detail": "primitives=2673"
+      "detail": "primitives=2650"
     },
     {
       "name": "zone_03_foliage.glb 材质全部为 PBR (pbrMetallicRoughness) 材质",
@@ -324,27 +324,27 @@
     {
       "name": "campus_collider.glb GLB 2.0 容器头与总长度正确",
       "passed": true,
-      "detail": "bytes=600,612"
+      "detail": "bytes=592,248"
     },
     {
       "name": "campus_collider.glb 体积不超过硬上限",
       "passed": true,
-      "detail": "600,612 B (0.57 MiB / 0.60 MB) <= 8,000,000 B"
+      "detail": "592,248 B (0.56 MiB / 0.59 MB) <= 8,000,000 B"
     },
     {
       "name": "campus_collider.glb 面数不超过硬上限 180,000",
       "passed": true,
-      "detail": "三角面数=167,711, 对象节点数=146"
+      "detail": "三角面数=169,691, 对象节点数=148"
     },
     {
       "name": "campus_collider.glb 网格非空且启用 Draco 压缩",
       "passed": true,
-      "detail": "Draco in extensionsUsed=True, faces=167,711"
+      "detail": "Draco in extensionsUsed=True, faces=169,691"
     },
     {
-      "name": "campus_collider.glb 所有 146 个 mesh primitive 均走 Draco 编码",
+      "name": "campus_collider.glb 所有 148 个 mesh primitive 均走 Draco 编码",
       "passed": true,
-      "detail": "primitives=146"
+      "detail": "primitives=148"
     },
     {
       "name": "campus_collider.glb 不含任何材质导出",
@@ -499,7 +499,7 @@
     {
       "name": "10 园林 + 15 校园林带面数从 616 万级压降至 <= 40 万面",
       "passed": true,
-      "detail": "10+15 减面前=6,056,628 -> 减面后=283,175，zone_03 总面数=311,277"
+      "detail": "10+15 减面前=6,021,718 -> 减面后=281,607，zone_03 总面数=309,999"
     }
   ]
 }

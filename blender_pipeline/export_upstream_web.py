@@ -42,8 +42,9 @@ import bmesh
 from mathutils import Vector, Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from patch_2026_map import (OLD_STAND, PATCH_TAG, VIEWS, apply_2026_patches,
-                            render_minimap_bg, render_o6_previews, render_o12)
+from patch_2026_map import (DORM_A, DORM_B, DORM_PARTS, OLD_STAND, PATCH_TAG, VIEWS,
+                            apply_2026_patches, render_minimap_bg, render_o6_previews,
+                            render_o12, render_o13)
 
 # ---------------------------------------------------------------------------
 # 常量与硬指标（字节按十进制 MB 卡线，严于 MiB，确保任何口径均达标）
@@ -134,7 +135,7 @@ COLLIDER_OBJECT_RULES = {
     "dongban": lambda n: "砖墙与双层柱廊" in n,
     "yixian": lambda n: n.startswith(("逸仙堂 · 五开间红砖楼", "逸仙堂 · 八字石阶")),
     "lakeside": lambda n: True,   # 12 集合全部为可见建筑主体（内庭/翼廊/南楼/场馆等）
-    "north": lambda n: True,      # 13 集合全部为可见公寓/宿舍/膳堂主体
+    "north": lambda n: n in DORM_PARTS or not n.startswith((DORM_A, DORM_B)),
     "sports": lambda n: n.startswith((
         "田径场 · 塑胶", "田径场 · 足球场与草坪", "O12 · 西看台 · ", "天象馆 · 环廊与基座",
     )),
@@ -1246,7 +1247,7 @@ def compute_landmarks_and_bounds(records, sc, dg, survey):
         hit = ray_down(x, y, z0=top, zmin=-1)
         if not hit:
             raise RuntimeError(f"{name} 基底射线未命中")
-        if i in (33, 45, 58, 43, 22, 19) or lid == "junior_academy":
+        if i in (33, 45, 58, 43, 22, 19, 59, 60) or lid == "junior_academy":
             roof = ray_down(x, y, z0=50, zmin=5)
             expected = anchors.get(i, "O6 · "+name)
             if not roof or not roof["object"].startswith(expected):
@@ -1565,14 +1566,17 @@ def main():
     # 减面比例和追加轮次取决于全场面数。用原台阶的临时副本复现 O11 预算，
     # 让其他楼、道路等维持原有碰撞精度。副本只参与预算计算，导出前即移除。
     stand_objs = [ob for ob in col_objs if ob["source_object"].startswith("O12 · ")]
-    col_objs = [ob for ob in col_objs if ob not in stand_objs]
+    dorm_objs = [ob for ob in col_objs if ob["source_object"] in DORM_PARTS]
+    col_objs = [ob for ob in col_objs if ob not in stand_objs and ob not in dorm_objs]
     old_base = target_scene.objects["西看台 · 红砖后厅与台阶"]
     budget = bpy.data.objects.new("原台阶减面预算", old_base.data.copy())
     budget.data.transform(old_base.matrix_world)
     strip_collider_plant_faces_and_materials(budget.data)
     tmp_scene.collection.objects.link(budget)
     col_objs.append(budget)
-    reference_tris = sum(tri_count_mesh(ob.data) for ob in col_objs)
+    # O6 的 B/A 占位体各 372/396 面，维持其他片区的减面比例与追加轮次。
+    old_dorm_tris = 372 + 396
+    reference_tris = sum(tri_count_mesh(ob.data) for ob in col_objs) + old_dorm_tris
     col_ratios = []
     for ob in col_objs:
         if ob in patch_colliders:
@@ -1589,7 +1593,7 @@ def main():
 
     apply_decimate_batch(col_objs, col_ratios, tmp_scene)
     for _pass in range(4):
-        cur_col_tris = sum(tri_count_mesh(ob.data) for ob in col_objs)
+        cur_col_tris = sum(tri_count_mesh(ob.data) for ob in col_objs) + old_dorm_tris
         if cur_col_tris <= 173_000:
             break
         rf = min(0.95, 168_000.0 / max(cur_col_tris, 1))
@@ -1598,6 +1602,7 @@ def main():
     col_objs.remove(budget)
     delete_temp_objects([budget])
     col_objs.extend(stand_objs)
+    col_objs.extend(dorm_objs)
     col_tris_after = sum(tri_count_mesh(ob.data) for ob in col_objs)
     log(f"碰撞体面数：减面精简前={col_tris_before:,} -> 精简后={col_tris_after:,}（对象数={len(col_objs)}）")
 
@@ -1635,6 +1640,12 @@ def main():
         actual = {n for n in sources if n.startswith("O12 · ") or n in OLD_STAND}
         if actual != expected:
             raise RuntimeError(f"{stem} 西看台遗漏或误收 {actual ^ expected}")
+        expected = set(DORM_PARTS) if stem in (ZONE_02_STEM, "campus_collider") else set()
+        if stem == ZONE_02_STEM:
+            expected.update(name+" · 细部" for name in DORM_PARTS)
+        actual = {n for n in sources if n.startswith((DORM_A, DORM_B))}
+        if actual != expected:
+            raise RuntimeError(f"{stem} 男生三区遗漏或误收 {actual ^ expected}")
         if any(name.startswith(("西区学堂 · ","十字桥 · ","映波 · 湖区 · ","石岸 · 湖区 · ")) for name in sources):
             raise RuntimeError(f"{stem} 仍有旧学堂、旧桥或旧湖残留")
         if stem in (ZONE_02_STEM, "campus_collider"):
@@ -1646,6 +1657,7 @@ def main():
 
     render_o6_previews(target_scene, lm_data["world_bounds"])
     render_o12(target_scene)
+    render_o13(target_scene)
 
     # ---- 汇总 export_stats 并写 landmarks.json ----
     export_stats = {}
