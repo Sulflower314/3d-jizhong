@@ -20,6 +20,8 @@ import bpy
 # circles (Blender X, Y, radius) around the measured stem centers. Only stems in
 # the revised footprints are included. The union keeps overlapping crowns whole.
 TREES = {
+    'Foliage_榕荫_-1_-1_0': (154, ((-80.672, -92.977, 4.0),)),
+    'Foliage_凤凰木_-1_-1_0': (154, ((-75.021, -92.205, 4.0),)),
     'Foliage_凤凰木_-3_-1_0': (152, ((-310.460, -124.330, 4.0),)),
     'Foliage_榕荫_-3_-1_0': (154, ((-298.700, -124.350, 4.0),)),
     'Foliage_凤凰木_-2_2_0': (152, ((-225.541, 293.732, 4.0),)),

@@ -15,6 +15,9 @@ MAIN_LEVELS = 4
 STOREY = 3.38
 PLATFORM = 2.25
 BRIDGE_IDS = {628947549, 628947558}
+LAKE_ID = 628947545
+# Geographical easting and northing, before the atlas's horizontal rotation.
+SITE_OFFSET = (-10.0, 11.0)
 PALETTE = {
     'brick': ('红砖', '#9c6158', .82),
     'brick_dark': ('深红砖柱', '#84514b', .84),
@@ -127,16 +130,53 @@ def closed_ring(points):
 
 def survey(map_path, transform):
     shapes = json.loads(Path(map_path).read_text(encoding='utf-8-sig'))
-    science = {key: Frame(closed_ring(points)) for key, layer, points in shapes if layer == 'SCI_NEW'}
+    shift = Vector(SITE_OFFSET)
+    science = {key: Frame([point+shift for point in closed_ring(points)])
+               for key, layer, points in shapes if layer == 'SCI_NEW'}
     if science.keys() != {-259, -260, -261, -262, -263}:
         raise ValueError('Missing one of the five v31 science hall footprints')
     bridges = [[Vector(point) for point in points] for key, layer, points in shapes
                if key in BRIDGE_IDS and layer == 'BRIDGE']
     if len(bridges) != 2 or any(len(line) != 3 for line in bridges):
         raise ValueError('Missing Zhuangyuan Bridge approach survey')
+    shore = next((points for key, layer, points in shapes if key == LAKE_ID and layer == 'WATER'), [])
+    if len(shore) < 4 or shore[0] != shore[-1]:
+        raise ValueError('Missing the closed Lanxi shoreline survey')
     ends = [(line[index], (line[index]-line[1]).normalized()) for line in bridges for index in (0, 2)]
     bridge_end, bridge_axis = max(ends, key=lambda end: (transform @ end[0].to_3d()).y)
-    return science, bridges, bridge_end, bridge_axis
+    return science, bridges, bridge_end, bridge_axis, [Vector(point) for point in shore[:-1]]
+
+
+def ring_edges(points):
+    return zip(points, points[1:] + points[:1])
+
+
+def inside_ring(point, edges):
+    return sum((a.y > point.y) != (b.y > point.y)
+               and point.x < a.x+(b.x-a.x)*(point.y-a.y)/(b.y-a.y) for a,b in edges) % 2 != 0
+
+
+def segment_distance(a,b,c,d):
+    def cross(left,right):
+        return left.x*right.y-left.y*right.x
+
+    def point_distance(point, start, end):
+        direction = end-start
+        along = max(0, min(1, (point-start).dot(direction)/direction.length_squared))
+        return (point-start-along*direction).length
+
+    ab, cd = b-a, d-c
+    det = cross(ab,cd)
+    if abs(det) > 1e-8 and 0 <= cross(c-a,cd)/det <= 1 and 0 <= cross(c-a,ab)/det <= 1:
+        return 0.0
+    return min(point_distance(a,c,d), point_distance(b,c,d), point_distance(c,a,b), point_distance(d,a,b))
+
+
+def shore_gap(outline, shore):
+    ground, water = list(ring_edges(outline)), list(ring_edges(shore))
+    if inside_ring(outline[0], water) or inside_ring(shore[0], ground):
+        return 0.0
+    return min(segment_distance(a,b,c,d) for a,b in ground for c,d in water)
 
 
 def beam(mesh, a, b, half_width, low, high, surface):
@@ -387,10 +427,14 @@ def approach(mesh, bridge_end, bridge_axis, entrance, through):
         tangent = (previous + following).normalized()
         offset = Vector((-tangent.y, tangent.x)) * (1.20 / max(.5, tangent.dot(previous)))
         offsets.append(offset)
+    slabs = []
     for index, (a, b) in enumerate(zip(points, points[1:])):
         low, high = heights[index], heights[index+1]
-        mesh.prism([a-offsets[index], b-offsets[index+1], b+offsets[index+1], a+offsets[index]],
+        slab = [a-offsets[index], b-offsets[index+1], b+offsets[index+1], a+offsets[index]]
+        slabs.append(slab)
+        mesh.prism(slab,
                    [low-.42, high-.42, high-.42, low-.42], [low, high, high, low], 'path')
+    return slabs, points, heights
 
 
 def court_footprint(frames, bridges):
@@ -424,7 +468,7 @@ def three(transform, point, height):
 
 def build_science(visible_scene, collision_scene, map_path, transform):
     """Add surveyed science hall approximation; return its Three.js landmark coordinates."""
-    frames, bridges, bridge_end, bridge_axis = survey(map_path, transform)
+    frames, bridges, bridge_end, bridge_axis, shore = survey(map_path, transform)
     west = frames[-261]
     u, v = west.local(bridge_end)
     side = 1 if v > 0 else -1
@@ -438,8 +482,15 @@ def build_science(visible_scene, collision_scene, map_path, transform):
     wing(visible, collision, west, 3, entrance=(door_u, 3.7))
     wing(visible, collision, frames[-262], 3)
     clock_tower(visible, collision, frames[-263], transform)
-    approach(path, bridge_end, bridge_axis, entrance, through)
-    grounds.prism(court_footprint(frames, bridges), -.36, PLATFORM-.04, 'path')
+    ramps, walk, heights = approach(path, bridge_end, bridge_axis, entrance, through)
+    court = court_footprint(frames, bridges)
+    court_clearance = shore_gap(court, shore)
+    eave_clearance = min(shore_gap(frame.rect(frame.length+1.48, frame.depth+1.40), shore)
+                         for frame in frames.values())
+    path_clearance = min(shore_gap(slab, shore) for slab in ramps)
+    if min(court_clearance,eave_clearance) < 3.0 or path_clearance < 1.0:
+        raise ValueError('The science hall or its access ramp would encroach on the mapped lake shore')
+    grounds.prism(court, -.36, PLATFORM-.04, 'path')
 
     palette = materials()
     visible.object(visible_scene, '红砖绿瓦馆舍', transform, palette)
@@ -449,8 +500,8 @@ def build_science(visible_scene, collision_scene, map_path, transform):
     path.object(visible_scene, '桥北岸接馆坡道', transform, palette)
     path.object(collision_scene, '桥北岸坡道碰撞', transform)
 
-    at = Vector((-53.7, -13.5))
-    camera = bridge_end + Vector((-11, -10))
+    at = Vector((-53.7, -13.5)) + Vector(SITE_OFFSET)
+    camera = bridge_end + Vector((-11, -10)) + Vector(SITE_OFFSET)
     return {
         'name': SOURCE,
         'position': three(transform, at, PLATFORM),
@@ -458,5 +509,9 @@ def build_science(visible_scene, collision_scene, map_path, transform):
         'camera_target': three(transform, at, 8),
         'entrance': three(transform, entrance, PLATFORM),
         'bridge_approach': three(transform, bridge_end, 0),
+        'access_route': [three(transform, point, height) for point,height in zip(walk,heights)],
+        'site_offset_east_north_m': list(SITE_OFFSET),
+        'survey_shore_clearance_m': {'court': round(court_clearance, 3), 'eaves': round(eave_clearance, 3),
+                                     'access_path': round(path_clearance, 3)},
         'source_footprints': [-259, -260, -261, -262, -263],
     }

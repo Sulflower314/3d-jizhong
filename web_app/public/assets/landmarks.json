@@ -864,61 +864,38 @@
       "name": "天象馆",
       "category": "observatory",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -88.0,
-        0.17,
-        61.0
+        -83.204,
+        0.23,
+        77.338
       ],
       "camera_pos": [
-        -88.0,
-        13.5,
-        96.0
+        -138.759,
+        3.35,
+        86.683
       ],
       "camera_target": [
-        -88.0,
-        10.5,
-        61.0
+        -85.569,
+        11.15,
+        77.736
       ],
-      "description": "位于中轴西南侧、邻近运动球场的特色文化场馆（模型“天象馆”组），三重攒尖琉璃瓦圆檐层层收分，顶立鎏金宝顶，环以朱柱与弧形窗带；前方星穹广场铺有星轨石拼花与方位玫瑰，融合传统楼阁形制与天文科普主题。",
+      "description": "完美天象馆正门朝向转盘。三层青绿瓦檐下是白色廊柱和环形窗带。",
       "blender_position": [
-        -88.0,
-        -61.0,
-        0.17
+        -83.204,
+        -77.338,
+        0.23
       ],
       "blender_camera_pos": [
-        -88.0,
-        -96.0,
-        13.5
+        -138.759,
+        -86.683,
+        3.35
       ],
       "blender_camera_target": [
-        -88.0,
-        -61.0,
-        10.5
+        -85.569,
+        -77.736,
+        11.15
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校道 · 车道与浅色路肩",
-        "camera_ground_elevation_three_y": 0.086,
-        "camera_above_ground_m": 13.414,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "天象馆 · 环廊与基座",
-          "ground_z_blender": 0.17,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -88.0,
-            -61.0,
-            0.17
-          ]
-        }
-      },
       "survey": {
         "id": 28,
         "match": "同名",
@@ -926,7 +903,29 @@
           -83.25,
           -77.422
         ],
-        "offset_m": 17.095
+        "offset_m": 0.096,
+        "map_version": 31,
+        "footprints": [
+          628947543,
+          -285
+        ]
+      },
+      "walk_pos": [
+        -104.437,
+        0.245,
+        80.91
+      ],
+      "blender_walk_pos": [
+        -104.437,
+        -80.91,
+        0.245
+      ],
+      "entrance": {
+        "position": [
+          -99.717,
+          0.23,
+          80.116
+        ]
       }
     },
     {
@@ -1891,34 +1890,34 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -180.016,
+        -178.773,
         2.49,
-        58.017
+        44.186
       ],
       "camera_pos": [
-        -240.784,
+        -239.541,
         24.24,
-        61.018
+        47.187
       ],
       "camera_target": [
-        -180.016,
+        -178.773,
         8.24,
-        58.017
+        44.186
       ],
-      "description": "位于状元桥北侧较高的场坪。馆舍按第31版的五处轮廓和兰溪湖实拍校对。红砖钟塔有青绿翘檐、相邻两面钟盘和高竖窗，桥北端经坡道接入口。",
+      "description": "位于兰溪湖岸西北侧的陆地上，入口坡道从状元桥北端接入。红砖钟塔保留相邻两面的钟盘和青绿翘檐。",
       "blender_position": [
-        -180.016,
-        -58.017,
+        -178.773,
+        -44.186,
         2.49
       ],
       "blender_camera_pos": [
-        -240.784,
-        -61.018,
+        -239.541,
+        -47.187,
         24.24
       ],
       "blender_camera_target": [
-        -180.016,
-        -58.017,
+        -178.773,
+        -44.186,
         8.24
       ],
       "survey": {
@@ -1935,25 +1934,40 @@
         "projected_xy": [
           -180.016,
           -58.017
-        ]
+        ],
+        "offset_m": 13.887,
+        "site_offset_east_north_m": [
+          -10.0,
+          11.0
+        ],
+        "shore_clearance_m": {
+          "court": 6.926,
+          "eaves": 6.033,
+          "access_path": 1.573
+        }
       },
       "walk_pos": [
-        -218.013,
+        -216.426,
         2.49,
-        61.927
+        57.308
       ],
       "entrance": {
         "position": [
-          -218.013,
+          -216.426,
           2.49,
-          61.927
+          57.308
         ],
         "bridge_approach": [
           -226.953,
           0.24,
           62.261
         ]
-      }
+      },
+      "blender_walk_pos": [
+        -216.426,
+        -57.308,
+        2.49
+      ]
     },
     {
       "id": "science_courts",
@@ -2466,59 +2480,36 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
-        -341.0,
-        1.1475,
-        25.5
+        -274.76,
+        0.229,
+        -12.61
       ],
       "camera_pos": [
-        -324.0,
-        27.1475,
-        37.5
+        -247,
+        21,
+        -38
       ],
       "camera_target": [
-        -341.0,
-        1.9475,
-        25.5
+        -274.76,
+        0.9,
+        -12.61
       ],
-      "description": "宋庆龄体育馆与小球馆之间的室外网球场。砖红色缓冲区包围翠绿色场地，白色端线、单打和双打边线分列在球网两侧。",
+      "description": "庆龄堂东南侧的露天网球场。邻近的主路向状元桥方向分两段石阶下降。",
       "blender_position": [
-        -341,
-        -25.5,
-        1.1475
+        -274.76,
+        12.61,
+        0.229
       ],
       "blender_camera_pos": [
-        -324,
-        -37.5,
-        27.1475
+        -247,
+        38,
+        21
       ],
       "blender_camera_target": [
-        -341,
-        -25.5,
-        1.9475
+        -274.76,
+        12.61,
+        0.9
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "O6 · 两馆林荫步道 · 细部",
-        "camera_ground_elevation_three_y": 9.304,
-        "camera_above_ground_m": 17.843,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 网球场 · 细部",
-          "ground_z_blender": 1.1475,
-          "normal_blender": [
-            0.0,
-            -0.003,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -341,
-            -25.5,
-            1.3075
-          ]
-        }
-      },
       "survey": {
         "id": 17,
         "match": "推定",
@@ -2526,8 +2517,22 @@
           -281.569,
           6.347
         ],
-        "offset_m": 67.426
-      }
+        "offset_m": 9.251,
+        "map_version": 31,
+        "footprints": [
+          -904
+        ]
+      },
+      "walk_pos": [
+        -276,
+        0.103,
+        -3
+      ],
+      "blender_walk_pos": [
+        -276,
+        3,
+        0.103
+      ]
     },
     {
       "id": "small_ball_gym",
@@ -2536,59 +2541,36 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
-        -331.0,
-        16.12,
-        54.0
+        -266.42,
+        0,
+        25.03
       ],
       "camera_pos": [
-        -303.0,
-        47.12,
-        98.0
+        -220,
+        28,
+        46
       ],
       "camera_target": [
-        -331.0,
-        16.12,
-        54.0
+        -266.42,
+        8,
+        25.03
       ],
-      "description": "从网球场往南，浅金色条纹四坡顶下是小球馆。场馆沿东西向展开，外墙以红砖和浅灰色柱列相间，南侧校道通往兰溪湖西岸入口。",
+      "description": "按第31版总图定位的小体育馆，位于网球场以南、兰溪湖西岸。",
       "blender_position": [
-        -331,
-        -54,
-        16.12
+        -266.42,
+        -25.03,
+        0
       ],
       "blender_camera_pos": [
-        -303,
-        -98,
-        47.12
+        -220,
+        -46,
+        28
       ],
       "blender_camera_target": [
-        -331,
-        -54,
-        16.12
+        -266.42,
+        -25.03,
+        8
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "林荫车位 · 透水铺地与限位挡",
-        "camera_ground_elevation_three_y": 0.066,
-        "camera_above_ground_m": 47.054,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 小球馆 · 细部",
-          "ground_z_blender": 16.12,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -331,
-            -54,
-            16.28
-          ]
-        }
-      },
       "survey": {
         "id": 45,
         "match": "同名",
@@ -2596,8 +2578,22 @@
           -266.426,
           -25.031
         ],
-        "offset_m": 70.774
-      }
+        "offset_m": 0.006,
+        "map_version": 31,
+        "footprints": [
+          628947550
+        ]
+      },
+      "walk_pos": [
+        -231.5,
+        1.529,
+        23.2
+      ],
+      "blender_walk_pos": [
+        -231.5,
+        -23.2,
+        1.529
+      ]
     },
     {
       "id": "campus_library",
@@ -3870,6 +3866,149 @@
         ],
         "match": "同名"
       }
+    },
+    {
+      "id": "old_art_hall",
+      "name": "旧艺术馆",
+      "category": "art_museum",
+      "zone": "zone_02_campus_modern",
+      "survey": {
+        "id": 36,
+        "match": "第31版片区轮廓与文科楼对面实拍",
+        "map_version": 31,
+        "footprints": [
+          630760450
+        ]
+      },
+      "position": [
+        -215.711,
+        0.24,
+        -231.242
+      ],
+      "blender_position": [
+        -215.711,
+        231.242,
+        0.24
+      ],
+      "camera_pos": [
+        -232.646,
+        9.5,
+        -202.585
+      ],
+      "blender_camera_pos": [
+        -232.646,
+        202.585,
+        9.5
+      ],
+      "camera_target": [
+        -215.486,
+        4.6,
+        -225.246
+      ],
+      "blender_camera_target": [
+        -215.486,
+        225.246,
+        4.6
+      ],
+      "walk_pos": [
+        -215.396,
+        0.24,
+        -222.848
+      ],
+      "blender_walk_pos": [
+        -215.396,
+        222.848,
+        0.24
+      ],
+      "zone_asset": "assets/zones/academies_v50.glb",
+      "description": "文科楼对面的旧艺术馆。红砖题名墙向馆内弯，高处留有矩形开口，首层沿街布置玻璃窗。"
+    },
+    {
+      "id": "tennis_main_stairs",
+      "name": "网球场旁主路台阶",
+      "category": "stairs",
+      "zone": "zone_02_campus_modern",
+      "survey": {
+        "id": 17,
+        "match": "第31版网球场至58号知难堂、状元桥的主路",
+        "map_version": 31,
+        "footprints": [
+          628947552,
+          628947534,
+          628947556,
+          628947557,
+          -904
+        ]
+      },
+      "position": [
+        -226.508,
+        0.92,
+        34.687
+      ],
+      "blender_position": [
+        -226.508,
+        -34.687,
+        0.92
+      ],
+      "camera_pos": [
+        -237.168,
+        19.0,
+        11.13
+      ],
+      "blender_camera_pos": [
+        -237.168,
+        -11.13,
+        19.0
+      ],
+      "camera_target": [
+        -226.589,
+        2.8,
+        40.287
+      ],
+      "blender_camera_target": [
+        -226.589,
+        -40.287,
+        2.8
+      ],
+      "walk_pos": [
+        -226.401,
+        1.62,
+        27.288
+      ],
+      "blender_walk_pos": [
+        -226.401,
+        -27.288,
+        1.62
+      ],
+      "zone_asset": "assets/zones/academies_v50.glb",
+      "description": "从网球场和知难堂附近的上层广场，经两段下行石阶走向状元桥。",
+      "stair_route": {
+        "risers": 8,
+        "flight_count": 2,
+        "rise_m": 1.4,
+        "route": [
+          [
+            -226.447,
+            1.62,
+            30.488
+          ],
+          [
+            -226.479,
+            0.92,
+            32.648
+          ],
+          [
+            -226.531,
+            0.92,
+            36.247
+          ],
+          [
+            -226.562,
+            0.22,
+            38.407
+          ]
+        ]
+      }
     }
   ],
   "tour_keyframes": [
@@ -4189,11 +4328,11 @@
   "export_stats": {
     "zone_01_heritage_core.glb": {
       "path": "web_app/public/assets/zones/zone_01_heritage_core.glb",
-      "bytes": 18156604,
-      "size_mb": 17.315,
-      "size_mb_decimal": 18.157,
-      "faces": 1749167,
-      "objects": 190,
+      "bytes": 18203964,
+      "size_mb": 17.361,
+      "size_mb_decimal": 18.204,
+      "faces": 1756283,
+      "objects": 198,
       "materials_count": 73,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -4201,11 +4340,11 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 11162276,
-      "size_mb": 10.645,
-      "size_mb_decimal": 11.162,
-      "faces": 1240100,
-      "objects": 401,
+      "bytes": 11154192,
+      "size_mb": 10.637,
+      "size_mb_decimal": 11.154,
+      "faces": 965206,
+      "objects": 371,
       "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -4213,10 +4352,10 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 6552824,
-      "size_mb": 6.249,
-      "size_mb_decimal": 6.553,
-      "faces": 290556,
+      "bytes": 6574032,
+      "size_mb": 6.269,
+      "size_mb_decimal": 6.574,
+      "faces": 290248,
       "objects": 244,
       "materials_count": 34,
       "draco_enabled": true,
@@ -4225,11 +4364,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 604828,
-      "size_mb": 0.577,
-      "size_mb_decimal": 0.605,
-      "faces": 149569,
-      "objects": 122,
+      "bytes": 603196,
+      "size_mb": 0.575,
+      "size_mb_decimal": 0.603,
+      "faces": 134795,
+      "objects": 115,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,

@@ -1,4 +1,4 @@
-"""Refresh the gate, academy, and library entries for the verified geometry."""
+"""Refresh map landmarks and viewpoints for the rebuilt campus geometry."""
 
 from argparse import ArgumentParser
 from importlib import import_module
@@ -53,8 +53,9 @@ def surveyed(item, data, description):
     item['description'] = description
     anchor = item['survey'].get('projected_xy')
     x,_,z = item['position']
-    item['survey'].update({'map_version':31,'footprints':data['source_footprints'],
-                           'offset_m':round(dist((x,-z),anchor),3) if anchor else 0})
+    item['survey'].update({'map_version':31,'footprints':data['source_footprints']})
+    if anchor:
+        item['survey']['offset_m'] = round(dist((x,-z),anchor),3)
 
 
 def pavilion(item):
@@ -63,6 +64,35 @@ def pavilion(item):
     item['description'] = '在逸仙湖西岸校道旁，隔湖可望图书馆。亭址沿第31版西岸示意校正。'
     x,_,z = item['position']
     item['survey'].update({'map_version':31,'offset_m':round(dist((x,-z),item['survey']['projected_xy']),3)})
+
+
+def science(item, data):
+    surveyed(item,{**data,'walk_pos':data['entrance']},
+             '位于兰溪湖岸西北侧的陆地上，入口坡道从状元桥北端接入。红砖钟塔保留相邻两面的钟盘和青绿翘檐。')
+    item['entrance'] = {'position':data['entrance'],'bridge_approach':data['bridge_approach']}
+    item['survey']['site_offset_east_north_m'] = data['site_offset_east_north_m']
+    item['survey']['shore_clearance_m'] = data['survey_shore_clearance_m']
+
+
+def sports(landmarks):
+    gym = landmarks['small_ball_gym']
+    place(gym,{'position':[-266.42,0,25.03], 'camera_pos':[-220,28,46],
+               'camera_target':[-266.42,8,25.03],'walk_pos':[-231.5,1.529,23.2]})
+    gym['description'] = '按第31版总图定位的小体育馆，位于网球场以南、兰溪湖西岸。'
+    gym['survey'].update({'map_version':31,'footprints':[628947550],'offset_m':.006})
+
+    court = landmarks['tennis_court']
+    place(court,{'position':[-274.76,.229,-12.61],'camera_pos':[-247,21,-38],
+                 'camera_target':[-274.76,.9,-12.61],'walk_pos':[-276,.103,-3]})
+    court['description'] = '庆龄堂东南侧的露天网球场。邻近的主路向状元桥方向分两段石阶下降。'
+    court['survey'].update({'map_version':31,'footprints':[-904],
+                            'offset_m':round(dist((-274.76,12.61),court['survey']['projected_xy']),3)})
+
+
+def add_landmark(data, id, name, category, survey):
+    item = {'id':id,'name':name,'category':category,'zone':'zone_02_campus_modern','survey':survey}
+    data['landmarks'].append(item)
+    return item
 
 
 def main():
@@ -78,6 +108,22 @@ def main():
     surveyed(landmarks['campus_library'],models['library'],'图书馆紧贴湖的东岸。红砖外墙、连续横窗和临水楼梯塔连成一体，陆侧校道通往入口。')
     surveyed(landmarks['yixian_lake'],models['yixian_lake'],'第31版确认图的46号水域，湖东岸紧贴图书馆，西岸校道可望向临水楼梯塔。')
     pavilion(landmarks['huanxia_pavilion'])
+    science(landmarks['new_science_hall'],models['science'])
+    sports(landmarks)
+    planetarium = models['planetarium']
+    surveyed(landmarks['tianxiangguan'],planetarium,
+             '完美天象馆正门朝向转盘。三层青绿瓦檐下是白色廊柱和环形窗带。')
+    landmarks['tianxiangguan']['entrance'] = {'position':planetarium['entrance']}
+    art = add_landmark(data,'old_art_hall','旧艺术馆','art_museum',
+                       {'id':36,'match':'第31版片区轮廓与文科楼对面实拍'})
+    surveyed(art,models['old_art_hall'],
+             '文科楼对面的旧艺术馆。红砖题名墙向馆内弯，高处留有矩形开口，首层沿街布置玻璃窗。')
+    stairs = add_landmark(data,'tennis_main_stairs','网球场旁主路台阶','stairs',
+                          {'id':17,'match':'第31版网球场至58号知难堂、状元桥的主路'})
+    descent = models['tennis_stairs']
+    surveyed(stairs,descent,'从网球场和知难堂附近的上层广场，经两段下行石阶走向状元桥。')
+    stairs['stair_route'] = {'risers':descent['riser_count'],'flight_count':descent['flight_count'],
+                             'rise_m':descent['upper_to_lower_m'],'route':descent['route']}
     turn = next(frame for frame in data['tour_keyframes'] if frame['id'] == 'tour_07_turn_to_lake')
     turn['name'] = '俯瞰逸仙湖与图书馆'
     turn['target'] = turn['camera_target'] = [-190.0,4.5,-142.5]

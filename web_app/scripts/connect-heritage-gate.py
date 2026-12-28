@@ -11,7 +11,7 @@ from struct import pack
 import sys
 from tempfile import TemporaryDirectory
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 import bpy
 
 
@@ -54,6 +54,31 @@ def build_connectors(scene, geometry, *, collision):
         obj['layout_source'] = '校门实拍与既有石枋瓦廊，端部接至两堂'
 
 
+def build_hall_signs(scene, geometry):
+    palette = {key:bpy.data.materials.new(name) for key,name in
+               (('wood','柚木 · 暗红'),('green','墨绿 · 彩画'))}
+    font = bpy.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc',
+                               check_existing=True)
+    for side,hall in ((-1,'皓东堂'),(1,'寿屏堂')):
+        frame = geometry.Frame((side*20.78,11.2),(-side,0))
+        plaque = geometry.Mesh()
+        plaque.prism(frame.rect(0,0,.70,.18),8.22,9.53,'green')
+        plaque.prism(frame.rect(0,.093,.52,.07),8.35,9.39,'wood')
+        plaque.prism(frame.rect(0,.025,.83,.25),9.46,9.59,'green')
+        plaque.object(scene,f'{hall} · 廊檐竖匾',palette)
+        orientation = Matrix((frame.right.to_3d(),Vector((0,0,1)),
+                              frame.front.to_3d())).transposed()
+        for index,character in enumerate(hall):
+            text = bpy.data.curves.new(f'{hall}匾字{index+1}','FONT')
+            text.body, text.font, text.size = character, font, .32
+            text.align_x = text.align_y = 'CENTER'
+            text.extrude = .007
+            text.materials.append(palette['green'])
+            obj = bpy.data.objects.new(text.name,text)
+            scene.collection.objects.link(obj)
+            obj.matrix_world = Matrix.Translation(frame.point(0,.132,9.23-index*.35)) @ orientation.to_4x4()
+
+
 def graft(helpers, original, supplement):
     base, binary = helpers.read_glb(original)
     addon, payload = helpers.read_glb(supplement)
@@ -88,7 +113,7 @@ def graft(helpers, original, supplement):
     base['scenes'][base['scene']]['nodes'].extend(index+columns['nodes'] for index in roots)
     for node in addon['nodes']:
         if 'children' in node or 'mesh' not in node:
-            raise ValueError('Expected two static gate connectors')
+            raise ValueError('Expected static gate meshes')
         base['nodes'].append({**node, 'mesh': node['mesh']+columns['meshes']})
     size = len(binary)+len(payload)
     base['buffers'][0]['byteLength'] = size
@@ -112,6 +137,8 @@ def main():
         scene = bpy.data.scenes.new('Gate gallery additions')
         bpy.context.window.scene = scene
         build_connectors(scene,geometry,collision=collision)
+        if not collision:
+            build_hall_signs(scene,geometry)
         with TemporaryDirectory(dir=args.destination) as temp:
             glb = Path(temp)/'gate.glb'
             bpy.ops.export_scene.gltf(filepath=str(glb),use_active_scene=True,export_extras=True,

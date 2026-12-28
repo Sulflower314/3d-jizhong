@@ -12,7 +12,7 @@ LIBRARY_ID = 630760443
 PLINTH = .32
 STOREY = 3.82
 LEVELS = 4
-MEZZANINE = 3.48
+TOWER_STOREY = 3.20
 PALETTE = {
     'brick': ('红砖主体', 'a84c40', .80),
     'dark_brick': ('楼梯间暗红砖', '753930', .88),
@@ -21,10 +21,12 @@ PALETTE = {
     'concrete': ('外挑白色平台', 'dfdcd0', .74),
     'shadow': ('阳台内侧', '51443e', .88),
     'frame': ('蓝灰钢窗框', '39454b', .60),
-    'louver': ('银灰水平遮阳百叶', 'acb3b1', .67),
+    'louver': ('浅灰水平遮阳百叶', 'c8cbc3', .67),
     'glass': ('深蓝横窗玻璃', '456977', .32),
-    'rail': ('浅灰金属栏杆', 'c2c8c5', .52),
+    'rail': ('深色细密金属栏杆', '2b3132', .56),
     'roof': ('浅灰平屋面', '8c8f86', .91),
+    'tower_roof': ('塔楼青灰绿瓦', '526658', .73),
+    'tower_ridges': ('塔楼深绿瓦脊', '414e45', .68),
     'paving': ('图书馆陆侧铺地', 'b4aea0', .89),
 }
 
@@ -140,29 +142,50 @@ def lift_tower(geometry, mesh, tower):
         mesh.prism(poly,lo,hi,key)
 
     half = width/2
-    top = PLINTH+LEVELS*STOREY+MEZZANINE
+    top = PLINTH + 5*TOWER_STOREY + 2.64
     mass(geometry,mesh,tower,-.40,PLINTH+.21,'stone')
     box(0,-depth+.5,width-.32,1.08,PLINTH,top,'dark_brick')
     for u in (-half+.46,half-.46):
         box(u,-.60,.70,1.22,PLINTH,top,'brick')
         box(u,-depth*.52,.59,.65,PLINTH,top,'dark_brick')
-    for level in range(LEVELS+1):
-        height = PLINTH+STOREY*level
-        mesh.prism(outline(half+.18,-depth+.41,.41),height-.18,height+.15,'concrete')
+    for level in range(6):
+        height = PLINTH+TOWER_STOREY*level
+        projecting = level == 0 or level >= 3
+        lip = .42 if projecting else -.10
+        balcony_half = half+.19 if projecting else half-.17
+        mesh.prism(outline(balcony_half,-depth+.41,lip),height-.18,height+.15,
+                   'concrete' if projecting else 'brick')
         box(0,-depth*.48,width-1.34,depth*.72,height+.16,height+.22,'shadow')
         # Open steel guardrail across the lake face and around the returns.
-        strips = ((-half-.15,.36,half+.15,.36),(-half-.15,-2.72,-half-.15,.36),(half+.15,.36,half+.15,-2.72))
+        edge, rail_front = balcony_half-.05,lip-.055
+        strips = ((-edge,rail_front,edge,rail_front),(-edge,-2.72,-edge,rail_front),(edge,rail_front,edge,-2.72))
         for u1,v1,u2,v2 in strips:
             start,end = at(u1,v1,height+.15),at(u2,v2,height+.15)
-            count = max(2,ceil((end-start).length/.24))
+            count = max(2,ceil((end-start).length/.115))
             for k in range(count+1):
                 toe = start.lerp(end,k/count)
-                geometry.tube(mesh,toe,toe+Vector((0,0,.91)),.018,'rail',5)
-            for rail_height in (.22,.91):
+                geometry.tube(mesh,toe,toe+Vector((0,0,.93)),.013,'rail',5)
+            for rail_height in (.19,.90):
                 offset = Vector((0,0,rail_height))
-                geometry.tube(mesh,start+offset,end+offset,.025,'rail',6)
+                geometry.tube(mesh,start+offset,end+offset,.024,'rail',6)
     box(0,-.55,width-.45,1.06,top-1.28,top,'brick')
-    mesh.prism(outline(half-.09,-depth+.1,.02),top-.21,top,'roof')
+    eave, rise = top, 1.24
+    for end in (-depth+.15,.03):
+        gable = (at(-half+.16,end,eave-.01),at(half-.16,end,eave-.01),at(0,end,eave+rise-.04))
+        mesh.face(gable[::-1] if end>0 else gable,'brick')
+    roof_depth, roof_front = -depth-.11,.24
+    for direction in (-1,1):
+        outer = (half+.10)*direction
+        face = (at(outer,roof_depth,eave),at(outer,roof_front,eave),
+                at(0,roof_front,eave+rise),at(0,roof_depth,eave+rise))
+        mesh.face(face if direction>0 else face[::-1],'tower_roof')
+        count = ceil((roof_front-roof_depth)/.27)
+        for index in range(count+1):
+            y = roof_depth + (roof_front-roof_depth)*index/count
+            geometry.tube(mesh,at(outer,y,eave+.015),at(0,y,eave+rise+.017),.022,'tower_ridges',5)
+        for y in (roof_depth,roof_front):
+            geometry.tube(mesh,at(outer,y,eave),at(0,y,eave+rise),.067,'concrete',7)
+    geometry.tube(mesh,at(0,roof_depth-.04,eave+rise),at(0,roof_front+.04,eave+rise),.058,'tower_ridges',8)
 
 
 def land_entry(geometry, visible, collision, a,b):
