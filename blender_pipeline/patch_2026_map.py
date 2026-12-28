@@ -2290,84 +2290,147 @@ def _stand_rails(trim):
                 rail((-.8*i, s*y, STAND_ROWS[i]), (-.8*j, s*y, STAND_ROWS[j]), j-i)
 
 
+# J15 和结施 GWJ7 剖面。d 自 D 轴向西为正，h 以各跨檐口结构标高为零。
+# 保留 DXF 放样交点（屋脊距 B 轴 60.69 mm），标注的 4.30 m 为名义高差。
+_RAFTER = ((0, 0), (13.26069, 4.30866), (17.2, 0),
+           (16.90478, -.26991), (13.13930, 3.84863), (.12360, -.38042))
+_PANEL = ((-.15743, .27272), (13.35417, 4.66291), (17.38944, .24928),
+          (17.37385, .23503), (13.34776, 4.63861), (-.15090, .25263))
+
+
 def _stand_steel(steel, skin, trim):
-    # J15 与 gangdingpeng 的 GWJ 剖面。D-C-B-A-后檐 = 7.2/6/2/2。
-    # 按任务要求将原图 B 轴高、东檐低的折线沿标高中线翻转，保留两坡水平投影与高差。
+    def soffit(d):
+        a, b = _RAFTER[4], _RAFTER[5 if d <= _RAFTER[4][0] else 3]
+        return a[1]+(d-a[0])*(b[1]-a[1])/(b[0]-a[0])
+
+    def section(group, color, profile, left, right):
+        group.loft(color, [[(-d, y, low+h) for d, h in profile] for y in (left, right)])
+
+    def post(d, y, width, depth, foot):
+        # 立柱上口依斜梁底切斜，B 轴柱头跨越两坡的交线。
+        a, b = d-depth/2, d+depth/2
+        cap = [(b, soffit(b))]
+        if a < _RAFTER[4][0] < b:
+            cap.append(_RAFTER[4])
+        section(steel, "屋架", [(a, foot), (b, foot), *cap, (a, soffit(a))],
+                y-width/2, y+width/2)
+
+    def drain(y, points):
+        # J15 Ø110 镀锌管。沿梁侧走管，转入钢柱后接柱内雨水管。
+        for (d, h), (e, z) in pairwise(points):
+            axis = Vector((d-e, 0, z-h)).normalized()
+            side = Vector((0, .055, 0))
+            normal = axis.cross(side)
+            circle = [side*math.cos(i*math.tau/10)+normal*math.sin(i*math.tau/10)
+                      for i in range(10)]
+            trim.loft("不锈钢", [[Vector((-x, v, low+r))+u for u in circle]
+                                 for x, v, r in ((d, y, h), (e, y, z))])
+
+    previous = None
     for start, end, low in STAND_ROOFS:
+        # 将每跨的钢架、板面、排水和格栅作为一个整体复核错层搭接。
+        offsets = [(g, len(g.v), len(g.f)) for g in (steel, skin, trim)]
         length, mid = end-start, (start+end)/2
         frames = [y for y in STAND_GRID if start < y < end]
 
-        def top(x):
-            return low + 4.30*abs(x+13.2)/(13.2 if x >= -13.2 else 4.)
-
-        def bottom(x):
-            return low-1.90+max(0, x+13.2)*5.16/13.2
-
-        stations = [-17.2, -15.2, -13.2, -11.2, -9.2, -7.2, -5.2, -2.35, 0]
         for y in frames:
-            for x, h in ((-15.2, 9.75), (-13.2, 8.1)):
-                steel.box("弦杆", x, y, .60, .6, h, h+.16)
-                steel.box("屋架", x, y, .4, .4, h+.16, bottom(x))
-                for dy in (-.22, .22):
-                    steel.box("弦杆", x, y+dy, .5, .045, h+.16, bottom(x))
-            _member(steel, "屋架", (-15.2, y, bottom(-15.2)-1.55),
-                    (-13.2, y, bottom(-13.2)), .19, .26)
-            for i, x in enumerate(stations):
-                _member(steel, "屋架", (x, y, bottom(x)), (x, y, top(x)-.43), .15, .16)
-                if i == 0:
-                    continue
-                prev = stations[i-1]
-                _member(steel, "屋架", (prev, y, top(prev)-.43), (x, y, top(x)-.43), .2, .4)
-                _member(steel, "弦杆", (prev, y, bottom(prev)), (x, y, bottom(x)), .2, .32)
-                u, v = (prev, x) if i % 2 else (x, prev)
-                _member(steel, "屋架", (u, y, bottom(u)), (v, y, top(v)-.43), .12, .16)
-            # B 轴上方水平系梁与两根斜撑
-            _member(steel, "屋架", (-15.2, y, low-.1), (-13.2, y, low-.1), .2, .30)
+            section(steel, "屋架", _RAFTER, y-.1, y+.1)
+            # GZ1、GZ2 为 500 方柱，直抵斜梁底；A、B 轴混凝土柱顶不同高。
+            for d, h in ((15.2, 9.75), (13.2, 8.1)):
+                steel.box("弦杆", -d, y, .60, .60, h, h+.04)
+                post(d, y, .50, .50, h+.04-low)
 
-        # 错层搭接只伸出屋面和檩条，横向下弦截止于边榀，避开低一级的板面。
-        for x in (-17.2, -15.2, -13.2, -7.2, -2.35, 0):
-            steel.box("弦杆", x, (frames[0]+frames[-1])/2, .18, frames[-1]-frames[0]+.2,
-                      bottom(x)-.12, bottom(x)+.12)
+            # GWJ1/3/5 水平箱梁逐层收短。中央跨顶面分别为 16.70、18.10、19.65。
+            for front, back, level in ((1.65, 16.15, -1.50), (1.05, 16.75, -.10),
+                                       (7.00, 14.95, 1.45)):
+                for a, b in ((front, 12.95), (13.45, 14.95), (15.45, back)):
+                    if b > a:
+                        steel.box("弦杆", -(a+b)/2, y, b-a, .20, low+level-.40, low+level)
+            # SG1/2/3 腹杆，按钢架剖面的 2350、7200 两道竖杆定位。
+            for d in (2.35, 7.2):
+                steel.box("屋架", -d, y, .40, .20, low-1.50, low-.50)
+                if d == 7.2:
+                    steel.box("屋架", -d, y, .40, .20, low-.10, low+1.05)
+                post(d, y, .20, .40, 1.45 if d == 7.2 else -.10)
+
+            # 两道檐沟分别回接 B、A 轴。雨水管在柱内终止，不穿出看台折板。
+            for d, h, points in (
+                (13.075, 8.10, [(-.114, -.19), (-.114, -.35), (2.21, -1.587), (13.075, -1.804)]),
+                (15.325, 9.75, [(17.314, -.19), (17.314, -.293), (15.87, -1.56), (15.325, -1.735)]),
+            ):
+                drain(y+.32, points)
+                z = low+points[-1][1]
+                _member(trim, "不锈钢", (-d, y+.32, z), (-d, y, z), .11)
+                trim.post("不锈钢", -d, y, .055, h, z, n=10)
+
+        # GWJ2/4/6/8 横向联系梁。避开两侧错层搭接带。
+        for level, depths in ((-1.10, (2.35, 7.2, 13.2, 15.2)), (.30, (2.35, 7.2, 13.2, 15.2)),
+                              (1.85, (7.2, 13.2)), (3.65, (13.2,))):
+            for d in depths:
+                for a, b in pairwise(frames):
+                    inset = .25 if d >= 13.2 else .10
+                    steel.box("屋架", -d, (a+b)/2, .20, b-a-2*inset, low+level-.40, low+level)
         for a, b in pairwise(frames):
             if b-a < 3:
                 continue
-            for x, t in ((-13.2, -7.2), (-7.2, -2.35)):
-                for y, k in ((a, b), (b, a)):
-                    _member(steel, "屋架", (x, y, bottom(x)), (t, k, bottom(t)), .095)
-            for x in (-13.2, -15.2):
-                for y, k in ((a, b), (b, a)):
-                    _member(steel, "屋架", (x, y, bottom(x)), (x, k, top(x)-.43), .11)
+            # SC1 斜拉条沿两坡分开，十字交点上下错开。
+            for d, e in ((.124, 13.13930), (13.13930, 16.904)):
+                for y, v, drop in ((a, b, .024), (b, a, .05)):
+                    _member(steel, "弦杆", (-d, y, low+soffit(d)-drop),
+                            (-e, v, low+soffit(e)-drop), .020)
 
-        # 连续板面、压肋和横檩；立边封檐沿两坡分别放样，错层处留出 1 m 搭接。
-        for x, t, count in ((-17.2, -13.2, 4), (-13.2, 0, 11)):
-            def sheet(color, y, width, dz, thickness):
-                skin.loft(color, [[(u, v, top(u)+dz+h) for u, h in
-                                   ((x, -thickness), (t, -thickness), (t, 0), (x, 0))]
-                                  for v in (y-width/2, y+width/2)])
-            sheet("浅翠压型板", mid, length, 0, .075)
-            for i in range(length*3):
-                sheet("板肋", start+(i+.5)/3, .043, .044, .044)
-            for y in (start+.055, end-.055):
-                sheet("银白", y, .11, -.075, .38)
-            for i in range(count):
-                u = x+(t-x)*(i+.5)/count
-                steel.box("屋架", u, mid, .095, length-.22, top(u)-.245, top(u)-.075)
-        for x in (-17.2, 0):
-            skin.box("银白", x, mid, .14, length, top(x)-.58, top(x))
-            skin.box("板肋", x, mid, .16, length, top(x)-.63, top(x)-.56)
-        # 折谷天沟为底板与双侧翻边，不用开口面。
-        trim.box("不锈钢", -13.2, mid, .44, length, low-.19, low-.15)
-        for x in (-13.4, -13.0):
-            trim.box("不锈钢", x, mid, .04, length, low-.15, low+.07)
-        for y in (frames[0], frames[-1]):
-            trim.post("不锈钢", -13.2, y+.39, .055, 8.45, low-.19)
-            _member(trim, "不锈钢", (-13.2, y+.39, 8.45), (-15.2, y+.39, 8.0), .11)
-            trim.post("不锈钢", -15.2, y+.39, .055, 3.44 if y in (-19, -17) else .115, 8.)
-        # 后立面遮阳格栅，跑道层不封墙。
-        for z in (10.93, bottom(-17.2)-.12):
-            trim.box("弦杆", -17.14, mid, .10, length-.12, z-.05, z+.05)
-        for j in range(length*3):
-            trim.box("不锈钢", -17.14, start+(j+.5)/3, .14, .055, 10.98, bottom(-17.2)-.17)
+        section(skin, "浅翠压型板", _PANEL, start, end)
+        rib = [(d, h+.032) for d, h in _PANEL[:3]] + list(reversed(_PANEL[:3]))
+        for i in range(length*3):
+            y = start+(i+.5)/3
+            section(skin, "板肋", rib, y-.0215, y+.0215)
+        for y in (start, end-.09):
+            fascia = list(_PANEL[3:]) + [(d, h-.28) for d, h in reversed(_PANEL[3:])]
+            section(skin, "银白", fascia, y, y+.09)
+
+        # J15 的 280×80 檩条垂直坡面，直接按钢梁图层檩脚定位。
+        east = [.12906, .93746, 1.74586, 2.55426] + [3.36266+i*.760845 for i in range(13)] + [13.18461]
+        west = [13.31850+i*.539813 for i in range(8)]
+        for (a, h), (b, z), feet in zip(_RAFTER, _RAFTER[1:], (east, west)):
+            slope = (z-h)/(b-a)
+            for d in feet:
+                # 从檩腹向坡内留出翼缘宽度。
+                r = .04/math.hypot(1, slope)
+                x = d+r if d < 13.2 else d-r
+                outline = [(x+s*r-slope*t, h+(x+s*r-a)*slope+t)
+                           for s, t in ((-1, 0), (1, 0), (1, 7*r), (-1, 7*r))]
+                section(steel, "屋架", outline, start+.09, end-.09)
+
+        # 两檐各外伸 600 mm，按 J15 大样的斜翻边及槽底线封闭放样。
+        for d, sign in ((0, -1), (17.2, 1)):
+            gutter = [(d+sign*u, h) for u, h in (
+                (0, 0), (0, -.190), (.40529, -.190), (.51223, .14071),
+                (.50271, .14379), (.39802, -.180), (.010, -.180), (.010, 0))]
+            section(trim, "不锈钢", gutter, start, end)
+            section(skin, "银白", [(d+sign*u, h) for u, h in (
+                (.37893, -.25891), (.42868, -.275), (.600, .254), (.550, .270))], start, end)
+
+        # 格栅退到后檐沟内侧，搭接处只保留一排。
+        left = start + (.5 if start > -45 else 0)
+        right = end - (.5 if end < 45 else 0)
+        for y in frames:
+            trim.box("弦杆", -16.50, y, .96, .10, low-2.01, low-1.90)
+        for z in (10.93, low-1.96):
+            trim.box("弦杆", -16.98, (left+right)/2, .10, right-left-.12, z-.05, z+.05)
+        count = round((right-left)*3)
+        for j in range(count):
+            y = left+(j+.5)*(right-left)/count
+            trim.box("不锈钢", -16.98, y, .14, .055, 10.98, low-2.01)
+
+        vertices, faces = [], []
+        for group, v0, f0 in offsets:
+            shift = len(vertices)-v0
+            vertices.extend(group.v[v0:])
+            faces.extend(tuple(i+shift for i in face) for face in group.f[f0:])
+        current = BVHTree.FromPolygons(vertices, faces)
+        if previous is not None and previous.overlap(current):
+            raise RuntimeError(f"西看台错层搭接穿插，纵向坐标 {start} 至 {start+1} m")
+        previous = current
 
 
 def _grandstand(scene, dg, ground):
@@ -2484,7 +2547,7 @@ def render_o12(scene):
         pixels = np.full((height*2+gap, width, 4), 1., dtype=np.float32)
         for offset, location, focus, lens in (
                 (height+gap, (-23, -199, 3.4), (-113, -199, 9.1), 30),
-                (0, (-196, -267, 31), (-114, -206, 7.6), 37.5)):
+                (0, (-184, -313, 22.5), (-114, -214, 9.3), 44)):
             camera.lens = lens
             obj.location = location
             obj.rotation_euler = (Vector(focus)-Vector(location)).to_track_quat('-Z', 'Y').to_euler()

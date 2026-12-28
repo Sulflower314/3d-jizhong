@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T17:57:28",
+  "generated_at": "2026-12-28T18:39:22",
   "all_passed": true,
   "summary": {
     "total_checks": 60,
@@ -28,10 +28,10 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10687604,
+      "bytes": 10688132,
       "size_mb_decimal": 10.688,
-      "size_mib": 10.192,
-      "faces_triangles": 1320295,
+      "size_mib": 10.193,
+      "faces_triangles": 1319947,
       "objects_mesh_nodes": 456,
       "unique_meshes": 456,
       "materials_count": 184,
@@ -165,10 +165,10 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10687604,
-      "size_mb": 10.192,
+      "bytes": 10688132,
+      "size_mb": 10.193,
       "size_mb_decimal": 10.688,
-      "faces": 1320295,
+      "faces": 1319947,
       "objects": 456,
       "materials_count": 184,
       "draco_enabled": true,
@@ -249,17 +249,17 @@
     {
       "name": "zone_02_campus_modern.glb GLB 2.0 容器头与总长度正确",
       "passed": true,
-      "detail": "bytes=10,687,604"
+      "detail": "bytes=10,688,132"
     },
     {
       "name": "zone_02_campus_modern.glb 体积不超过硬上限",
       "passed": true,
-      "detail": "10,687,604 B (10.19 MiB / 10.69 MB) <= 25,000,000 B"
+      "detail": "10,688,132 B (10.19 MiB / 10.69 MB) <= 25,000,000 B"
     },
     {
       "name": "zone_02_campus_modern.glb 网格非空且启用 Draco 压缩",
       "passed": true,
-      "detail": "Draco in extensionsUsed=True, faces=1,320,295"
+      "detail": "Draco in extensionsUsed=True, faces=1,319,947"
     },
     {
       "name": "zone_02_campus_modern.glb 所有 2167 个 mesh primitive 均走 Draco 编码",

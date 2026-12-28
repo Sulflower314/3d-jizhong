@@ -4293,10 +4293,10 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10687604,
-      "size_mb": 10.192,
+      "bytes": 10688132,
+      "size_mb": 10.193,
       "size_mb_decimal": 10.688,
-      "faces": 1320295,
+      "faces": 1319947,
       "objects": 456,
       "materials_count": 184,
       "draco_enabled": true,
