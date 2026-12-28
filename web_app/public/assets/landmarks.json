@@ -173,8 +173,8 @@
       "dry_landings": 4
     },
     "geometry": {
-      "new_meshes": 126,
-      "triangles": 350160,
+      "new_meshes": 130,
+      "triangles": 452932,
       "protected_checked": 86,
       "conflicts": 0,
       "minimum_foundation_m": 1.25,
@@ -3480,46 +3480,46 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
-        -368.0,
+        -377.5898,
         3.72,
-        -387.0
+        -412.853
       ],
       "camera_pos": [
-        -393.0,
-        49.72,
-        -411.0
+        -346.5898,
+        40.72,
+        -397.853
       ],
       "camera_target": [
-        -376.2297,
-        26.2416,
-        -394.9005
+        -364.7227,
+        25.5117,
+        -406.627
       ],
       "description": "男生宿舍三区的西北一座，校友辨认为 B 座。楼旁可通往山地篮球场，与东南侧的 A 座共同构成山坡上的生活区。",
       "blender_position": [
-        -368,
-        387,
+        -377.5898,
+        412.853,
         3.72
       ],
       "blender_camera_pos": [
-        -393.0,
-        411.0,
-        49.72
+        -346.5898,
+        397.853,
+        40.72
       ],
       "blender_camera_target": [
-        -376.2297,
-        394.9005,
-        26.2416
+        -364.7227,
+        406.627,
+        25.5117
       ],
       "verification": {
         "coordinate_rule": "three = (x, z, -y) from Blender",
         "camera_ground_raycast_object": "校园轮廓 · 近似边界",
         "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 49.785,
+        "camera_above_ground_m": 40.785,
         "sightline_clear_to_target": true,
         "sightline_last_blocker": null,
         "ground_raycast": {
           "verified": true,
-          "hit_object": "O6 · 男生宿舍三区B座",
+          "hit_object": "O6 · 男生宿舍三区B座 · 折翼",
           "ground_z_blender": 3.72,
           "normal_blender": [
             0.0,
@@ -3527,8 +3527,8 @@
             1.0
           ],
           "ray_origin_blender": [
-            -368,
-            387,
+            -377.5898,
+            412.853,
             3.88
           ]
         }
@@ -3540,7 +3540,7 @@
           -380.057,
           447.223
         ],
-        "offset_m": 61.419
+        "offset_m": 34.459
       }
     },
     {
@@ -3550,41 +3550,41 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
-        -363.0,
+        -359.65,
         3.72,
-        -360.0
+        -358.2368
       ],
       "camera_pos": [
-        -348.0,
-        46.72,
-        -331.0
+        -344.65,
+        26.72,
+        -329.2368
       ],
       "camera_target": [
-        -358.8853,
-        22.7722,
-        -352.045
+        -359.65,
+        13.72,
+        -358.2368
       ],
       "description": "男生宿舍三区的 A 座靠近上层广场。从宿舍前的开敞处向南能看到第三饭堂，沿广场边缘走可以找到通往下层的楼梯。",
       "blender_position": [
-        -363,
-        360,
+        -359.65,
+        358.2368,
         3.72
       ],
       "blender_camera_pos": [
-        -348.0,
-        331.0,
-        46.72
+        -344.65,
+        329.2368,
+        26.72
       ],
       "blender_camera_target": [
-        -358.8853,
-        352.045,
-        22.7722
+        -359.65,
+        358.2368,
+        13.72
       ],
       "verification": {
         "coordinate_rule": "three = (x, z, -y) from Blender",
         "camera_ground_raycast_object": "O6 · 男生三区上层广场",
         "camera_ground_elevation_three_y": 3.72,
-        "camera_above_ground_m": 43.0,
+        "camera_above_ground_m": 23.0,
         "sightline_clear_to_target": true,
         "sightline_last_blocker": null,
         "ground_raycast": {
@@ -3597,8 +3597,8 @@
             1.0
           ],
           "ray_origin_blender": [
-            -363,
-            360,
+            -359.65,
+            358.2368,
             3.88
           ]
         }
@@ -3610,7 +3610,7 @@
           -365.946,
           367.693
         ],
-        "offset_m": 8.237
+        "offset_m": 11.36
       }
     },
     {
@@ -4293,11 +4293,11 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 10690468,
-      "size_mb": 10.195,
-      "size_mb_decimal": 10.69,
-      "faces": 1319947,
-      "objects": 456,
+      "bytes": 11176492,
+      "size_mb": 10.659,
+      "size_mb_decimal": 11.176,
+      "faces": 1422719,
+      "objects": 460,
       "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -4305,11 +4305,11 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 6267608,
-      "size_mb": 5.977,
-      "size_mb_decimal": 6.268,
-      "faces": 311277,
-      "objects": 248,
+      "bytes": 6235096,
+      "size_mb": 5.946,
+      "size_mb_decimal": 6.235,
+      "faces": 309999,
+      "objects": 246,
       "materials_count": 34,
       "draco_enabled": true,
       "max_bytes_limit": 15000000,
@@ -4317,11 +4317,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 600612,
-      "size_mb": 0.573,
-      "size_mb_decimal": 0.601,
-      "faces": 167711,
-      "objects": 146,
+      "bytes": 592248,
+      "size_mb": 0.565,
+      "size_mb_decimal": 0.592,
+      "faces": 169691,
+      "objects": 148,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,
@@ -4333,9 +4333,9 @@
       "10  园林 · 南洋杉与凤凰木",
       "15  校园林带"
     ],
-    "faces_before": 6056628,
-    "faces_after": 283175,
-    "zone_03_total_faces": 311277,
+    "faces_before": 6021718,
+    "faces_after": 281607,
+    "zone_03_total_faces": 309999,
     "note": "faces 为三角形数口径；faces_before 为 10 园林 + 15 校园林带原始多边形约 616.7 万三角化后的面数。"
   }
 }

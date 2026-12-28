@@ -449,6 +449,7 @@ def render_minimap_bg(scene, world_bounds, out_path, *, view=None):
         bpy.data.objects.remove(camera_object, do_unlink=True)
         bpy.data.cameras.remove(camera)
 
+
 # 第18版坐标以东、北米为单位。只读取数值几何，不加载资料包内的图片。
 DOCS = Path(__file__).resolve().parents[1] / "data/raw_photos/jizhong_docs_full/纪中建模资料"
 
@@ -1022,8 +1023,6 @@ def _campus(scene, dg, ground, north, lake):
             trim.post("草坪", x, y, 1.18, .46, .49, 12)
             _shade_tree(trim, x, y, .49, 1.35)
     for i, bounds, w, d, floors, z in [
-        (59, (-368, 382, -365, 387), 35, 16, 6, high),
-        (60, (-363, 355, -361, 360), 39, 16, 6, high),
         (14, (-372, 292, -366, 296), 33, 19, 3, high),
         (53, (-289, 338, -287, 344), 20, 14, 5, low),
         (54, (-289, 366, -287, 374), 20, 14, 5, low),
@@ -1052,6 +1051,7 @@ def _campus(scene, dg, ground, north, lake):
     body, trim = group("球场连接廊", (-345, 385), 10, 5)
     body.box("基石", 0, 0, 10, 5, -1.45, high-.02)
     survey.info["geometry"] = _finish_sites(areas, scene, dg, north, lake, checked_sites)
+    _dorm_site(scene, dg, survey, north, terrain, high, plaza[1]+24)
     _verify_lanxi(scene, dg, survey, terrain)
     return survey
 
@@ -1147,7 +1147,7 @@ def render_o6_previews(scene, bounds):
                       view=((-249,-168,0), (0,0,1), 308))
     for stem, focus, direction, span in [
         ("south_lake", (-249, -168, 4), (0, .40, 1.78), 446),
-        ("northwest_terrace", (-332, 333, 6), (1, -.34, .94), 208),
+        ("northwest_terrace", (-338, 358, 6), (1, -.23, 1.18), 248),
     ]:
         render_minimap_bg(scene, bounds, folder/f"o6_{stem}_preview.png", view=(focus, direction, span))
     render_minimap_bg(scene, bounds, folder/"o9_gym_zone_preview.png",
@@ -1209,7 +1209,7 @@ VIEWS = [
      "男生三区旁的篮球场设在较高的山地平台。球场与第三饭堂一带由宿舍外的步道相连，从场边可俯看下层宿舍区与通往心境湖的校道。"),
     (14, "third_canteen", "第三饭堂", "dining", (20,29,19), 5,
      "第三饭堂靠近男生三区上层广场。校友回忆中的就餐路线把宿舍、广场和下行石阶串联起来，往教学区走时要经过这段高差。"),
-    (59, "boys_three_b", "男生宿舍三区B座", "residential", (-25,24,26), 11,
+    (59, "boys_three_b", "男生宿舍三区B座", "residential", (31,-15,17), 11,
      "男生宿舍三区的西北一座，校友辨认为 B 座。楼旁可通往山地篮球场，与东南侧的 A 座共同构成山坡上的生活区。"),
     (60, "boys_three_a", "男生宿舍三区A座", "residential", (15,-29,23), 10,
      "男生宿舍三区的 A 座靠近上层广场。从宿舍前的开敞处向南能看到第三饭堂，沿广场边缘走可以找到通往下层的楼梯。"),
@@ -2507,22 +2507,36 @@ def _grandstand(scene, dg, ground):
 
 def render_o12(scene):
     """用同一组实物网格出两张视图，第二视角从端部看底层跑道。"""
+    _render_pair(scene, "o12_grandstand", (
+        ((-23, -199, 3.4), (-113, -199, 9.1), 30),
+        ((-184, -313, 22.5), (-114, -214, 9.3), 44)),
+        ("O12 · ", "田径场 · 塑胶", "田径场 · 弯道", "田径场 · 足球场",
+         "校园轮廓", "校舍基面与广场", "校道 · 车道"))
+
+
+def render_o13(scene):
+    _render_pair(scene, "o13_dorm", (
+        ((-368, 310, 5.6), (-359, 358, 17.2), 20.5),
+        ((-148, 330, 269), (-361, 375, 7), 46)))
+
+
+def _render_pair(scene, stem, views, prefixes=None):
     import numpy as np
-    path = Path(__file__).resolve().parent / "renders/diff/o12_grandstand_verify.png"
+    path = Path(__file__).resolve().parent / f"renders/diff/{stem}_verify.png"
     path.parent.mkdir(exist_ok=True, parents=True)
-    pending = path.with_name(".o12_view.png")
-    preview = bpy.data.scenes.new("O12 · 看台验收")
-    world = bpy.data.worlds.new("O12 · 天空")
+    pending = path.with_name(f".{stem}_view.png")
+    preview = bpy.data.scenes.new(stem+" · 验收")
+    world = bpy.data.worlds.new(stem+" · 天空")
     world.color = (.36, .48, .6)
     preview.world = world
-    camera = bpy.data.cameras.new("O12 · 双视角")
+    camera = bpy.data.cameras.new(stem+" · 双视角")
     obj = bpy.data.objects.new(camera.name, camera)
     width, height, gap = 2560, 970, 10
-    sheet = bpy.data.images.new("O12 · 正反视图", width, height*2+gap, alpha=False)
+    sheet = bpy.data.images.new(stem+" · 双视图", width, height*2+gap, alpha=False)
     try:
         for item in scene.objects:
-            if item.name.startswith(("O12 · ", "田径场 · 塑胶", "田径场 · 弯道", "田径场 · 足球场",
-                                     "校园轮廓", "校舍基面与广场", "校道 · 车道")):
+            if (item.name.startswith(prefixes) if prefixes else
+                    item.type == 'MESH' and not item.hide_render and not item.name.startswith("背景 · ")):
                 preview.collection.objects.link(item)
         preview.collection.objects.link(obj)
         preview.camera = obj
@@ -2547,9 +2561,7 @@ def render_o12(scene):
         shading.show_specular_highlight = False
         preview.display.render_aa = '16'
         pixels = np.full((height*2+gap, width, 4), 1., dtype=np.float32)
-        for offset, location, focus, lens in (
-                (height+gap, (-23, -199, 3.4), (-113, -199, 9.1), 30),
-                (0, (-184, -313, 22.5), (-114, -214, 9.3), 44)):
+        for offset, (location, focus, lens) in zip((height+gap, 0), views):
             camera.lens = lens
             obj.location = location
             obj.rotation_euler = (Vector(focus)-Vector(location)).to_track_quat('-Z', 'Y').to_euler()
@@ -2564,7 +2576,7 @@ def render_o12(scene):
         sheet.file_format = 'PNG'
         sheet.save()
         os.replace(pending, path)
-        print(f"[O12] {width}×{2*height+gap} {path}")
+        print(f"[{stem}] {width}×{2*height+gap} {path}")
     finally:
         pending.unlink(missing_ok=True)
         bpy.data.images.remove(sheet)
@@ -2572,3 +2584,287 @@ def render_o12(scene):
         bpy.data.worlds.remove(world)
         bpy.data.objects.remove(obj, do_unlink=True)
         bpy.data.cameras.remove(camera)
+
+
+# O13。局部坐标 u 沿开间，v 从阳台向外廊。只保留以米计的构造尺寸。
+DORM_A = "O6 · 男生宿舍三区A座"
+DORM_B = "O6 · 男生宿舍三区B座"
+DORM_PARTS = (DORM_A, DORM_B, DORM_B+" · 折翼", DORM_B+" · 连廊")
+
+
+def _dorm_window(trim, x, y, w, sill, head, side, panes=3):
+    """框、玻璃、横梃分层，窗的背面贴墙。"""
+    trim.box("浅灰", x, y+side*.03, w, .06, sill, head)
+    trim.box("窗", x, y+side*.073, w-.12, .026, sill+.06, head-.06)
+    for i in range(1, panes):
+        trim.box("银白", x+w*(i/panes-.5), y+side*.101, .045, .03, sill+.06, head-.06)
+    trim.box("浅灰", x, y+side*.131, w-.12, .03, head-.49, head-.44)
+
+
+def _dorm_bay(trim, u, h, ceiling, parity, opening):
+    # 平面修改图：2.50 阳台、6.20 寝室、2.30 外廊。交替布置湿区与晒台。
+    mid = u+1.8
+    _dorm_window(trim, mid-parity*.68, 2.5, 1.65, h+.12, h+2.8, -1, 2)
+    _dorm_window(trim, mid-parity*.61, 8.7, 1.62, h+.9, h+2.8, 1)
+    trim.box("檐底", mid+parity*.88, 8.74, .95, .08, h, h+2.8)
+    trim.box("窗", mid+parity*.88, 8.80, .82, .04, h+2.18, h+2.71)
+    trim.box("铁青", mid+parity*.88, 8.80, .82, .04, h+.13, h+2.09)
+    trim.box("米白", mid, 8.85, 3.55, .30, h+2.8, h+2.91)
+    # 立面大样：分户隔墙、面砖分缝、1.10 m 钢管扶手与实腹栏板。
+    trim.box("砖红", mid+parity*1.12, 1.20, 1.22, 2.60, h, ceiling)
+    for dh in (.72, 1.48, 2.73, 3.15):
+        trim.box("砖影", mid+parity*1.12, -.112, 1.22, .024, h+dh, h+dh+.025)
+    _dorm_window(trim, mid+parity*1.12, -.10, .78, h+1.54, h+2.64, -1, 2)
+    x = mid-parity*.61
+    trim.box("米白", x, .10, 2.24, .20, h, h+.19)
+    trim.box("铁青", x, .10, 2.24, .075, h+1.035, h+1.10)
+    for i in range(16):
+        trim.box("浅灰", x+(i-7.5)*.14, .1, .035, .045, h+.19, h+1.035)
+    if opening:
+        return
+    trim.box("砖红", mid, 10.89, 3.6, .19, h, h+.80)
+    trim.box("米白", mid, 10.89, 3.6, .22, h+.80, h+.88)
+    trim.box("铁青", mid, 10.89, 3.6, .065, h+1.035, h+1.10)
+    for dx in (-1.65, 0, 1.65):
+        trim.box("浅灰", mid+dx, 10.89, .05, .05, h+.88, h+1.035)
+
+
+def _dorm_roof(trim, start, end, z):
+    # 1-1 剖面：天面中间留平，外侧短坡上口与山墙压顶标高不同。
+    length, mid = end-start, (start+end)/2
+    for side, edge in ((-1, 0), (1, 11)):
+        trim.box("米白", mid, edge+side*.19, length, .38, z+21.6, z+21.75)
+        trim.box("砖红", mid, edge-side*.21, length, .22, z+21.6, z+23.10)
+        trim.box("浅灰", mid, edge-side*.21, length, .29, z+23.10, z+23.20)
+        def course(col, a, b, over):
+            trim.loft(col, [[(*p, z+h) for p in _rect((a+b)/2, edge+side*offset, b-a, depth)]
+                            for h, offset, depth in ((21.75, .29+over, .18), (23.10, -.201+over, .14))])
+        course("翠瓦", start, end, 0)
+        n = round(length/.29)
+        for i in range(n):
+            x = start+(i+.5)*length/n
+            course("瓦脊", x-.032, x+.032, .11)
+        trim.box("脊线", mid, edge+side*.36, length, .12, z+21.64, z+21.75)
+    for x in (start+.10, end-.10):
+        trim.box("砖红", x, 5.5, .20, 11.2, z+21.6, z+23.30)
+        trim.box("米白", x, 5.5, .25, 11.55, z+23.30, z+23.40)
+
+
+def _dorm_stair(body, trim, x, width, z, floor):
+    # 梯间首层留出门厅，双跑梯在窗带后折返。楼上为实心碰撞核。
+    mid = x+width/2
+    for side in (-1, 1):
+        body.box("砖红", mid+side*(width/2-.12), 13, .24, 4, floor, z+3.38)
+        body.box("砖红", mid+side*(width/4+.43), 11.11, width/2-1.34, .22, floor, z+3.38)
+    body.box("砖红", mid, 14.90, width-.48, .2, floor, z+3.38)
+    trim.box("米白", mid, 10.83, 2.75, .66, z+2.75, z+2.91)
+    for i in range(11):
+        body.box("花岗岩", mid+1.50-i*.30, 13.82, .30, 1.64, floor, floor+(i+1)*.15)
+    body.box("基石", mid-2.41, 13, 1.52, 3.54, floor, floor+1.8)
+    for i in range(10):
+        trim.box("花岗岩", mid-1.50+i*.30, 12.11, .30, 1.64,
+                 floor+1.60+i*.15, floor+1.95+i*.15)
+    body.box("砖红", mid, 13, width, 4, z+3.38, z+24.70)
+    for i in range(6):
+        h = z+i*3.6
+        _dorm_window(trim, mid, 15, 3.2, h+.15, h+3.15, 1)
+        trim.box("米白", mid, 15.10, width, .20, h+3.38, h+3.6)
+        for side in (-1, 1):
+            # 梯间端面竖窗和水平压条。
+            edge = mid+side*width/2
+            trim.box("浅灰", edge+side*.03, 13, .06, 1.94, h+.4, h+3.10)
+            trim.box("窗", edge+side*.075, 13, .03, 1.82, h+.47, h+3.03)
+            trim.box("浅灰", edge+side*.11, 13, .04, .055, h+.47, h+3.03)
+            trim.box("浅灰", edge+side*.11, 13, .04, 1.82, h+2.32, h+2.38)
+            trim.box("米白", edge+side*.08, 13, .16, 4, h+3.38, h+3.6)
+            trim.box("米白", mid+side*1.88, 15.075, .20, .15, h, h+3.38)
+    _dorm_window(trim, mid, 15, 3.2, z+21.7, z+24.65, 1)
+    trim.box("米白", mid, 13, width+.36, 4.52, z+24.7, z+24.8)
+    # 梯屋两坡半跨 2.60，檐高 25.336，坡脊 26.548。实心山墙封住瓦下空间。
+    trim.loft("砖红", [[(*p, z+h) for p in _rect(mid, 13, width, d)]
+                       for h,d in ((24.8, 4.52), (25.21, 4.52), (26.36, .04))])
+    for side in (-1, 1):
+        def slope(col, a, b, lift):
+            trim.loft(col, [[(*p, z+h+lift) for p in _rect((a+b)/2, 13+side*v, b-a, .18)]
+                            for h,v in ((25.15, 2.60), (26.46, .06))])
+        slope("翠瓦", x-.48, x+width+.48, 0)
+        for j in range(30):
+            u = mid+(j-14.5)*(width+.86)/30
+            slope("瓦脊", u-.036, u+.036, .055)
+        trim.box("脊线", mid, 13+side*2.60, width+.96, .17, z+25.11, z+25.336)
+    trim.box("瓦脊", mid, 13, width+1.14, .28, z+26.40, z+26.548)
+
+
+def _dorm_range(body, trim, start, bays, z, floor, stairs, *, open_base):
+    end = start+bays*3.6
+    mid = (start+end)/2
+    length = end-start
+    body.box("花岗岩", mid, 5.1, length+.8, 11.8, -3.10, floor)
+    for x,w in stairs:
+        body.box("基石", x+w/2, 13.23, w+.64, 4.46, -3.10, floor)
+        _dorm_stair(body, trim, x, w, z, floor)
+    # 楼梯门、露台和两翼相接处断开栏板，避免封死外廊。
+    def openings(f):
+        spans = list(stairs)
+        if not open_base:
+            spans.append((46.8, 10.8))
+        elif start and f == 1:
+            spans.append((start, 14.4))
+        return sorted(spans)
+
+    for f in range(6):
+        h = z+f*3.6 if f else floor
+        top = z+(f+1)*3.6
+        ceiling = top-.22
+        body.box("米白", mid, 5.5, length, 11, ceiling, top)
+        trim.box("浅灰", mid, -.105, length, .21, ceiling, top-.07)
+        trim.box("砖影", mid, -.07, length, .14, top-.07, top)
+        cursor = start
+        for x,w in openings(f+1)+[(end,0)]:
+            if x > cursor+.001:
+                trim.box("浅灰", (cursor+x)/2, 11.105, x-cursor, .21, ceiling, top-.07)
+                trim.box("砖影", (cursor+x)/2, 11.07, x-cursor, .14, top-.07, top)
+            cursor = x+w
+        if f == 0 and open_base:
+            # 结构首层柱图，折翼每两开间一榀，空层不生成整面墙。
+            for i in range(0, bays+1, 2):
+                u = start+min(length-.25, max(.25, i*3.6))
+                for v,w,d in ((.30,.40,.60), (2.24,.45,.80), (8.44,.45,.80), (10.80,.40,.4)):
+                    body.box("米白", u, v, w, d, floor+.52, ceiling-.26)
+                    body.box("青石", u, v, w+.062, d+.062, floor, floor+.52)
+                body.box("浅灰", u, 5.5, .46, 11, ceiling-.26, ceiling)
+            continue
+        body.box("砖红", mid, 5.6, length, 6.2, h, ceiling)
+        for i in range(bays+1):
+            u = start+3.6*i
+            trim.box("米白", u, 1.25, .14, 2.5, h, ceiling)
+            trim.box("米白", u, 10.52, .22, .46, h, ceiling)
+            if i < bays:
+                opening = any(x < u+1.8 < x+w for x,w in openings(f))
+                _dorm_bay(trim, u, h, ceiling, (-1)**i, opening)
+        for x, side in ((start,-1),(end,1)):
+            for v in (3.1, 8.1):
+                trim.box("米白", x+side*.05, v, .10, .37, h, ceiling)
+            for k in range(1, 5):
+                trim.box("砖影", x+side*.016, 5.6, .032, 4.6, h+k*.72, h+k*.72+.026)
+    _dorm_roof(trim, start, end, z)
+
+
+def _dorm_site(scene, dg, survey, north, terrain, high, plaza_edge):
+    # GPS 总图为一期在二期东南、饭堂更南。旧台地的道路穿越原 B 座，
+    # 因此二期整体刚性旋转移到弯道北侧，一期只在广场与球场步道间的净地内复原。
+    angle = math.radians(-134)
+    origin = (-353.65, 468.65)
+    main = Solids(origin, angle)
+    turn = main.point(60.094, 8.158)
+    folded = Solids(turn, angle+math.radians(80))
+    a = Solids((-377.65, plaza_edge+.8))
+    link = Solids((0,0))
+    parts = []
+    def build(name, body, trim):
+        parts.extend((body.emit(north, name), trim.emit(north, name+" · 细部", True)))
+
+    z = high+.05
+    trim = Solids(origin, angle)
+    _dorm_range(main, trim, 0, 16, z, z-.60, [(0,10.8)], open_base=False)
+    # 末跨和折翼之间是变形缝与连接平台。两端共用轴线，不用矩形硬叠。
+    def local(v):
+        return (60.094+3.6*math.cos(math.radians(80))-v*math.sin(math.radians(80)),
+                8.158+3.6*math.sin(math.radians(80))+v*math.cos(math.radians(80)))
+    joint = [(46.65,11), (57.6,11), local(2.9), local(14.3)]
+    for f in range(1,7):
+        main.prism("米白", joint, z+3.6*f-.22, z+3.6*f)
+    for i in range(4):
+        v = 11+.30*i
+        main.box("花岗岩", 52.7, v+.15, 5.2, .30, -3.10, z-.60+.1375*(i+1))
+    def joint_depth(x):
+        return 8.158+(3.2-(x-60.094)*math.cos(math.radians(80)))/math.sin(math.radians(80))
+    main.prism("花岗岩", [(50.1,12.2), (55.3,12.2), (55.3,joint_depth(55.3)),
+                           (50.1,joint_depth(50.1))], -3.10, high)
+    for x in (46.8,49.4,57.25):
+        main.box("米白", x, 11.54, .32, .36, -3.10, z+3.38)
+    build(DORM_B, main, trim)
+    trim = Solids(turn, angle+math.radians(80))
+    _dorm_range(folded, trim, 3.6, 6, z, high, [(18,7.2)], open_base=True)
+    # 二层露台，首层沿露台外缘另有三根矩形柱。
+    folded.box("基石", 10.48, 13.23, 14.4, 4.46, -3.10, high)
+    folded.box("米白", 10.8, 12.99, 14.4, 3.98, z+3.38, z+3.60)
+    for u in (3.65,10.8,14.4):
+        folded.box("米白", u, 14.8, .60, .30, high, z+3.38)
+    trim.box("砖红", 10.8, 14.89, 14.4, .20, z+3.60, z+4.60)
+    trim.box("浅灰", 10.8, 14.89, 14.4, .24, z+4.60, z+4.70)
+    build(DORM_B+" · 折翼", folded, trim)
+    trim = Solids((a.x,a.y))
+    _dorm_range(a, trim, 0, 10, z, high, [(3.6,7.2),(25.2,7.2)], open_base=True)
+    a.box("花岗岩", -360-a.x, (367-a.y+11)/2, 8, 367-a.y-11, -3.10, high)
+    build(DORM_A, a, trim)
+
+    # 沿现有步道接球场连接廊，跨弯道一段只在两端台基支承，保留桥下净空。
+    trim = Solids((0,0))
+    link.prism("基石", [(-356,374),(-350,382.5),(-350,385.7),(-356,379)], -3.10, high-.015)
+    deck = [(-350,385.7),(-350,387.5), folded.point(25.6,8), folded.point(25.6,4.4)]
+    link.prism("花岗岩", deck, high-.36, high-.02)
+    for p,q in (deck[1:3], (deck[0], deck[3])):
+        link.line("青石", p,q, .15, high-.02, high+.16)
+        link.line("铁青", p,q, .08, high+1.01, high+1.09)
+        for j in range(20):
+            x,y = Vector(p).lerp(Vector(q), (j+.5)/20)
+            trim.box("浅灰", x,y, .07,.07, high+.16,high+1.01)
+    build(DORM_B+" · 连廊", link, trim)
+    survey.sites[59] = folded.point(12.6, 5.6)
+    survey.sites[60] = a.point(18, 5.6)
+    dg.update()
+    # 沿通行中心与两侧采样，射线只打在会写入碰撞包的结构上。
+    walk = _surface([o for o in parts if not o.get("o6_detail")]+[
+        scene.objects["O6 · 男生三区上层广场"], scene.objects["O6 · 山地球场步道"],
+        scene.objects["O6 · 球场连接廊"]], dg)
+    route = [(-360,350), (-360,376), (-356,376.5), (-350,384), (-349,385),
+             (-350,386.6), folded.point(25.6,6.2), folded.point(12.6,6.2)]
+    for p,q in pairwise(route):
+        axis = Vector(q)-Vector(p)
+        normal = Vector((-axis.y,axis.x)).normalized()
+        n = math.ceil(axis.length/.12)
+        for k in range(n+1):
+            for delta in (-.32,0,.32):
+                point = Vector(p)+axis*(k/n)+normal*delta
+                start = Vector((*point, high+2.1))
+                hit = walk.ray_cast(start, (0,0,-1), 2.2)[0]
+                if hit is None or abs(hit.z-high) > .04:
+                    raise RuntimeError(f"宿舍架空层通路不连续 {point}, {hit}")
+    for name in DORM_PARTS[:3]:
+        if abs(_bounds([scene.objects[name+" · 细部"]],dg)[1].z-z-26.548) > .001:
+            raise RuntimeError(f"{name} 屋脊高度错误")
+    # 逐件按实面复核，允许连接处端面接触，禁止侵入球场、校道或相邻建筑。
+    bounds = [(o,*_bounds([o],dg)) for o in parts]
+    surfaces = {}
+    def surface(o):
+        if o not in surfaces:
+            surfaces[o] = _surface([o],dg)
+        return surfaces[o]
+    depths = []
+    for obj in parts:
+        for v in obj.data.vertices:
+            if v.co.z < -1:
+                ground = _height(terrain,v.co.xy)
+                if ground is None or ground-v.co.z < FOUNDATION:
+                    raise RuntimeError(f"{obj.name} 基础越界或埋深不足 {v.co}")
+                depths.append(ground-v.co.z)
+    for old in list(scene.objects):
+        if old.type != "MESH" or old.hide_render or old in parts or old.name.startswith(
+                ("校园轮廓", "背景 · ", "校舍基面与广场", "O6 · 男生三区上层广场",
+                 "O6 · 山地球场步道", "O6 · 球场连接廊")):
+            continue
+        lo,hi = _bounds([old],dg)
+        for obj,mn,mx in bounds:
+            if any(lo[i] > mx[i] or hi[i] < mn[i] for i in range(3)):
+                continue
+            if surface(old).overlap(surface(obj)):
+                if any(c.name.startswith("15  校园林带") for c in old.users_collection):
+                    old.hide_viewport = old.hide_render = True
+                    break
+                raise RuntimeError(f"{obj.name} 与 {old.name} 冲突")
+    dg.update()
+    info = survey.info["geometry"]
+    info["new_meshes"] += len(parts)
+    info["triangles"] += sum(len(o.data.loop_triangles) for o in parts)
+    print(f"[O13] 最浅埋深 {min(depths):.3f} m，双翼与一期地基、通路、道路及周边建筑复核通过")
