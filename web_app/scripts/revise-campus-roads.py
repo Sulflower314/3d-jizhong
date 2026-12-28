@@ -24,6 +24,7 @@ from shapely.prepared import prep
 HERITAGE = Path('zones/zone_01_heritage_core.glb')
 MODERN = Path('zones/zone_02_campus_modern.glb')
 ACADEMY_COLLIDER = Path('colliders/academies_v50_collider.glb')
+ACADEMY = Path('zones/academies_v50.glb')
 COLLIDER = Path('colliders/campus_collider.glb')
 GROUND = (
     '校园轮廓 ·', '三重台地 ·', '中山广场 · 分缝', '校舍基面与广场',
@@ -34,6 +35,8 @@ GROUND = (
     'O6 · 艺术馆陆地广场', 'O6 · 两馆林荫步道', 'O6 · 下层步道',
     'O6 · 坡脚林荫步道', 'O6 · 男生三区上层广场', 'O6 · 学堂南园步道', 'O6 · 南门校道',
     '20 书香园 · 地面与构件', 'O6 · 跨湾人行石桥', 'O6 · 球场连接廊',
+    '29 新科学馆 · 桥北岸接馆坡道', '46 逸仙湖 · 驳岸与西岸校道',
+    '62 广场下行楼梯 · 石阶', '西北校区 · 按图地形', '西北校区 · 定图道路',
 )
 PROTECTED = (
     '16–14 文科楼至第三饭堂 · 弯坡步道', '17–58 主路 ·',
@@ -121,19 +124,21 @@ def load_subset(graph, binary, nodes, reader, editor, directory, name):
     bpy.context.view_layer.update()
 
 
-def read_ground(files, reader, editor, temp, bounds):
+def read_ground(files, reader, editor, temp, bounds, *, protected):
     scene = activate('Ground for the revised campus roads')
     vertices, faces, reserved = [], [], []
     for index,path in enumerate(files):
         graph, payload = reader.read_glb(path.read_bytes())
-        selected = [i for i in roots(graph) if label(graph['nodes'][i]).startswith(GROUND)]
+        selected = [i for i in roots(graph)
+                    if label(graph['nodes'][i]).startswith(GROUND)
+                    and not label(graph['nodes'][i]).endswith(' · 细部')]
         before = set(scene.objects)
-        load_subset(graph,payload,selected,reader,editor,temp,f'ground-{index}.glb')
+        load_subset(graph,payload,selected,reader,editor,temp,f'ground-{protected}-{index}.glb')
         for obj in set(scene.objects)-before:
             points, tri = world_mesh(obj)
             offset = len(vertices)
             vertices.extend(points)
-            is_reserved = obj.get('source_object',obj.name).startswith(PROTECTED)
+            is_reserved = protected and obj.get('source_object',obj.name).startswith(PROTECTED)
             for face in tri:
                 a,b,c = (points[i] for i in face.vertices)
                 normal = (b-a).cross(c-a)
@@ -173,7 +178,7 @@ def roadbed(geometry, terrain, campus, extensions):
     return bed
 
 
-def pave(geometry, surfaces, ground, bed):
+def pave(geometry, surfaces, ground, visible_ground, bed):
     road = geometry.Mesh()
     covered = {}
     dropped = {'unsupported':0.,'cliff':0.}
@@ -186,7 +191,9 @@ def pave(geometry, surfaces, ground, bed):
             for x,y in points:
                 key = (round(x,4),round(y,4))
                 if key not in cache:
-                    heights_here = [ground_height(ground,(x,y))]
+                    # The legacy visual grass and its collision pad use
+                    # different heights. Pave over the higher of the two.
+                    heights_here = [ground_height(layer,(x,y)) for layer in (ground,visible_ground)]
                     if added_ground:
                         heights_here.append(ground_height(added_ground,(x,y)))
                     cache[key] = max((z for z in heights_here if z is not None),default=None)
@@ -244,13 +251,16 @@ def main():
     args.destination.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=args.destination) as scratch:
         temp = Path(scratch)
+        bounds = prep(plan.envelope)
         ground,reserved = read_ground([args.source/p for p in (COLLIDER,ACADEMY_COLLIDER)],
-                                      reader,editor,temp,prep(plan.envelope))
+                                      reader,editor,temp,bounds,protected=True)
+        visual_ground,_ = read_ground([args.source/p for p in (HERITAGE,MODERN,ACADEMY)],
+                                      reader,editor,temp,bounds,protected=False)
         safe = campus.difference(water).difference(reserved.buffer(.045))
         surfaces['main'] = surfaces['main'].intersection(safe)
         surfaces['walk'] = surfaces['walk'].intersection(safe).difference(surfaces['main'])
         bed = roadbed(geometry,ground,campus,config.get('roadbeds',[]))
-        path_model,coverage,skipped = pave(geometry,surfaces,ground,bed)
+        path_model,coverage,skipped = pave(geometry,surfaces,ground,visual_ground,bed)
         for relative in (HERITAGE,MODERN,COLLIDER):
             graph,binary = reader.read_glb((args.source/relative).read_bytes())
             remove_legacy(graph,editor,relative)
@@ -258,7 +268,14 @@ def main():
             result = reader.write_glb(graph,binary)
             if relative != MODERN:
                 stage = activate(f'Surveyed campus roads in {relative.stem}')
-                colors = None if collision else {key:bpy.data.materials.new(name) for key,name in SURFACES.items()}
+                colors = None
+                if not collision:
+                    # Export named placeholders. Grafting points them at the
+                    # original materials without copying textures.
+                    for material in bpy.data.materials:
+                        if material.name in SURFACES.values():
+                            material.name = f'Ground sampling {material.name}'
+                    colors = {key:bpy.data.materials.new(name) for key,name in SURFACES.items()}
                 obj = path_model.object(stage,'校内道路 · 第31版及高德核对',colors)
                 obj['source_collection'] = '11  校道、水系与地形'
                 obj['layout_source'] = '第31版校内道路与用户提供的高德截图'
