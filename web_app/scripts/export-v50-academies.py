@@ -172,6 +172,11 @@ def main():
     corrected_grade_two, grade_two_transform, grade_two_front = entrance.prepare_grade_two(
         map_scene, map_grade_one, map_grade_two, survey_shapes, projected,
     )
+    garden = load_export_module('v50-garden')
+    middle_stairs = load_export_module('v50-grade-two-stairs')
+    corrected_grade_two, grade_two_stairs = middle_stairs.build_middle_stairs(
+        visible, collision, corrected_grade_two, grade_two_transform, grade_two_front['forward'], garden,
+    )
     select_scene(sandbox)
     estimated_center = Vector((-117.9, -227.8, 0))
     comp_center = planar_center(comp, local_to_map)
@@ -184,6 +189,7 @@ def main():
     paving = bpy.data.materials.new('v31 · 学堂铺地')
     paving.diffuse_color = (0.37, 0.35, 0.29, 1)
     metadata = {'render': [], 'collision': [], 'grade_one_front': grade_one_front, 'grade_two_front': grade_two_front}
+    metadata['grade_two_middle_stairs'] = grade_two_stairs
     for source_scene, objects, transform, name, layer in groups:
         select_scene(source_scene)
         meshes = copy_geometry(visible, objects, transform)
@@ -203,7 +209,6 @@ def main():
     )
     science = load_export_module('v50-science')
     metadata['science'] = science.build_science(visible, collision, map_path, projected)
-    garden = load_export_module('v50-garden')
     metadata['garden'] = garden.build_garden(visible, collision, map_path, projected, grade_one_front=grade_one_front)
     senior = load_export_module('v50-senior-halls')
     senior.build_senior_halls(visible, collision, map_path, projected, garden)

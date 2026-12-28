@@ -124,6 +124,14 @@ def main():
     surveyed(stairs,descent,'从网球场和知难堂附近的上层广场，经两段下行石阶走向状元桥。')
     stairs['stair_route'] = {'risers':descent['riser_count'],'flight_count':descent['flight_count'],
                              'rise_m':descent['upper_to_lower_m'],'route':descent['route']}
+    if middle := models.get('grade_two_middle_stairs'):
+        stairs = add_landmark(data,'grade_two_middle_stairs','高二学堂中排楼梯','stairs',
+                              {'id':22,'match':'高二学堂中排原楼板与现场校对'})
+        place(stairs,{key:middle[key] for key in ('position','camera_pos','camera_target','walk_pos')},asset=ASSET)
+        stairs['description'] = '从状元桥方向看，左侧回字形楼梯连接一至三楼。梯井和楼梯设护栏，右侧是贯通走道。'
+        stairs['survey']['map_version'] = 31
+        stairs['stair_route'] = {key:middle[key] for key in
+                                ('routes','entries','right_lane_width_m','storey_levels_m')}
     turn = next(frame for frame in data['tour_keyframes'] if frame['id'] == 'tour_07_turn_to_lake')
     turn['name'] = '俯瞰逸仙湖与图书馆'
     turn['target'] = turn['camera_target'] = [-190.0,4.5,-142.5]
