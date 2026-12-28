@@ -1,6 +1,7 @@
 """Grade the senior teaching courts and paths against the v31 plan outlines."""
 
 import json
+from math import cos, pi, sin
 from pathlib import Path
 
 import bpy
@@ -77,6 +78,9 @@ def terrain_materials():
         'walk': ('文理楼间铺装', (.40, .38, .33)),
         'stairs': ('广场下行楼梯浅灰石阶', (.42, .40, .36)),
         'rail': ('广场下行楼梯灰色护栏', (.16, .19, .19)),
+        'pebble': ('文科楼庭院暖灰卵石', (.29, .22, .15)),
+        'pebble_edge': ('文科楼庭院深色卵石线', (.091, .104, .110)),
+        'furniture': ('文科楼庭院深灰石桌凳', (.16, .18, .18)),
     }
     palette = {}
     for key, (name, rgb) in values.items():
@@ -88,6 +92,65 @@ def terrain_materials():
         shader.inputs['Roughness'].default_value = .94
         palette[key] = material
     return palette
+
+
+def add_arts_court(geometry, visible, collision, shapes):
+    rings = [shapes[key][:-1] for key in sorted(ARTS_WINGS,reverse=True)]
+    outline = [point for ring in rings for point in ring]
+    center = sum(outline,Vector((0,0)))/len(outline)
+    wing = min((b-a for a,b in geometry.edges(rings[0])),key=lambda edge:edge.length)
+    frame = geometry.Frame(center,wing if wing.y>0 else -wing)
+    half_span = min(max(abs((point-center).dot(axis)) for point in outline)
+                    for axis in (frame.right,frame.front))-wing.length
+    reach = min(8.0,half_span-1.15)
+    if reach<4.1:
+        raise ValueError('Insufficient width for the photographic arts courtyard paving')
+
+    ground = ARTS_GRADE-.018
+    pattern_z = ground+.013
+    for angle in (pi/4,3*pi/4,5*pi/4,7*pi/4):
+        radial = Vector((cos(angle),sin(angle)))
+        cross = Vector((-radial.y,radial.x))
+
+        def spoke(t, offset, z):
+            curve = radial*(2.13+(reach-2.13)*t)+cross*(.58*sin(pi*t)+offset)
+            return frame.point(curve.x,curve.y,z)
+
+        for i in range(24):
+            t,u = i/24,(i+1)/24
+            for material,width,z in (('pebble_edge',.39,pattern_z),('pebble',.30,pattern_z+.003)):
+                visible.face((spoke(t,-width,z),spoke(u,-width,z),
+                              spoke(u,width,z),spoke(t,width,z)),material)
+
+    for inner,outer,material in ((.62,1.11,'pebble'),(1.11,1.56,'pebble_edge'),
+                                 (1.56,2.02,'pebble'),(2.02,2.14,'pebble_edge')):
+        for i in range(64):
+            a,b = i*2*pi/64,(i+1)*2*pi/64
+            visible.face([frame.point(radius*cos(t),radius*sin(t),pattern_z+.006)
+                          for radius,t in ((inner,a),(outer,a),(outer,b),(inner,b))],material)
+
+    def stone_piece(x,y,profile):
+        rings = [[frame.point(x+radius*cos(i*2*pi/24),y+radius*sin(i*2*pi/24),ground+height)
+                  for i in range(24)] for radius,height in profile]
+        for low,high in zip(rings,rings[1:]):
+            for i in range(24):
+                j = (i+1)%24
+                visible.face((low[i],low[j],high[j],high[i]),'furniture')
+        visible.polygon([p.to_2d() for p in rings[-1]],rings[-1][0].z,'furniture')
+        radius,height = profile[-1]
+        collision.prism(frame.rect(x,y,radius*1.76,radius*1.76),ground,ground+height,'furniture')
+
+    table = (3.75,2.35)
+    stone_piece(*table,((.36,0),(.34,.12),(.16,.31),(.16,.59),(.73,.63),(.73,.72)))
+    for dx,dy in ((1.18,0),(0,1.13),(0,-1.13)):
+        stone_piece(table[0]+dx,table[1]+dy,
+                    ((.24,0),(.22,.12),(.15,.24),(.27,.32),(.27,.39)))
+    return {
+        'table': frame.point(*table,ground+.72),
+        'camera_pos': frame.point(-4.5,-8.4,3.4),
+        'camera_target': frame.point(1.25,5.4,4.1),
+        'walk_pos': frame.point(-4.1,-7.7,ground),
+    }
 
 
 def build_upper_stairs(visible_scene, collision_scene, survey, geometry, palette):
@@ -242,6 +305,13 @@ def build_senior_terrain(visible_scene, collision_scene, map_path, projected, ge
     for obj in (visible, collider):
         obj['source_collection'] = COLLECTION
         obj['layout_source'] = '第31版地图 · 12号理科楼、16号文科楼、62号下行楼梯与等高线走势'
+    furnishings, furniture_collision = geometry.Mesh(), geometry.Mesh()
+    court = add_arts_court(geometry,furnishings,furniture_collision,shapes)
+    courtyard = furnishings.object(visible_scene,'16 高三文科楼 · 卵石庭院与石桌凳',palette)
+    courtyard_collider = furniture_collision.object(collision_scene,'16 高三文科楼 · 石桌凳碰撞')
+    for obj in (courtyard,courtyard_collider):
+        obj['source_collection'] = COLLECTION
+        obj['layout_source'] = '第31版文科楼院区与用户提供的庭院实拍，铺装与桌凳按照片估算'
 
     def three(point):
         return [round(point.x, 3), round(point.z, 3), round(-point.y, 3)]
@@ -249,6 +319,7 @@ def build_senior_terrain(visible_scene, collision_scene, map_path, projected, ge
     return {
         'science_grade_m': SCIENCE_GRADE,
         'arts_grade_m': ARTS_GRADE,
+        'courtyard': {key:three(point) for key,point in court.items()},
         'court_route': [three(point) for point in court_route],
         'stair_route': [three(point) for point in stair_route],
         'north_lane_route': [three(point) for point in lane_route],

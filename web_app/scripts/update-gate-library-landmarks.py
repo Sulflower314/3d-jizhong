@@ -110,6 +110,10 @@ def main():
     pavilion(landmarks['huanxia_pavilion'])
     science(landmarks['new_science_hall'],models['science'])
     sports(landmarks)
+    if courtyard := models['senior_terrain'].get('courtyard'):
+        arts = landmarks['senior_arts']
+        place(arts,{key:courtyard[key] for key in ('camera_pos','camera_target','walk_pos')},asset=ASSET)
+        arts['description'] = '高三文科楼三层回廊围合内院。院侧有红砖栏板、浅灰梁带及细金属扶手，院中有卵石弧纹和石桌凳。'
     planetarium = models['planetarium']
     surveyed(landmarks['tianxiangguan'],planetarium,
              '完美天象馆正门朝向转盘。三层青绿瓦檐下是白色廊柱和环形窗带。')
@@ -128,10 +132,12 @@ def main():
         stairs = add_landmark(data,'grade_two_middle_stairs','高二学堂中排楼梯','stairs',
                               {'id':22,'match':'高二学堂中排原楼板与现场校对'})
         place(stairs,{key:middle[key] for key in ('position','camera_pos','camera_target','walk_pos')},asset=ASSET)
-        stairs['description'] = '从状元桥方向看，左侧回字形楼梯连接一至三楼。梯井和楼梯设护栏，右侧是贯通走道。'
+        stairs['description'] = '从状元桥方向看，左侧回字形楼梯连接一至三楼。靠桥一侧的栏杆与教室门口齐线，右侧是贯通走道。'
         stairs['survey']['map_version'] = 31
-        stairs['stair_route'] = {key:middle[key] for key in
-                                ('routes','entries','right_lane_width_m','storey_levels_m')}
+        stairs['stair_route'] = {key:middle[key] for key in (
+            'routes','entries','right_lane_width_m','storey_levels_m',
+            'width_m','handrail_clear_width_m','door_alignment',
+        )}
     turn = next(frame for frame in data['tour_keyframes'] if frame['id'] == 'tour_07_turn_to_lake')
     turn['name'] = '俯瞰逸仙湖与图书馆'
     turn['target'] = turn['camera_target'] = [-190.0,4.5,-142.5]

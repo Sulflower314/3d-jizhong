@@ -8,11 +8,20 @@ from mathutils.geometry import convex_hull_2d
 
 GRADE_TWO = '定位 · 22 高二 · '
 UP = Vector((0, 0, 1))
-WIDTH = 1.78
-STAIR_DEPTH = 6.20
-STAIR_SPAN = 5.85
+WIDTH = 2.30
+STAIR_DEPTH = 7.00
+STAIR_SPAN = 6.72
 WALK_WIDTH = 3.50
 RISERS_PER_FLIGHT = 5
+RAIL_INSET = .082
+HANDRAIL_RADIUS = .047
+
+
+def classroom_door_face(obj, transform, forward):
+    vertices = [(transform @ obj.matrix_world @ v.co).to_2d() for v in obj.data.vertices]
+    outline = [vertices[i] for i in convex_hull_2d(vertices)]
+    front = sorted(outline,key=lambda p:p.dot(forward.to_2d()))[-2:]
+    return (front[0]+front[1]).to_3d()/2
 
 
 def floor_outline(obj, source_to_local):
@@ -56,7 +65,7 @@ def slab_between(mesh, a, b, width, depth, key):
 
 def safety_rail(visible, collision, geometry, a, b):
     up = UP*1.06
-    geometry.tube(visible, a+up, b+up, .047, 'iron')
+    geometry.tube(visible, a+up, b+up, HANDRAIL_RADIUS, 'iron')
     count = max(2, ceil((a-b).length/.21))
     for i in range(count+1):
         point = a.lerp(b,i/count)
@@ -79,7 +88,7 @@ def stair_flight(visible, collision, geometry, start, finish):
     # The same rise is continuous in the physics mesh, avoiding autostep jams.
     slab_between(collision,start,finish,WIDTH,.27,'stone')
     axis = (finish-start).to_2d().normalized()
-    lateral = Vector((-axis.y,axis.x,0))*(WIDTH/2-.082)
+    lateral = Vector((-axis.y,axis.x,0))*(WIDTH/2-RAIL_INSET)
     for side in (-1,1):
         safety_rail(visible,collision,geometry,start+lateral*side,finish+lateral*side)
 
@@ -104,7 +113,7 @@ def build_loop(visible, collision, geometry, box, bottom, top):
         if i < 3:
             dx = -.5 if i in (0,1) else .5
             dy = .5 if i == 0 else -.5
-            edge = WIDTH/2-.082
+            edge = WIDTH/2-RAIL_INSET
             corner = q+Vector((2*dx*edge,2*dy*edge,0))
             safety_rail(visible,collision,geometry,corner,corner+Vector((-2*dx*edge,0,0)))
             safety_rail(visible,collision,geometry,corner,corner+Vector((0,-2*dy*edge,0)))
@@ -113,7 +122,7 @@ def build_loop(visible, collision, geometry, box, bottom, top):
 
 def floor_guards(visible, collision, geometry, box, level):
     x0,x1,y0,y1 = box
-    inset = .073
+    inset = RAIL_INSET
     # Leave both edges of the front-right landing open to the connected floors.
     pairs = (((x0+inset,y0),(x0+inset,y1)), ((x0,y0+inset),(x1,y0+inset)),
              ((x1-inset,y0),(x1-inset,y1-WIDTH+.04)), ((x0,y1-inset),(x1-WIDTH+.04,y1-inset)))
@@ -127,27 +136,42 @@ def to_atlas(mesh, view):
 
 def build_middle_stairs(visible_scene, collision_scene, objects, transform, forward, geometry):
     """Replace the upper landing slabs and insert the independent render and collision stairs."""
-    ahead = Vector(forward)
-    view = Matrix((ahead,UP.cross(ahead),UP)).transposed().to_4x4()
-    source_to_local = view.inverted() @ transform
     by_name = {obj.name:obj for obj in objects}
+    door_faces = [[classroom_door_face(by_name[f'{GRADE_TWO}靠前排 · {level}层教室{room} · 门楣'],
+                                      transform,Vector(forward))
+                   for room in (2,3)] for level in (1,2,3)]
+    across = (door_faces[0][1]-door_faces[0][0]).normalized()
+    toward_doors = across.cross(UP)
+    view = Matrix((toward_doors,across,UP)).transposed().to_4x4()
+    site_to_local = view.inverted()
+    source_to_local = site_to_local @ transform
+    face_x = [[(site_to_local @ door).x for door in doors] for doors in door_faces]
+    door_x = sum(face_x[0])/2
+    if any(abs(x-door_x)>.025 for storey in face_x for x in storey):
+        raise ValueError('The middle row classroom doorway faces do not share an alignment')
+
     floors = [by_name[f'{GRADE_TWO}靠前排 · {level}层中央过道'] for level in (1,2,3)]
     plans = [floor_outline(obj, source_to_local) for obj in floors]
     outline = plans[0][0]
     xs = sorted(p.x for p in outline)
     ys = sorted(p.y for p in outline)
-    center_x = (xs[1]+xs[2])/2
     right = min(ys[-2:])  # Camera looking inward from the bridge, facing -ahead.
     y1 = right-WALK_WIDTH
-    box = center_x-STAIR_DEPTH/2,center_x+STAIR_DEPTH/2,y1-STAIR_SPAN,y1
+    # The front guard meets the classroom-door line at the floor's front edge.
+    # The landing opens onto the clear right-side corridor.
+    x1 = door_x+RAIL_INSET
+    box = x1-STAIR_DEPTH,x1,y1-STAIR_SPAN,y1
     x0,x1,y0,y1 = box
-    if min(x0-xs[1],xs[2]-x1,y0-ys[1]) < .45:
+    center_x = (x0+x1)/2
+    if min(x0-xs[1],y0-ys[1]) < .45 or x1 > xs[-1]+.12:
         raise ValueError('The surveyed central bay is too small for the proposed open well')
     visible, collision = geometry.Mesh(),geometry.Mesh()
     for outline, bottom, top in plans[1:]:
-        for part in floor_around_well(outline,*box):
-            if len(part) < 3:
-                raise ValueError('An upper corridor failed to wrap the stairwell')
+        parts = [part for part in floor_around_well(outline,*box)
+                 if len(part)>=3 and abs(geometry.signed_area(part))>.001]
+        if len(parts)<3:
+            raise ValueError('An upper corridor failed to wrap the stairwell')
+        for part in parts:
             for mesh in (visible,collision):
                 mesh.prism(part,bottom,top,'stone')
         floor_guards(visible,collision,geometry,box,top)
@@ -172,12 +196,19 @@ def build_middle_stairs(visible_scene, collision_scene, objects, transform, forw
     entries = [three(point(x1-WIDTH/2,right-WALK_WIDTH/2,height)) for height in levels]
     return [obj for obj in objects if obj not in floors[1:]], {
         'position': three(point(center_x,(y0+y1)/2,levels[1])),
-        'camera_pos': three(point(x1+.75,right-.66,levels[1]+1.58)),
+        'camera_pos': three(point(x1+.35,right-.66,levels[1]+1.58)),
         'camera_target': three(point(center_x,(y0+y1)/2,levels[1]+.75)),
         'walk_pos': entries[0],
         'storey_levels_m': [round(z,3) for z in levels],
         'right_lane_width_m': WALK_WIDTH,
         'width_m': WIDTH,
+        'handrail_clear_width_m': round(WIDTH-2*(RAIL_INSET+HANDRAIL_RADIUS),3),
+        'door_alignment': {
+            'classroom_door_faces': [[three(point(x,(site_to_local @ p).y,z)) for x,p in zip(faces,doors)]
+                                     for faces,doors,z in zip(face_x,door_faces,levels)],
+            'front_guard_lines': [[three(point(door_x,y,z)) for y in (y0,y1-WIDTH+.04)]
+                                  for z in levels[1:]],
+        },
         'well_m': [round(STAIR_DEPTH-2*WIDTH,3),round(STAIR_SPAN-2*WIDTH,3)],
         'risers_per_storey': RISERS_PER_FLIGHT*4,
         'flights_per_storey': 4,
