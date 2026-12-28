@@ -59,7 +59,7 @@ export function Minimap() {
     if (!loadMap || mapImage) return;
     const image = new Image();
     image.onload = () => setMapImage(image);
-    image.src = resolveAssetUrl('assets/minimap_bg.png?rev=o13');
+    image.src = resolveAssetUrl('assets/minimap_bg.png?rev=lanxi-north');
     return () => {
       image.onload = null;
     };

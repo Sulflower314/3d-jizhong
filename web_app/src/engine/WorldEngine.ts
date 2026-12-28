@@ -46,14 +46,14 @@ export interface WorldEngineCallbacks {
 
 export const ZONE_ASSETS: Record<ZoneId, string> = {
   zone_01_heritage_core: resolveAssetUrl('assets/zones/zone_01_heritage_core.glb?rev=campus-v50'),
-  zone_02_campus_modern: resolveAssetUrl('assets/zones/zone_02_campus_modern.glb?rev=o13'),
-  zone_03_foliage: resolveAssetUrl('assets/zones/zone_03_foliage.glb?rev=o13'),
+  zone_02_campus_modern: resolveAssetUrl('assets/zones/zone_02_campus_modern.glb?rev=lanxi-north'),
+  zone_03_foliage: resolveAssetUrl('assets/zones/zone_03_foliage.glb?rev=lanxi-north'),
 };
 
-const COLLIDER_ASSET = resolveAssetUrl('assets/colliders/campus_collider.glb?rev=o13');
-const ACADEMIES_ASSET = resolveAssetUrl('assets/zones/academies_v50.glb');
-const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl('assets/colliders/academies_v50_collider.glb');
-const LANDMARKS_ASSET = resolveAssetUrl('assets/landmarks.json?rev=o13');
+const COLLIDER_ASSET = resolveAssetUrl('assets/colliders/campus_collider.glb?rev=lanxi-north');
+const ACADEMIES_ASSET = resolveAssetUrl('assets/zones/academies_v50.glb?rev=lanxi-north');
+const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl('assets/colliders/academies_v50_collider.glb?rev=lanxi-north');
+const LANDMARKS_ASSET = resolveAssetUrl('assets/landmarks.json?rev=lanxi-north');
 const DRACO_PATH = resolveAssetUrl('draco/');
 const DOWNLOAD_SIZE_ESTIMATES: Record<string, number> = {
   [ZONE_ASSETS.zone_01_heritage_core]: 18_024_944,
@@ -117,6 +117,7 @@ export class WorldEngine {
 
   private physics: PhysicsWorld | null = null;
   private player: PlayerController | null = null;
+  private walkSpeedMultiplier = 1;
   private data: LandmarksData | null = null;
 
   private readonly envCurrent = createEnvState();
@@ -280,6 +281,7 @@ export class WorldEngine {
         onTourStep: (index, name) => this.callbacks.onTourStep?.(index, name),
         onFootstep: (sprint) => this.ambientAudio?.playFootstep(sprint),
       });
+      this.player.setWalkSpeedMultiplier(this.walkSpeedMultiplier);
       this.applyInitialOrbitView();
 
       this.callbacks.onProgress?.(0.99, '正在预编译着色器…');
@@ -500,7 +502,7 @@ export class WorldEngine {
           const academies = await this.withRetry('加载教学楼修订', () => this.loadGltf(ACADEMIES_ASSET));
           replaceLegacyAcademies(root, academies);
         }
-        const merged = await mergeStaticMeshes(root, { yieldEvery: 8 });
+        const merged = await mergeStaticMeshes(root, { yieldEvery: 24 });
         if (this.disposed) return;
         this.adoptZone(merged.group, zone, { castShadow: zone !== 'zone_03_foliage' || !this.isMobile });
         this.callbacks.onZoneStatus?.(zone, 'ready');
@@ -855,6 +857,11 @@ export class WorldEngine {
 
   setMode(mode: PlayerMode): void {
     this.player?.setMode(mode);
+  }
+
+  setWalkSpeedMultiplier(multiplier: number): void {
+    this.walkSpeedMultiplier = multiplier;
+    this.player?.setWalkSpeedMultiplier(multiplier);
   }
 
   setQualityPreset(preset: QualityPreset): void {

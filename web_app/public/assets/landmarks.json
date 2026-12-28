@@ -1103,7 +1103,7 @@
         8.5,
         -94.715
       ],
-      "description": "机位面向逸仙湖东翼与湖东教学楼。沿湖岸向南可到新华学堂和兰溪湖，状元桥西端的岸边步道直通高一学堂，隔校道便是高二学堂的新综合楼。",
+      "description": "机位面向逸仙湖东翼与湖东教学楼。沿湖岸向南可到新科学馆和兰溪湖，状元桥西端的岸边步道直通高一学堂，隔校道便是新综合教学楼。",
       "blender_position": [
         -191.0,
         94.715,
@@ -1600,30 +1600,30 @@
         140.288
       ],
       "camera_pos": [
-        -254.0,
-        40.0,
-        116.0
+        -239.788,
+        15.0,
+        146.678
       ],
       "camera_target": [
-        -298.905,
-        7.5,
-        140.288
+        -263.964,
+        4.01,
+        139.206
       ],
-      "description": "三排教学楼和前翼围合庭院。网页采用 v50 校对模型，前翼首层含六处镂空通风砖花窗。",
+      "description": "三排教学楼和前翼围合庭院。网页采用 v50 校对模型，前翼首层有六处镂空通风砖花窗，正门设三级灰石台阶。",
       "blender_position": [
         -298.905,
         -140.288,
         0.24
       ],
       "blender_camera_pos": [
-        -254.0,
-        -116.0,
-        40.0
+        -239.788,
+        -146.678,
+        15.0
       ],
       "blender_camera_target": [
-        -298.905,
-        -140.288,
-        7.5
+        -263.964,
+        -139.206,
+        4.01
       ],
       "survey": {
         "id": 19,
@@ -1634,6 +1634,28 @@
           -140.288
         ],
         "match": "推定"
+      },
+      "walk_pos": [
+        -261.708,
+        0.22,
+        139.157
+      ],
+      "entrance": {
+        "position": [
+          -263.964,
+          0.61,
+          139.206
+        ],
+        "forward": [
+          1.0,
+          0.0,
+          -0.022
+        ],
+        "stair_treads_m": [
+          0.6100000143051147,
+          0.48000000953674316,
+          0.35000000476837156
+        ]
       }
     },
     {
@@ -1686,7 +1708,7 @@
     },
     {
       "id": "junior_academy",
-      "name": "高二学堂（初中学堂）",
+      "name": "高二学堂",
       "category": "teaching",
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/academies_v50.glb",
@@ -1696,30 +1718,30 @@
         208.588
       ],
       "camera_pos": [
-        -258.0,
-        37.0,
-        190.0
+        -224.052,
+        21.0,
+        146.832
       ],
       "camera_target": [
-        -216.954,
-        6.5,
-        208.588
+        -216.34,
+        5.09,
+        174.804
       ],
-      "description": "第 31 版定位表上的 22 号旧高二地块，上游网页称这里为初中学堂。网页沿用 v50 主工程中按标注保存的 v34 三排教学楼。",
+      "description": "第 31 版总图的 22 号教学楼，由 v50 工程内保存的高二模型修订。正门朝向状元桥，门前步道接桥南端，正门设三级灰石台阶，两侧办公连廊参照高一的短翼、花窗与栏杆做法。",
       "blender_position": [
         -216.954,
         -208.588,
         0.24
       ],
       "blender_camera_pos": [
-        -258.0,
-        -190.0,
-        37.0
+        -224.052,
+        -146.832,
+        21.0
       ],
       "blender_camera_target": [
-        -216.954,
-        -208.588,
-        6.5
+        -216.34,
+        -174.804,
+        5.09
       ],
       "survey": {
         "id": 22,
@@ -1730,6 +1752,33 @@
           -208.588
         ],
         "match": "推定"
+      },
+      "walk_pos": [
+        -216.271,
+        0.25,
+        173.286
+      ],
+      "entrance": {
+        "position": [
+          -216.34,
+          0.59,
+          174.804
+        ],
+        "forward": [
+          0.046,
+          0.0,
+          -0.999
+        ],
+        "bridge_approach": [
+          -225.692,
+          0.25,
+          141.478
+        ],
+        "stair_treads_m": [
+          0.5899999737739563,
+          0.4766666491826375,
+          0.36333332459131873
+        ]
       }
     },
     {
@@ -1938,69 +1987,70 @@
       "name": "新科学馆",
       "category": "teaching",
       "zone": "zone_02_campus_modern",
-      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "zone_asset": "assets/zones/academies_v50.glb",
       "position": [
-        -148.9602,
-        0.235,
-        94.0
+        -180.016,
+        2.49,
+        58.017
       ],
       "camera_pos": [
-        -161.9602,
-        30.235,
-        119.0
+        -240.784,
+        24.24,
+        61.018
       ],
       "camera_target": [
-        -148.9602,
-        8.235,
-        94.0
+        -180.016,
+        8.24,
+        58.017
       ],
-      "description": "兰溪湖北岸的新科学馆分为两排平行主楼，临湖一排面向状元桥和艺术馆。两端的短楼与主楼之间留出开口，可由廊下步入中央庭园。",
+      "description": "位于状元桥北侧较高的场坪。馆舍按五处平面轮廓和兰溪湖实拍校对，采用红砖、绿瓦、米白檐带和钟塔，桥北端经坡道接架空入口。",
       "blender_position": [
-        -148.9602,
-        -94,
-        0.235
+        -180.016,
+        -58.017,
+        2.49
       ],
       "blender_camera_pos": [
-        -161.9602,
-        -119,
-        30.235
+        -240.784,
+        -61.018,
+        24.24
       ],
       "blender_camera_target": [
-        -148.9602,
-        -94,
-        8.235
+        -180.016,
+        -58.017,
+        8.24
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校道 · 车道与浅色路肩",
-        "camera_ground_elevation_three_y": 0.105,
-        "camera_above_ground_m": 30.13,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "O6 · 新科学馆",
-          "ground_z_blender": 0.235,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -148.9602,
-            -94,
-            0.395
-          ]
-        }
-      },
       "survey": {
         "id": 29,
+        "map_version": 31,
         "match": "推定",
+        "footprints": [
+          -259,
+          -260,
+          -261,
+          -262,
+          -263
+        ],
         "projected_xy": [
           -180.016,
           -58.017
+        ]
+      },
+      "walk_pos": [
+        -218.013,
+        2.49,
+        61.927
+      ],
+      "entrance": {
+        "position": [
+          -218.013,
+          2.49,
+          61.927
         ],
-        "offset_m": 47.531
+        "bridge_approach": [
+          -226.953,
+          0.24,
+          62.261
+        ]
       }
     },
     {
@@ -2360,59 +2410,36 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
-        -226.0001,
+        -199.1551,
         0.472,
-        30.3347
+        -22.9823
       ],
       "camera_pos": [
-        -257.0001,
+        -230.1551,
         44.472,
-        62.3347
+        9.0177
       ],
       "camera_target": [
-        -226.0001,
+        -199.1551,
         11.472,
-        30.3347
+        -22.9823
       ],
       "description": "沿庆龄广场往南，临校道的红砖教学楼是知难堂。从楼前向西可望见宋庆龄体育馆，向东沿路可到旧科学馆和红绿篮球场。",
       "blender_position": [
-        -226.0001,
-        -30.3347,
+        -199.1551,
+        22.9823,
         0.472
       ],
       "blender_camera_pos": [
-        -257.0001,
-        -62.3347,
+        -230.1551,
+        -9.0177,
         44.472
       ],
       "blender_camera_target": [
-        -226.0001,
-        -30.3347,
+        -199.1551,
+        22.9823,
         11.472
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 44.537,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "初静堂",
-          "ground_z_blender": 0.472,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -226.0001,
-            -30.3347,
-            0.632
-          ]
-        }
-      },
       "survey": {
         "id": 58,
         "match": "推定",
@@ -2420,7 +2447,8 @@
           -199.155,
           22.982
         ],
-        "offset_m": 59.693
+        "offset_m": 0,
+        "map_version": 31
       }
     },
     {
@@ -2430,59 +2458,36 @@
       "zone": "zone_02_campus_modern",
       "zone_asset": "assets/zones/zone_02_campus_modern.glb",
       "position": [
-        -175.0001,
+        -147.4121,
         0.472,
-        -1.6652
+        -35.0212
       ],
       "camera_pos": [
-        -150.0001,
+        -122.4121,
         42.472,
-        40.3348
+        6.9788
       ],
       "camera_target": [
-        -175.0001,
+        -147.4121,
         12.472,
-        -1.6652
+        -35.0212
       ],
       "description": "旧科学馆在知难堂东侧、庆龄广场东南方向，长立面朝向南侧校道。向东是红绿篮球场，往南经过林荫路可到兰溪湖北岸的新科学馆。",
       "blender_position": [
-        -175.0001,
-        1.6652,
+        -147.4121,
+        35.0212,
         0.472
       ],
       "blender_camera_pos": [
-        -150.0001,
-        -40.3348,
+        -122.4121,
+        -6.9788,
         42.472
       ],
       "blender_camera_target": [
-        -175.0001,
-        1.6652,
+        -147.4121,
+        35.0212,
         12.472
       ],
-      "verification": {
-        "coordinate_rule": "three = (x, z, -y) from Blender",
-        "camera_ground_raycast_object": "校园轮廓 · 近似边界",
-        "camera_ground_elevation_three_y": -0.065,
-        "camera_above_ground_m": 42.537,
-        "sightline_clear_to_target": true,
-        "sightline_last_blocker": null,
-        "ground_raycast": {
-          "verified": true,
-          "hit_object": "科学馆",
-          "ground_z_blender": 0.472,
-          "normal_blender": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "ray_origin_blender": [
-            -175.0001,
-            1.6652,
-            0.632
-          ]
-        }
-      },
       "survey": {
         "id": 43,
         "match": "同名",
@@ -2490,7 +2495,8 @@
           -147.412,
           35.021
         ],
-        "offset_m": 43.286
+        "offset_m": 0,
+        "map_version": 31
       }
     },
     {
@@ -4100,11 +4106,11 @@
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
-      "bytes": 11176492,
-      "size_mb": 10.659,
-      "size_mb_decimal": 11.176,
-      "faces": 1422719,
-      "objects": 460,
+      "bytes": 11169596,
+      "size_mb": 10.652,
+      "size_mb_decimal": 11.17,
+      "faces": 1352142,
+      "objects": 433,
       "materials_count": 185,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
@@ -4112,11 +4118,11 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 6235096,
+      "bytes": 6234772,
       "size_mb": 5.946,
       "size_mb_decimal": 6.235,
-      "faces": 309999,
-      "objects": 246,
+      "faces": 295115,
+      "objects": 244,
       "materials_count": 34,
       "draco_enabled": true,
       "max_bytes_limit": 15000000,
@@ -4124,11 +4130,11 @@
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",
-      "bytes": 607700,
-      "size_mb": 0.58,
-      "size_mb_decimal": 0.608,
-      "faces": 169691,
-      "objects": 148,
+      "bytes": 604840,
+      "size_mb": 0.577,
+      "size_mb_decimal": 0.605,
+      "faces": 163563,
+      "objects": 137,
       "materials_count": 0,
       "draco_enabled": true,
       "max_bytes_limit": 8000000,
@@ -4162,5 +4168,16 @@
       "zhuangyuan_bridge"
     ]
   },
-  "upstream_web_commit": "1547bd89aa3e783fa18ce89c78ce4f0cfe80dd43"
+  "upstream_web_commit": "1547bd89aa3e783fa18ce89c78ce4f0cfe80dd43",
+  "local_revision": {
+    "grade_two_house": 22,
+    "science_hall": 29,
+    "map_version": 31,
+    "contour_interval_m": 5,
+    "grade_two_row_residuals_m": [
+      1.023,
+      2.065,
+      1.042
+    ]
+  }
 }

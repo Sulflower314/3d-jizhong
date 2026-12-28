@@ -292,6 +292,30 @@ canvas {
   font-size: 12px;
 }
 
+.atlas-walk-speed {
+  margin-top: 10px;
+  color: var(--atlas-muted);
+  font-size: 12px;
+}
+
+.atlas-walk-speed-heading {
+  display: flex;
+  justify-content: space-between;
+}
+
+.atlas-walk-speed output {
+  color: var(--atlas-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-walk-speed input {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  accent-color: var(--atlas-accent);
+}
+
 .atlas-choices,
 .atlas-settings-toggles {
   display: flex;

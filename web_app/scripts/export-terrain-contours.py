@@ -13,7 +13,7 @@ import numpy as np
 
 INTERVAL = 5
 ASSETS = Path(__file__).resolve().parent.parent / 'public' / 'assets'
-SOURCE = 'v50 迁移包地形 XYZ.csv，经第 31 版中轴配准（约 30 米格网插值，区域地形参考）'
+SOURCE = 'v50 迁移包地形 XYZ.csv，经第 31 版中轴配准。随附地形图署名 AWS Terrain Tiles / Skadi，约 30 米格网插值。'
 
 
 def read_table(path):

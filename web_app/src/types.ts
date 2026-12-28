@@ -20,6 +20,7 @@ export interface Landmark {
   position: Vec3Tuple;
   camera_pos: Vec3Tuple;
   camera_target: Vec3Tuple;
+  walk_pos?: Vec3Tuple;
   description: string;
 }
 

@@ -2,7 +2,7 @@ import { Check, Eye, EyeOff, Map, MapPinned, Moon, Search, SlidersHorizontal, Su
 import { useEffect, useRef, useState } from 'react';
 import { ZONE_ORDER, ZONE_SHORT_LABELS } from '../constants';
 import { TIME_OF_DAY_ORDER, TIME_OF_DAY_PRESETS } from '../engine/timeOfDay';
-import { useAppStore } from '../store/useAppStore';
+import { useAppStore, WALK_SPEED_RANGE } from '../store/useAppStore';
 import type { QualityPreset, TimeOfDayKey, ZoneStatus } from '../types';
 
 const TIME_ICONS = { morning: Sunrise, noon: Sun, sunset: Sunset, night: Moon } satisfies Record<TimeOfDayKey, typeof Sun>;
@@ -23,6 +23,8 @@ function ViewSettings({ onClose }: { onClose: () => void }) {
   const setTimeOfDay = useAppStore((state) => state.setTimeOfDay);
   const quality = useAppStore((state) => state.qualityPreset);
   const setQuality = useAppStore((state) => state.setQualityPreset);
+  const walkSpeedMultiplier = useAppStore((state) => state.walkSpeedMultiplier);
+  const setWalkSpeedMultiplier = useAppStore((state) => state.setWalkSpeedMultiplier);
   const showLabels = useAppStore((state) => state.showLabels);
   const toggleLabels = useAppStore((state) => state.toggleLabels);
   const audioEnabled = useAppStore((state) => state.audioEnabled);
@@ -70,6 +72,23 @@ function ViewSettings({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </fieldset>
+
+      <div className="atlas-walk-speed">
+        <div className="atlas-walk-speed-heading">
+          <label htmlFor="atlas-walk-speed">步行速度</label>
+          <output htmlFor="atlas-walk-speed" aria-hidden="true">{walkSpeedMultiplier}×</output>
+        </div>
+        <input
+          id="atlas-walk-speed"
+          type="range"
+          min={WALK_SPEED_RANGE.min}
+          max={WALK_SPEED_RANGE.max}
+          step={WALK_SPEED_RANGE.step}
+          value={walkSpeedMultiplier}
+          aria-valuetext={`${walkSpeedMultiplier} 倍`}
+          onChange={(event) => setWalkSpeedMultiplier(event.currentTarget.valueAsNumber)}
+        />
+      </div>
 
       <div className="atlas-settings-toggles">
         <button type="button" className="atlas-button" onClick={toggleLabels} aria-pressed={showLabels}>

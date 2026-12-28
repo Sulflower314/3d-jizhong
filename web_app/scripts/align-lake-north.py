@@ -1,0 +1,95 @@
+"""Align the two retained halls, and remove the overlapping O13 placeholders."""
+
+from argparse import ArgumentParser
+from hashlib import sha256
+import importlib.util
+import json
+from pathlib import Path
+import re
+
+
+BASELINES = {
+    Path('zones/zone_02_campus_modern.glb'): 'dba2146c78c10c672752dd254cc17ec86cc347da91aa3d9bd4e88b254940ce18',
+    Path('zones/zone_03_foliage.glb'): 'b5dbe469591cadbf60fda978048d3084438ab254bc4b7e7e58f9efa9a0656382',
+    Path('colliders/campus_collider.glb'): 'd276abe5a967711fa2557fbc4f90c3393c29e7aae5ddc899349903286825e8f5',
+}
+# V31 location anchors 58 and 43, translated from the O13 scene into Three X/Y/Z.
+SHIFTS = {'初静堂': (26.845, 0, -53.317), '科学馆': (27.588, 0, -33.356)}
+REPLACED = re.compile(r'^(?:(?:新华学堂|艺术楼|O6 · 新科学馆)(?:$| · )|Foliage_新华学堂_)')
+
+
+def read_helpers():
+    spec = importlib.util.spec_from_file_location('heritage_glb', Path(__file__).with_name('rotate-heritage-halls.py'))
+    helpers = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helpers)
+    return helpers
+
+
+def edit(data, helpers):
+    document, binary = helpers.read_glb(data)
+    if document.get('skins') or document.get('animations') or any(node.get('children') for node in document['nodes']):
+        raise ValueError('Expected a flat, static exported scene')
+    roots = document['scenes'][document['scene']]['nodes']
+    removed = []
+    translated = []
+    for index in roots:
+        node = document['nodes'][index]
+        source = node.get('extras', {}).get('source_object', node.get('name', ''))
+        if REPLACED.match(source):
+            removed.append(index)
+            continue
+        building = source.partition(' · ')[0]
+        if building in SHIFTS:
+            helpers.set_root_transform(document, index, 'translation', list(SHIFTS[building]))
+            translated.append(index)
+    excluded = set(removed)
+    kept = [index for index in range(len(document['nodes'])) if index not in excluded]
+    remapped = {old: new for new, old in enumerate(kept)}
+    document['nodes'] = [document['nodes'][index] for index in kept]
+    for scene in document['scenes']:
+        if 'nodes' in scene:
+            scene['nodes'] = [remapped[index] for index in scene['nodes'] if index in remapped]
+    result = helpers.write_glb(document, binary)
+    if helpers.read_glb(result)[1] != binary:
+        raise ValueError('The Draco payload changed')
+    return result, document, removed, translated
+
+
+def statistics(binary, document, previous):
+    active = document['scenes'][document['scene']]['nodes']
+    if any('children' in document['nodes'][index] for index in active):
+        raise ValueError('Expected a flat exported scene')
+    primitives = [primitive for idx in active if 'mesh' in document['nodes'][idx]
+                  for primitive in document['meshes'][document['nodes'][idx]['mesh']]['primitives']]
+    faces = sum(document['accessors'][primitive.get('indices', primitive['attributes']['POSITION'])]['count'] // 3
+                for primitive in primitives if primitive.get('mode', 4) == 4)
+    return {**previous, 'bytes': len(binary), 'size_mb': round(len(binary) / 1048576, 3),
+            'size_mb_decimal': round(len(binary) / 1000000, 3), 'faces': faces, 'objects': len(active)}
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('source_assets', type=Path)
+    parser.add_argument('output_assets', type=Path)
+    args = parser.parse_args()
+    if args.source_assets.resolve() == args.output_assets.resolve():
+        parser.error('Use a separate output directory')
+    helpers = read_helpers()
+    stats = {}
+    previous = json.loads((args.source_assets / 'landmarks.json').read_text(encoding='utf-8'))['export_stats']
+    for path, expected in BASELINES.items():
+        original = (args.source_assets / path).read_bytes()
+        if sha256(original).hexdigest() != expected:
+            raise ValueError(f'Unexpected O13 baseline for {path}')
+        result, document, removed, translated = edit(original, helpers)
+        output = args.output_assets / path
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open('xb') as stream:
+            stream.write(result)
+        stats[path.name] = statistics(result, document, previous[path.name])
+        print(f'{path}: {len(removed)} placeholder nodes removed, {len(translated)} real-building nodes aligned')
+    (args.output_assets / 'export-stats.json').write_text(json.dumps(stats, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    main()

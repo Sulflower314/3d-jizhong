@@ -14,6 +14,8 @@ import type {
 export type AppPhase = 'loading' | 'ready' | 'error';
 type LandmarkPanel = 'none' | 'landmarks' | 'detail';
 
+export const WALK_SPEED_RANGE = { min: 0.5, max: 2, step: 0.05, initial: 1 } as const;
+
 interface AppState {
   phase: AppPhase;
   progress: number;
@@ -28,6 +30,7 @@ interface AppState {
   mode: PlayerMode;
   timeOfDay: TimeOfDayKey;
   qualityPreset: QualityPreset;
+  walkSpeedMultiplier: number;
   showLabels: boolean;
   audioEnabled: boolean;
   fps: number;
@@ -52,6 +55,7 @@ interface AppState {
   applyModeFromEngine: (mode: PlayerMode) => void;
   setTimeOfDay: (key: TimeOfDayKey) => void;
   setQualityPreset: (preset: QualityPreset) => void;
+  setWalkSpeedMultiplier: (multiplier: number) => void;
   toggleLabels: () => void;
   toggleAudio: () => void;
   setFps: (fps: number) => void;
@@ -83,6 +87,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   mode: 'orbit',
   timeOfDay: 'sunset',
   qualityPreset: detectMobile() ? 'balanced' : 'ultra',
+  walkSpeedMultiplier: WALK_SPEED_RANGE.initial,
   showLabels: true,
   audioEnabled: false,
   fps: 0,
@@ -101,7 +106,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   engine: null,
 
-  setEngine: (engine) => set({ engine }),
+  setEngine: (engine) => {
+    engine?.setWalkSpeedMultiplier(get().walkSpeedMultiplier);
+    set({ engine });
+  },
 
   setProgress: (progress, label, loadedBytes = 0, totalBytes = 0) =>
     set({ progress, loadLabel: label, loadedBytes, totalBytes }),
@@ -127,6 +135,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   setQualityPreset: (preset) => {
     set({ qualityPreset: preset });
     get().engine?.setQualityPreset(preset);
+  },
+
+  setWalkSpeedMultiplier: (multiplier) => {
+    if (!Number.isFinite(multiplier)) return;
+    const walkSpeedMultiplier = Math.min(WALK_SPEED_RANGE.max, Math.max(WALK_SPEED_RANGE.min, multiplier));
+    set({ walkSpeedMultiplier });
+    get().engine?.setWalkSpeedMultiplier(walkSpeedMultiplier);
   },
 
   toggleLabels: () => set((state) => ({ showLabels: !state.showLabels })),

@@ -4,8 +4,8 @@ blender -b --factory-startup --disable-autoexec <v50.blend> \
   --python-exit-code 1 --python scripts/export-v50-academies.py -- <output-directory> <地图形体.json>
 """
 
-import json
 import importlib.util
+import json
 import math
 from pathlib import Path
 import sys
@@ -18,6 +18,13 @@ import numpy as np
 
 def scene_with_prefix(prefix):
     return next(scene for scene in bpy.data.scenes if scene.name.startswith(prefix))
+
+
+def load_export_module(name):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f'{name}.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def select_scene(scene):
@@ -158,18 +165,23 @@ def main():
         raise ValueError('Missing the v50 ventilation-window geometry from the saved location scene')
 
     local_to_map = model_to_survey(sandbox.objects['19 高一 · 北楼'], map_scene.objects['定位 · 19 高一 · 北楼'])
+    entrance = load_export_module('academy-entrance')
+    corrected_grade_one, grade_one_front = entrance.prepare_grade_one(map_scene, map_grade_one, projected)
+    corrected_grade_two, grade_two_transform, grade_two_front = entrance.prepare_grade_two(
+        map_scene, map_grade_one, map_grade_two, survey_shapes, projected,
+    )
     select_scene(sandbox)
     estimated_center = Vector((-117.9, -227.8, 0))
     comp_center = planar_center(comp, local_to_map)
     comp_to_atlas = projected @ Matrix.Translation(estimated_center - comp_center) @ local_to_map
     groups = (
-        (map_scene, map_grade_one, projected, '19 高一学堂 · v50', 'YEAR1'),
-        (map_scene, map_grade_two, projected, '22 高二学堂 · v34', 'YEAR2'),
+        (map_scene, corrected_grade_one, projected, '19 高一学堂 · v50', 'YEAR1'),
+        (map_scene, corrected_grade_two, grade_two_transform, '22 高二学堂 · v34', 'YEAR2'),
         (sandbox, comp, comp_to_atlas, '66 新综合教学楼 · 五层示意', 'NEW'),
     )
     paving = bpy.data.materials.new('v31 · 学堂铺地')
     paving.diffuse_color = (0.37, 0.35, 0.29, 1)
-    metadata = {'render': [], 'collision': []}
+    metadata = {'render': [], 'collision': [], 'grade_one_front': grade_one_front, 'grade_two_front': grade_two_front}
     for source_scene, objects, transform, name, layer in groups:
         select_scene(source_scene)
         meshes = copy_geometry(visible, objects, transform)
@@ -181,15 +193,17 @@ def main():
         ground_pad(visible, outlines, projected, name + ' · 场坪', paving)
         ground_pad(collision, outlines, projected, name + ' · 场坪')
 
-    lanxi_path = Path(__file__).with_name('v50-lanxi.py')
-    spec = importlib.util.spec_from_file_location('v50_lanxi', lanxi_path)
-    lanxi = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(lanxi)
+    lanxi = load_export_module('v50-lanxi')
     grade_two_colliders = [obj for obj in collision.objects if obj.get('source_object') == '22 高二学堂 · v34']
     lanxi.build_lanxi(
         visible, map_path, projected, water_level=-0.10, collision_scene=collision,
         year2_geometry=grade_two_colliders,
     )
+    science = load_export_module('v50-science')
+    metadata['science'] = science.build_science(visible, collision, map_path, projected)
+    select_scene(visible)
+    finishes = load_export_module('academy-materials')
+    metadata['recovered_materials'] = finishes.prepare_academy_materials(visible)
     export_scene(visible, output / 'academies_v50.glb')
     export_scene(collision, output / 'academies_v50_collider.glb', collider=True)
     (output / 'academies-v50-export.json').write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding='utf-8')
