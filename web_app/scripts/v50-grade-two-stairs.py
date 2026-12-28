@@ -12,7 +12,7 @@ WIDTH = 2.30
 STAIR_DEPTH = 7.00
 STAIR_SPAN = 6.72
 WALK_WIDTH = 3.50
-RISERS_PER_FLIGHT = 5
+RISERS_PER_FLIGHT = 7
 RAIL_INSET = .082
 HANDRAIL_RADIUS = .047
 
@@ -93,11 +93,11 @@ def stair_flight(visible, collision, geometry, start, finish):
         safety_rail(visible,collision,geometry,start+lateral*side,finish+lateral*side)
 
 
-def build_loop(visible, collision, geometry, box, bottom, top):
+def build_three_flights(visible, collision, geometry, box, bottom, top):
     x0,x1,y0,y1 = box
-    centers = ((x1-WIDTH/2,y1-WIDTH/2),(x0+WIDTH/2,y1-WIDTH/2),
-               (x0+WIDTH/2,y0+WIDTH/2),(x1-WIDTH/2,y0+WIDTH/2), (x1-WIDTH/2,y1-WIDTH/2))
-    climb = (top-bottom)/4
+    centers = ((x0+WIDTH/2,y1-WIDTH/2),(x0+WIDTH/2,y0+WIDTH/2),
+               (x1-WIDTH/2,y0+WIDTH/2),(x1-WIDTH/2,y1-WIDTH/2))
+    climb = (top-bottom)/3
     route = [point(*centers[0],bottom)]
     for i,(start_xy,end_xy) in enumerate(zip(centers,centers[1:])):
         p = point(*start_xy,bottom+i*climb)
@@ -107,25 +107,25 @@ def build_loop(visible, collision, geometry, box, bottom, top):
         stair_flight(visible,collision,geometry,start,finish)
         route.extend((start,finish,q))
 
-        deck = (q-Vector((WIDTH/2,0,0)),q+Vector((WIDTH/2,0,0)))
-        for mesh in (visible,collision):
-            slab_between(mesh,*deck,WIDTH,.27,'stone')
-        if i < 3:
-            dx = -.5 if i in (0,1) else .5
-            dy = .5 if i == 0 else -.5
+        if i < 2:
+            deck = (q-Vector((WIDTH/2,0,0)),q+Vector((WIDTH/2,0,0)))
+            for mesh in (visible,collision):
+                slab_between(mesh,*deck,WIDTH,.27,'stone')
+            dx = -1 if i == 0 else 1
             edge = WIDTH/2-RAIL_INSET
-            corner = q+Vector((2*dx*edge,2*dy*edge,0))
+            corner = q+Vector((dx*edge,-edge,0))
             safety_rail(visible,collision,geometry,corner,corner+Vector((-2*dx*edge,0,0)))
-            safety_rail(visible,collision,geometry,corner,corner+Vector((0,-2*dy*edge,0)))
+            safety_rail(visible,collision,geometry,corner,corner+Vector((0,2*edge,0)))
     return route
 
 
 def floor_guards(visible, collision, geometry, box, level):
     x0,x1,y0,y1 = box
     inset = RAIL_INSET
-    # Leave both edges of the front-right landing open to the connected floors.
-    pairs = (((x0+inset,y0),(x0+inset,y1)), ((x0,y0+inset),(x1,y0+inset)),
-             ((x1-inset,y0),(x1-inset,y1-WIDTH+.04)), ((x0,y1-inset),(x1-WIDTH+.04,y1-inset)))
+    landing_edge = y1-WIDTH
+    pairs = (((x0+inset,y0),(x0+inset,landing_edge)), ((x0,y0+inset),(x1,y0+inset)),
+             ((x1-inset,y0),(x1-inset,landing_edge)),
+             ((x0+WIDTH,landing_edge+inset),(x1-WIDTH,landing_edge+inset)))
     for a,b in pairs:
         safety_rail(visible,collision,geometry,point(*a,level),point(*b,level))
 
@@ -167,7 +167,7 @@ def build_middle_stairs(visible_scene, collision_scene, objects, transform, forw
         raise ValueError('The surveyed central bay is too small for the proposed open well')
     visible, collision = geometry.Mesh(),geometry.Mesh()
     for outline, bottom, top in plans[1:]:
-        parts = [part for part in floor_around_well(outline,*box)
+        parts = [part for part in floor_around_well(outline,x0,x1,y0,y1-WIDTH)
                  if len(part)>=3 and abs(geometry.signed_area(part))>.001]
         if len(parts)<3:
             raise ValueError('An upper corridor failed to wrap the stairwell')
@@ -176,7 +176,8 @@ def build_middle_stairs(visible_scene, collision_scene, objects, transform, forw
                 mesh.prism(part,bottom,top,'stone')
         floor_guards(visible,collision,geometry,box,top)
     levels = [top for _,_,top in plans]
-    routes = [build_loop(visible,collision,geometry,box,low,high) for low,high in zip(levels,levels[1:])]
+    routes = [build_three_flights(visible,collision,geometry,box,low,high)
+              for low,high in zip(levels,levels[1:])]
 
     rail = next(obj.data.materials[0] for obj in objects if '前部左纵向走廊扶手' in obj.name)
     palette = {'stone': floors[0].data.materials[0], 'iron': rail}
@@ -193,7 +194,10 @@ def build_middle_stairs(visible_scene, collision_scene, objects, transform, forw
 
     right_lane = [[three(point(x,right-WALK_WIDTH/2,height)) for x in (xs[1]+.25,xs[2]-.25)]
                   for height in levels]
-    entries = [three(point(x1-WIDTH/2,right-WALK_WIDTH/2,height)) for height in levels]
+    entries = [three(point(x0+WIDTH/2,right-WALK_WIDTH/2,height)) for height in levels]
+    exits = [three(point(x1-WIDTH/2,right-WALK_WIDTH/2,height)) for height in levels]
+    crossing = [[three(point(x,y1-WIDTH/2,height)) for x in (x0+WIDTH/2,x1-WIDTH/2)]
+                for height in levels]
     return [obj for obj in objects if obj not in floors[1:]], {
         'position': three(point(center_x,(y0+y1)/2,levels[1])),
         'camera_pos': three(point(x1+.35,right-.66,levels[1]+1.58)),
@@ -206,13 +210,15 @@ def build_middle_stairs(visible_scene, collision_scene, objects, transform, forw
         'door_alignment': {
             'classroom_door_faces': [[three(point(x,(site_to_local @ p).y,z)) for x,p in zip(faces,doors)]
                                      for faces,doors,z in zip(face_x,door_faces,levels)],
-            'front_guard_lines': [[three(point(door_x,y,z)) for y in (y0,y1-WIDTH+.04)]
+            'front_guard_lines': [[three(point(door_x,y,z)) for y in (y0,y1-WIDTH)]
                                   for z in levels[1:]],
         },
         'well_m': [round(STAIR_DEPTH-2*WIDTH,3),round(STAIR_SPAN-2*WIDTH,3)],
-        'risers_per_storey': RISERS_PER_FLIGHT*4,
-        'flights_per_storey': 4,
+        'risers_per_storey': RISERS_PER_FLIGHT*3,
+        'flights_per_storey': 3,
+        'level_crossing': crossing,
         'right_lane': right_lane,
         'entries': entries,
+        'exits': exits,
         'routes': [[three(p) for p in route] for route in routes],
     }

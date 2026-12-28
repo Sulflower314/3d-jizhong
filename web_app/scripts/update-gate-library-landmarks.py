@@ -132,11 +132,11 @@ def main():
         stairs = add_landmark(data,'grade_two_middle_stairs','高二学堂中排楼梯','stairs',
                               {'id':22,'match':'高二学堂中排原楼板与现场校对'})
         place(stairs,{key:middle[key] for key in ('position','camera_pos','camera_target','walk_pos')},asset=ASSET)
-        stairs['description'] = '从状元桥方向看，左侧回字形楼梯连接一至三楼。靠桥一侧的栏杆与教室门口齐线，右侧是贯通走道。'
+        stairs['description'] = '从状元桥方向看，左侧回字形楼梯每层三跑。靠过道的一边为平层通道，靠桥的栏杆与教室门口齐线。'
         stairs['survey']['map_version'] = 31
         stairs['stair_route'] = {key:middle[key] for key in (
-            'routes','entries','right_lane_width_m','storey_levels_m',
-            'width_m','handrail_clear_width_m','door_alignment',
+            'routes','entries','exits','right_lane_width_m','storey_levels_m',
+            'width_m','handrail_clear_width_m','door_alignment','flights_per_storey','level_crossing',
         )}
     turn = next(frame for frame in data['tour_keyframes'] if frame['id'] == 'tour_07_turn_to_lake')
     turn['name'] = '俯瞰逸仙湖与图书馆'
