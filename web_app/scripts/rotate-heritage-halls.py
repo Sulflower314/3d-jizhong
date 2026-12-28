@@ -23,6 +23,8 @@ HALLS = {
     "鹤龄堂": (-28, -42, 6),
     "哲生堂": (28, -42, 24),
 }
+# Align the +5.00 m hall brick face to the main gate piers at Blender Y -1.94 m.
+GATE_HALL_FORWARD_M = 6.94
 LANTERN = "檐廊 · 六棱铜吊灯"
 BENCH_MOVES = {"庭园 · 休息椅.002": 0.66, "庭园 · 休息椅.007": -0.66}
 

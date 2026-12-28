@@ -28,8 +28,19 @@ def place(item, coordinates, *, asset=None):
 
 
 def gate(item):
-    place(item,{'camera_pos':[0,9.8,44.0], 'camera_target':[0,5.4,0], 'walk_pos':[0,.09,8]})
-    item['description'] = '老校区三连牌坊式山门，中门题有宋庆龄书写的校名。青瓦长廊西接皓东堂、东接寿屏堂，三座门洞南北贯通。'
+    place(item,{'camera_pos':[0,10.8,64.0], 'camera_target':[0,5.4,0], 'walk_pos':[0,.09,8]})
+    item['description'] = '老校区三连牌坊式山门，中门题有宋庆龄书写的校名。青瓦直廊西接皓东堂、东接寿屏堂，两个堂的正面与中坊砖柱齐线。'
+
+
+def gate_hall(item, forward):
+    x,y,z = item['position']
+    place(item,{'position':[x,y,round(z+forward,3)],
+                'camera_pos':[x,7.4,round(z+forward+26,3)],
+                'camera_target':[x,4.85,round(z+forward+2.9,3)],
+                'walk_pos':[x,.034,13.5]})
+    anchor = item['survey']['projected_xy']
+    item['survey']['offset_m'] = round(dist((x,-item['position'][2]),anchor),3)
+    item['description'] += ' 朝校门外的砖墙面与中坊砖柱对齐，沿青瓦直廊接至牌坊。'
 
 
 def lobby(item, data):
@@ -157,6 +168,22 @@ def expand_survey_bounds(bounds, survey):
     })
 
 
+def visible_left_edge(document):
+    for index in document['scenes'][document['scene']]['nodes']:
+        node = document['nodes'][index]
+        source = node.get('extras',{}).get('source_object',node['name'])
+        if 'mesh' not in node or source.startswith('背景 · '):
+            continue
+        matrix = node.get('matrix')
+        for primitive in document['meshes'][node['mesh']]['primitives']:
+            accessor = document['accessors'][primitive['attributes']['POSITION']]
+            if matrix:
+                yield matrix[12] + sum(min(matrix[axis*4]*accessor['min'][axis],
+                                            matrix[axis*4]*accessor['max'][axis]) for axis in range(3))
+            else:
+                yield node.get('translation',[0,0,0])[0] + accessor['min'][0]
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for argument in ('previous','export','assets','output'):
@@ -166,6 +193,8 @@ def main():
     landmarks = {item['id']: item for item in data['landmarks']}
     data['landmarks'] = [item for item in data['landmarks'] if item['id'] != 'lakeside_teaching']
     gate(landmarks['gate_paifang'])
+    for id in ('haodongtang','shoupingtang'):
+        gate_hall(landmarks[id],import_module('rotate-heritage-halls').GATE_HALL_FORWARD_M)
     lobby(landmarks['junior_academy'],models['grade_two_front'])
     surveyed(landmarks['campus_library'],models['library'],'图书馆紧贴湖的东岸。红砖外墙、连续横窗和临水楼梯塔连成一体，陆侧校道通往入口。')
     surveyed(landmarks['yixian_lake'],models['yixian_lake'],'第31版确认图的46号水域，湖东岸紧贴图书馆，西岸校道可望向临水楼梯塔。')
@@ -203,6 +232,16 @@ def main():
     if survey := models.get('campus_survey'):
         northwest_landmarks(data,landmarks,models['northwest_terrain'],models['northwest_dorms'])
         expand_survey_bounds(data['world_bounds'],survey)
+    if slope := models.get('arts_canteen_slope'):
+        route = slope['route']
+        x,y,z = route[len(route)//2]
+        ramp = add_landmark(data,'arts_canteen_slope','文科楼至第三饭堂坡道','other',
+                            {'match':'第31版校道与现场校对','map_version':31,
+                             'paths':slope['source_paths']})
+        place(ramp,{'position':[x,y,z], 'camera_pos':[x-48,y+42,z+53],
+                    'camera_target':[x,y+2,z],'walk_pos':slope['approach_origin']},asset=ASSET)
+        ramp['description'] = '从文科楼西南侧沿山坡弯着上行，接到第三饭堂门前铺装。'
+        ramp['slope_route'] = {key:slope[key] for key in ('route','door','width_m','run_m','rise_m','max_grade_percent')}
     turn = next(frame for frame in data['tour_keyframes'] if frame['id'] == 'tour_07_turn_to_lake')
     turn['name'] = '俯瞰逸仙湖与图书馆'
     turn['target'] = turn['camera_target'] = [-190.0,4.5,-142.5]
@@ -210,10 +249,16 @@ def main():
     turn['description'] = '镜头从文保中轴升起，望向逸仙湖及贴着东岸的图书馆。'
     align = import_module('align-lake-north')
     reader = align.read_helpers()
+    left_edges = []
     for path in align.BASELINES:
         content = (args.assets/path).read_bytes()
         graph, _ = reader.read_glb(content)
         data['export_stats'][path.name] = align.statistics(content,graph,data['export_stats'][path.name])
+        if path.parts[0]=='zones':
+            left_edges.append(min(visible_left_edge(graph)))
+    if models.get('arts_canteen_slope'):
+        data['world_bounds']['min'][0] = min(left_edges)
+        expand_survey_bounds(data['world_bounds'],models['campus_survey'])
     data['local_revision']['gate_gallery_halls'] = ['皓东堂','寿屏堂']
     data['local_revision']['lakeside_library'] = [6,46]
     args.output.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

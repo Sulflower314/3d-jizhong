@@ -251,6 +251,10 @@ def main():
     metadata['northwest_dorms'] = dorms.build_northwest_dorms(
         visible, collision, map_path, projected, garden, northwest.load_northwest_grade(map_path,projected),
     )
+    arts_canteen = load_export_module('v50-arts-canteen-slope')
+    metadata['arts_canteen_slope'] = arts_canteen.build_arts_canteen_slope(
+        visible, collision, map_path, projected, garden,
+    )
     select_scene(visible)
     metadata['campus_survey'] = campus_survey(survey_shapes,projected,visible)
     finishes = load_export_module('academy-materials')

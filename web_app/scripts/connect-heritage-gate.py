@@ -1,4 +1,4 @@
-"""Join the gate's side galleries to the rotated halls without re-encoding the campus.
+"""Set the gate and its two flanking halls on one facade line.
 
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
   --python scripts/connect-heritage-gate.py -- <source-assets> <output-assets>
@@ -29,38 +29,36 @@ def build_connectors(scene, geometry, *, collision):
     palette = {key: bpy.data.materials.new(name) for key, name in PALETTE.items()}
     for side, hall in ((-1, '皓东堂'), (1, '寿屏堂')):
         mesh = geometry.Mesh()
-        x = side*18.3
-        frame = geometry.Frame((x,0),(0,1))
-        for dx in (-.97,.97):
-            post = frame.rect(dx,2.49,.42,.45)
-            base = frame.rect(dx,2.49,.62,.63)
-            mesh.prism(base,.012,.26,'stone')
-            mesh.prism(post,.24,3.13,'brick')
-            mesh.prism(base,2.99,3.16,'stone')
-        mesh.prism(frame.rect(0,3.04,2.34,6.47),-.09,.102,'stone')
-        mesh.prism(frame.rect(0,3.12,2.18,6.24),3.12,3.665,'stone')
+        frame = geometry.Frame((side*12.82,0),(0,1))
+        for y in (-.49,.49):
+            base = frame.rect(-side*.11,y,.57,.62)
+            post = frame.rect(-side*.11,y,.43,.45)
+            mesh.prism(base,.025,.23,'stone')
+            mesh.prism(post,.22,3.22,'brick')
+            mesh.prism(base,3.12,3.26,'stone')
+        mesh.prism(frame.rect(0,0,3.44,2.09),-.075,.102,'stone')
+        mesh.prism(frame.rect(0,0,3.42,1.94),3.12,3.665,'stone')
         if not collision:
-            mesh.prism(frame.rect(0,3.12,2.36,6.27),3.66,3.895,'cream')
-            roof_frame = geometry.Frame((x,3.12),(1,0))
-            geometry.roof(mesh,roof_frame,6.53,2.72,3.88,.74)
-            for dx in (-1.10,1.10):
-                for y in (.95,1.85,2.75,3.65,4.55,5.45):
-                    diamond = [frame.point(dx,y+t,3.39+h) for t,h in
+            mesh.prism(frame.rect(0,0,3.46,2.07),3.66,3.895,'cream')
+            geometry.roof(mesh,frame,3.50,2.77,3.88,.91)
+            for y in (-.98,.98):
+                for x in (-1.26,-.66,0,.66,1.26):
+                    diamond = [frame.point(x+t,y,3.39+h) for t,h in
                                ((-.13,0),(0,-.12),(.13,0),(0,.12))]
                     for a,b in geometry.edges(diamond):
                         geometry.tube(mesh,a,b,.021,'cream',5)
         obj = mesh.object(scene,f'校门连廊 · 接{hall}',None if collision else palette)
         obj['source_collection'] = '01  山门 · 牌坊与连廊'
-        obj['layout_source'] = '校门实拍与既有石枋瓦廊，端部接至两堂'
+        obj['layout_source'] = '校门实拍，沿牌坊东西轴以低檐直廊接两堂'
 
 
-def build_hall_signs(scene, geometry):
+def build_hall_signs(scene, geometry, forward):
     palette = {key:bpy.data.materials.new(name) for key,name in
                (('wood','柚木 · 暗红'),('green','墨绿 · 彩画'))}
     font = bpy.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc',
                                check_existing=True)
     for side,hall in ((-1,'皓东堂'),(1,'寿屏堂')):
-        frame = geometry.Frame((side*20.78,11.2),(-side,0))
+        frame = geometry.Frame((side*28,4.76-forward),(0,-1))
         plaque = geometry.Mesh()
         plaque.prism(frame.rect(0,0,.70,.18),8.22,9.53,'green')
         plaque.prism(frame.rect(0,.093,.52,.07),8.35,9.39,'wood')
@@ -77,6 +75,36 @@ def build_hall_signs(scene, geometry):
             obj = bpy.data.objects.new(text.name,text)
             scene.collection.objects.link(obj)
             obj.matrix_world = Matrix.Translation(frame.point(0,.132,9.23-index*.35)) @ orientation.to_4x4()
+
+
+def align_facades(helpers, original, *, collision):
+    graph, binary = helpers.read_glb(original)
+    hall_names = ('皓东堂','寿屏堂')
+    first_lanterns = [helpers.HALLS[hall][2] for hall in hall_names]
+    lanterns = {f'{helpers.LANTERN}.{number:03d}' if number else helpers.LANTERN
+                for first in first_lanterns for number in range(first,first+6)}
+    replaced = {'连廊 · 石枋与菱纹.001','连廊 · 石枋与菱纹.003'}
+    relocated = 0
+    nodes = []
+    indices = {}
+    for index,node in enumerate(graph['nodes']):
+        source = node.get('extras',{}).get('source_object',node['name'])
+        if source in replaced:
+            continue
+        if source.partition(' · ')[0] in hall_names or source in lanterns:
+            if 'matrix' not in node:
+                raise ValueError(f'Expected rotated hall component {source}')
+            node['matrix'][14] += helpers.GATE_HALL_FORWARD_M
+            relocated += 1
+        indices[index] = len(nodes)
+        nodes.append(node)
+    if relocated != (2 if collision else 26):
+        raise ValueError(f'Unexpected gate-side hall or lantern node count: {relocated}')
+    graph['nodes'] = nodes
+    for scene in graph['scenes']:
+        if 'nodes' in scene:
+            scene['nodes'] = [indices[index] for index in scene['nodes'] if index in indices]
+    return helpers.write_glb(graph,binary)
 
 
 def graft(helpers, original, supplement):
@@ -138,17 +166,18 @@ def main():
         bpy.context.window.scene = scene
         build_connectors(scene,geometry,collision=collision)
         if not collision:
-            build_hall_signs(scene,geometry)
+            build_hall_signs(scene,geometry,helpers.GATE_HALL_FORWARD_M)
         with TemporaryDirectory(dir=args.destination) as temp:
             glb = Path(temp)/'gate.glb'
             bpy.ops.export_scene.gltf(filepath=str(glb),use_active_scene=True,export_extras=True,
                                       export_animations=False,export_materials='NONE' if collision else 'EXPORT',
                                       export_draco_mesh_compression_enable=True,
                                       export_draco_position_quantization=16)
-            data = graft(helpers,(args.source/relative).read_bytes(),glb.read_bytes())
+            original = align_facades(helpers,(args.source/relative).read_bytes(),collision=collision)
+            data = graft(helpers,original,glb.read_bytes())
         with output.open('xb') as stream:
             stream.write(data)
-        print(f'{relative}: two galleries connected ({len(data)} bytes)',flush=True)
+        print(f'{relative}: aligned front walls and two straight galleries ({len(data)} bytes)',flush=True)
 
 
 if __name__ == '__main__':
