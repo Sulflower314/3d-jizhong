@@ -42,6 +42,7 @@ PROTECTED = (
     '16–14 文科楼至第三饭堂 · 弯坡步道', '17–58 主路 ·',
     '29 新科学馆 · 桥北岸坡道', '62 广场下行楼梯 · 步行', 'v31 · 状元桥桥面',
     '46 逸仙湖 · 岸线', '20 书香园 · 地面与构件', 'O6 · 跨湾人行石桥', 'O6 · 球场连接廊',
+    '中山广场 · 分缝',
 )
 LEGACY = {'校道 · 车道与浅色路肩', '校园路网 · 路缘石与行人过街线'}
 ENTRY_LIGHT = re.compile(r'^校道 · 弧臂路灯(?:\.\d{3})?$')
@@ -80,6 +81,8 @@ def route_data(paths, transform, config):
         width = spec['width']
         surfaces[spec['surface']].append(center.buffer(width/2,quad_segs=5))
         routes[spec['id']] = {'points':list(center.coords),'length_m':round(center.length,2),'width_m':width}
+        if 'source' in spec:
+            routes[spec['id']]['source'] = spec['source']
     return {key:union_all(parts) for key,parts in surfaces.items()}, routes
 
 
@@ -163,7 +166,7 @@ def roadbed(geometry, terrain, campus, extensions):
         start,end = (Vector(extension[key]) for key in ('from','to'))
         axis = (end-start).normalized()
         side = Vector((-axis.y,axis.x))
-        end += axis*1.8
+        end += axis*extension.get('overrun_m',1.8)
         start_z = extension.get('start_level',ground_height(terrain,start))
         if start_z is None:
             raise ValueError(f'Roadbed does not start on existing ground: {extension["from"]}')
@@ -278,7 +281,7 @@ def main():
                     colors = {key:bpy.data.materials.new(name) for key,name in SURFACES.items()}
                 obj = path_model.object(stage,'校内道路 · 第31版及高德核对',colors)
                 obj['source_collection'] = '11  校道、水系与地形'
-                obj['layout_source'] = '第31版校内道路与用户提供的高德截图'
+                obj['layout_source'] = '第31版校内道路、高德截图和用户标注的定向图'
                 if bed.faces:
                     edge = {'edge':colors['walk']} if colors else None
                     bed.object(stage,'校内道路 · 局部路基',edge)
