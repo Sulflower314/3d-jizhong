@@ -12,6 +12,7 @@ import type {
 } from '../types';
 
 export type AppPhase = 'loading' | 'ready' | 'error';
+type LandmarkPanel = 'none' | 'landmarks' | 'detail';
 
 interface AppState {
   phase: AppPhase;
@@ -36,9 +37,8 @@ interface AppState {
   photoDataUrl: string | null;
   toast: string | null;
 
-  /** 手机端 Bottom Sheet 抽屉状态与悬浮小地图开关 */
-  mobileSheet: 'none' | 'landmarks' | 'detail';
-  showMobileMap: boolean;
+  landmarkPanel: LandmarkPanel;
+  showMap: boolean;
 
   /** 引擎实例（非响应式数据，仅用于派发动作） */
   engine: WorldEngine | null;
@@ -65,14 +65,14 @@ interface AppState {
   setTourStep: (index: number, name: string) => void;
   showToast: (message: string) => void;
   clearToast: () => void;
-  setMobileSheet: (sheet: 'none' | 'landmarks' | 'detail') => void;
-  toggleMobileMap: () => void;
+  setLandmarkPanel: (panel: LandmarkPanel) => void;
+  toggleMap: () => void;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
   phase: 'loading',
   progress: 0,
-  loadLabel: '正在唤醒翠亨校园…',
+  loadLabel: '正在准备校园模型…',
   loadedBytes: 0,
   totalBytes: 0,
   errorMessage: null,
@@ -96,8 +96,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   photoDataUrl: null,
   toast: null,
 
-  mobileSheet: 'none',
-  showMobileMap: false,
+  landmarkPanel: 'none',
+  showMap: !detectMobile(),
 
   engine: null,
 
@@ -144,13 +144,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({ zoneStatus: { ...state.zoneStatus, [zone]: status } })),
 
   selectLandmark: (landmark, { fly = true } = {}) => {
-    set({ selectedLandmark: landmark });
+    set({ selectedLandmark: landmark, landmarkPanel: 'detail' });
     if (fly) get().engine?.flyToLandmark(landmark);
   },
 
   clearSelection: () => set((state) => ({
     selectedLandmark: null,
-    mobileSheet: state.mobileSheet === 'detail' ? 'none' : state.mobileSheet,
+    landmarkPanel: state.landmarkPanel === 'detail' ? 'none' : state.landmarkPanel,
   })),
 
   walkToLandmark: (landmark) => {
@@ -183,10 +183,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   clearToast: () => set({ toast: null }),
 
-  setMobileSheet: (sheet) => set((state) => ({
-    mobileSheet: sheet,
-    selectedLandmark: state.mobileSheet === 'detail' && sheet !== 'detail' ? null : state.selectedLandmark,
+  setLandmarkPanel: (panel) => set((state) => ({
+    landmarkPanel: panel,
+    selectedLandmark: state.landmarkPanel === 'detail' && panel !== 'detail' ? null : state.selectedLandmark,
   })),
 
-  toggleMobileMap: () => set((state) => ({ showMobileMap: !state.showMobileMap })),
+  toggleMap: () => set((state) => ({ showMap: !state.showMap })),
 }));

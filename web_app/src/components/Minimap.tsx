@@ -1,12 +1,12 @@
-import { X } from 'lucide-react';
+import { Map, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { resolveAssetUrl } from '../engine/assetUrl';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useAppStore } from '../store/useAppStore';
 import type { Landmark, Pose2D } from '../types';
 
-const DESKTOP_WIDTH = 150;
-const DESKTOP_HEIGHT = 186;
+const DESKTOP_WIDTH = 160;
+const DESKTOP_HEIGHT = 199;
 const MOBILE_WIDTH = 120;
 const MOBILE_HEIGHT = 148;
 const UPDATE_INTERVAL_MS = 60;
@@ -21,8 +21,8 @@ const ZONE_COLORS: Record<string, string> = {
 /** 右下角 2D 校园俯视小地图：地标点 + 实时玩家位置与朝向扇形，点击地标一键传送 */
 export function Minimap() {
   const isMobile = useIsMobile();
-  const showMobileMap = useAppStore((state) => state.showMobileMap);
-  const toggleMobileMap = useAppStore((state) => state.toggleMobileMap);
+  const mapVisible = useAppStore((state) => state.showMap);
+  const toggleMap = useAppStore((state) => state.toggleMap);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bounds = useAppStore((state) => state.worldBounds);
   const landmarks = useAppStore((state) => state.landmarks);
@@ -32,7 +32,6 @@ export function Minimap() {
 
   const width = isMobile ? MOBILE_WIDTH : DESKTOP_WIDTH;
   const height = isMobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT;
-  const mapVisible = !isMobile || showMobileMap;
   const loadMap = mapVisible && bounds !== null;
 
   useEffect(() => {
@@ -78,7 +77,7 @@ export function Minimap() {
 
     // PNG 四边和地标共用 world_bounds，无留白或裁切。
     if (mapImage) mapContext.drawImage(mapImage, 0, 0, width, height);
-    mapContext.fillStyle = mapImage ? 'rgba(10, 16, 28, 0.36)' : '#111a29';
+    mapContext.fillStyle = mapImage ? 'rgba(20, 49, 42, 0.15)' : '#111a29';
     mapContext.fillRect(0, 0, width, height);
     if (!mapImage) {
       mapContext.strokeStyle = 'rgba(230, 207, 156, 0.12)';
@@ -217,50 +216,26 @@ export function Minimap() {
     if (nearest && nearestDistance <= 16) {
       const store = useAppStore.getState();
       store.selectLandmark(nearest);
-      if (isMobile) store.setMobileSheet('detail');
     }
   };
 
-  if (!bounds) return null;
-  if (!mapVisible) return null;
-
-  if (isMobile) {
-    return (
-      <div
-        className="glass-panel jz-touch-none fixed z-30 overflow-hidden rounded-xl p-1"
-        style={{
-          right: 'calc(env(safe-area-inset-right, 0px) + 16px)',
-          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 132px)',
-        }}
-      >
-        <button
-          type="button"
-          onClick={toggleMobileMap}
-          aria-label="关闭小地图"
-          className="absolute right-1.5 top-1.5 z-10 rounded-full bg-slate-950/75 p-1 text-jz-goldlight"
-        >
-          <X className="h-3 w-3" />
-        </button>
-        <canvas
-          ref={canvasRef}
-          onClick={handleClick}
-          style={{ width, height }}
-          className="cursor-pointer rounded-lg"
-          title="点击地标点可一键飞抵 / 传送"
-        />
-      </div>
-    );
-  }
+  if (!bounds || !mapVisible) return null;
 
   return (
-    <div className="glass-panel fixed bottom-20 right-3 z-20 overflow-hidden rounded-xl p-1 sm:bottom-24 sm:right-4">
+    <section className={`atlas-surface atlas-minimap jz-touch-none ${isMobile ? 'is-mobile' : ''}`} aria-label="校园小地图">
+      <div className="atlas-minimap-heading">
+        <span><Map size={14} aria-hidden="true" /> 小地图</span>
+        <button type="button" onClick={toggleMap} className="atlas-button atlas-icon-button" aria-label="关闭小地图">
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
       <canvas
         ref={canvasRef}
         onClick={handleClick}
         style={{ width, height }}
-        className="cursor-pointer rounded-lg"
-        title="点击地标点可一键飞抵 / 传送"
+        className="cursor-pointer rounded-md"
+        title="点击地标点飞抵"
       />
-    </div>
+    </section>
   );
 }
