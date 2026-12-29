@@ -2,7 +2,7 @@
 
 基于 **Blender 4.5 LTS + Python (`bpy`) 非破坏式脚本建模管线** 与 **Three.js + Rapier3D 浏览器开放世界引擎** 构建的中山纪念中学（翠亨校本部）交互式 3D 校园网站，支持桌面端与移动端触控漫游。
 
-- **在线体验**：https://blog.fffcx.com/project/3d-jizhong/
+- [在线体验最新版](https://bi1wjd-imini-series.tail467cc3.ts.net:10000/project/3d-jizhong/)
 
 ---
 
