@@ -9,7 +9,7 @@ const DESKTOP_WIDTH = 160;
 const DESKTOP_HEIGHT = 199;
 const MOBILE_WIDTH = 120;
 const MOBILE_HEIGHT = 148;
-const UPDATE_INTERVAL_MS = 60;
+const FALLBACK_INTERVAL_MS = 60;
 const MOVE_THRESHOLD_SQUARED = 0.5 ** 2;
 const YAW_THRESHOLD = Math.PI / 360;
 const INDEX_CONTOUR_STEPS = 5;
@@ -28,14 +28,27 @@ interface TerrainContours {
 function isTerrainContours(data: unknown): data is TerrainContours {
   if (!data || typeof data !== 'object') return false;
   const { source, interval, contours } = data as Partial<TerrainContours>;
-  return typeof source === 'string' && typeof interval === 'number' && Number.isFinite(interval) && interval > 0
-    && Array.isArray(contours) && contours.length > 0
-    && contours.every((line) => line && Number.isFinite(line.elevation)
-      && Array.isArray(line.points) && line.points.length >= 2
-      && line.points.every((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)));
+  return (
+    typeof source === 'string' &&
+    typeof interval === 'number' &&
+    Number.isFinite(interval) &&
+    interval > 0 &&
+    Array.isArray(contours) &&
+    contours.length > 0 &&
+    contours.every(
+      (line) =>
+        line &&
+        Number.isFinite(line.elevation) &&
+        Array.isArray(line.points) &&
+        line.points.length >= 2 &&
+        line.points.every(
+          (point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite),
+        ),
+    )
+  );
 }
 
-/** 右下角 2D 校园俯视小地图：地标点 + 实时玩家位置与朝向扇形，点击地标一键传送 */
+/** 右下角 2D 校园俯视小地图：静/动双层 Canvas 分离，优先 WebP 底图并自动回退 PNG，rAF 帧同步指针 */
 export function Minimap() {
   const isMobile = useIsMobile();
   const mode = useAppStore((state) => state.mode);
@@ -43,8 +56,10 @@ export function Minimap() {
   const toggleMobileMap = useAppStore((state) => state.toggleMobileMap);
   const showDesktopMap = useAppStore((state) => state.showDesktopMap);
   const toggleDesktopMap = useAppStore((state) => state.toggleDesktopMap);
+  const manifest = useAppStore((state) => state.manifest);
   const mapVisible = isMobile ? showMobileMap : showDesktopMap;
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const staticCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dynamicCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const bounds = useAppStore((state) => state.worldBounds);
   const landmarks = useAppStore((state) => state.landmarks);
   const engine = useAppStore((state) => state.engine);
@@ -58,25 +73,48 @@ export function Minimap() {
   const normalWidth = isMobile ? MOBILE_WIDTH : DESKTOP_WIDTH;
   const normalHeight = isMobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT;
   const aspect = bounds && (bounds.max[0] - bounds.min[0]) / (bounds.max[2] - bounds.min[2]);
-  const validAspect = aspect && Number.isFinite(aspect) && aspect > 0 ? aspect : normalWidth / normalHeight;
+  const validAspect =
+    aspect && Number.isFinite(aspect) && aspect > 0 ? aspect : normalWidth / normalHeight;
   const height = Math.min(isMobile ? 182 : 244, Math.round(normalWidth / validAspect));
   const width = Math.round(height * validAspect);
   const loadMap = mapVisible && bounds !== null;
 
+  const primaryMapUrl = manifest?.minimap?.url
+    ? resolveAssetUrl(`assets/${manifest.minimap.url}`)
+    : resolveAssetUrl(`assets/minimap_bg.png?rev=${CAMPUS_ASSET_REVISION}`);
+  const fallbackMapUrl = manifest?.minimap?.fallbackUrl
+    ? resolveAssetUrl(`assets/${manifest.minimap.fallbackUrl}`)
+    : resolveAssetUrl(`assets/minimap_bg.png?rev=${CAMPUS_ASSET_REVISION}`);
+  const contoursUrl = manifest?.contours?.url
+    ? resolveAssetUrl(`assets/${manifest.contours.url}`)
+    : resolveAssetUrl(`assets/terrain_contours.json?rev=${CAMPUS_ASSET_REVISION}`);
+
   useEffect(() => {
     if (!loadMap || mapImage) return;
+    let cancelled = false;
+    let triedFallback = false;
     const image = new Image();
-    image.onload = () => setMapImage(image);
-    image.src = resolveAssetUrl(`assets/minimap_bg.png?rev=${CAMPUS_ASSET_REVISION}`);
-    return () => {
-      image.onload = null;
+    image.decoding = 'async';
+    image.onload = () => {
+      if (!cancelled) setMapImage(image);
     };
-  }, [loadMap, mapImage]);
+    image.onerror = () => {
+      if (cancelled || triedFallback || fallbackMapUrl === primaryMapUrl) return;
+      triedFallback = true;
+      image.src = fallbackMapUrl;
+    };
+    image.src = primaryMapUrl;
+    return () => {
+      cancelled = true;
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [loadMap, mapImage, primaryMapUrl, fallbackMapUrl]);
 
   useEffect(() => {
     if (!mapVisible || !showContours || terrainContours) return;
     const controller = new AbortController();
-    fetch(resolveAssetUrl(`assets/terrain_contours.json?rev=${CAMPUS_ASSET_REVISION}`), { signal: controller.signal })
+    fetch(contoursUrl, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data: unknown = await response.json();
@@ -89,7 +127,7 @@ export function Minimap() {
         setContoursError(true);
       });
     return () => controller.abort();
-  }, [mapVisible, showContours, terrainContours]);
+  }, [mapVisible, showContours, terrainContours, contoursUrl]);
 
   const projection = useMemo(() => {
     if (!bounds) return null;
@@ -108,22 +146,21 @@ export function Minimap() {
     };
   }, [bounds, width, height]);
 
+  // 静态底层 Canvas：仅在底图、等高线、尺寸或地标清单变化时绘制 1 次（彻底解耦 selectedId 与玩家位姿）
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!mapVisible || !canvas || !projection) return;
-    const context = canvas.getContext('2d');
-    const background = document.createElement('canvas');
-    const mapContext = background.getContext('2d');
-    if (!context || !mapContext) return;
+    const staticCanvas = staticCanvasRef.current;
+    if (!mapVisible || !staticCanvas || !projection) return;
+    const mapContext = staticCanvas.getContext('2d');
+    if (!mapContext) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    background.width = canvas.width = Math.round(width * dpr);
-    background.height = canvas.height = Math.round(height * dpr);
-    const pixelScaleX = canvas.width / width;
-    const pixelScaleY = canvas.height / height;
+    staticCanvas.width = Math.round(width * dpr);
+    staticCanvas.height = Math.round(height * dpr);
+    const pixelScaleX = staticCanvas.width / width;
+    const pixelScaleY = staticCanvas.height / height;
     mapContext.setTransform(pixelScaleX, 0, 0, pixelScaleY, 0, 0);
 
-    // PNG 四边和地标共用 world_bounds，无留白或裁切。
+    // PNG/WebP 四边和地标共用 world_bounds，无留白或裁切。
     if (mapImage) mapContext.drawImage(mapImage, 0, 0, width, height);
     mapContext.fillStyle = mapImage ? 'rgba(20, 49, 42, 0.15)' : '#111a29';
     mapContext.fillRect(0, 0, width, height);
@@ -201,21 +238,13 @@ export function Minimap() {
     for (const landmark of landmarks) {
       const x = projection.toX(landmark.position[0]);
       const y = projection.toY(landmark.position[2]);
-      const isSelected = landmark.id === selectedId;
       mapContext.beginPath();
-      mapContext.arc(x, y, isSelected ? 4 : 2.4, 0, Math.PI * 2);
+      mapContext.arc(x, y, 2.4, 0, Math.PI * 2);
       mapContext.fillStyle = ZONE_COLORS[landmark.zone] ?? '#e6cf9c';
       mapContext.fill();
       mapContext.strokeStyle = 'rgba(10, 16, 28, 0.92)';
       mapContext.lineWidth = 1;
       mapContext.stroke();
-      if (isSelected) {
-        mapContext.strokeStyle = '#f6efe2';
-        mapContext.lineWidth = 1.2;
-        mapContext.beginPath();
-        mapContext.arc(x, y, 6.5, 0, Math.PI * 2);
-        mapContext.stroke();
-      }
     }
 
     mapContext.fillStyle = '#f6efe2';
@@ -240,24 +269,69 @@ export function Minimap() {
       mapContext.fill();
       mapContext.restore();
     }
+  }, [projection, bounds, landmarks, width, height, mapVisible, mapImage, visibleContours]);
+
+  // 动态透明顶层 Canvas：仅绘制选中地标高亮光环 + 实时玩家指针与视野扇形，rAF 帧同步驱动
+  useEffect(() => {
+    const dynamicCanvas = dynamicCanvasRef.current;
+    if (!mapVisible || !dynamicCanvas || !projection) return;
+    const context = dynamicCanvas.getContext('2d');
+    if (!context) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
+    if (dynamicCanvas.width !== targetW || dynamicCanvas.height !== targetH) {
+      dynamicCanvas.width = targetW;
+      dynamicCanvas.height = targetH;
+    }
+    const pixelScaleX = dynamicCanvas.width / width;
+    const pixelScaleY = dynamicCanvas.height / height;
+    const selectedLandmark = selectedId
+      ? landmarks.find((item) => item.id === selectedId) ?? null
+      : null;
 
     let lastPose: Pose2D | null | undefined;
-    const draw = () => {
+    const drawDynamic = (force = false) => {
       const pose = engine?.getPose() ?? null;
-      if (lastPose === null && pose === null) return;
-      if (lastPose && pose) {
-        const dx = pose.x - lastPose.x;
-        const dz = pose.z - lastPose.z;
-        const yaw = Math.abs(pose.yaw - lastPose.yaw) % (Math.PI * 2);
-        if (dx * dx + dz * dz < MOVE_THRESHOLD_SQUARED &&
-            Math.min(yaw, Math.PI * 2 - yaw) < YAW_THRESHOLD) return;
+      if (!force) {
+        if (lastPose === null && pose === null) return;
+        if (lastPose && pose) {
+          const dx = pose.x - lastPose.x;
+          const dz = pose.z - lastPose.z;
+          const yaw = Math.abs(pose.yaw - lastPose.yaw) % (Math.PI * 2);
+          if (
+            dx * dx + dz * dz < MOVE_THRESHOLD_SQUARED &&
+            Math.min(yaw, Math.PI * 2 - yaw) < YAW_THRESHOLD
+          ) {
+            return;
+          }
+        }
       }
       lastPose = pose;
 
       context.setTransform(1, 0, 0, 1, 0, 0);
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(background, 0, 0);
+      context.clearRect(0, 0, dynamicCanvas.width, dynamicCanvas.height);
       context.setTransform(pixelScaleX, 0, 0, pixelScaleY, 0, 0);
+
+      // 选中地标高亮环
+      if (selectedLandmark) {
+        const sx = projection.toX(selectedLandmark.position[0]);
+        const sy = projection.toY(selectedLandmark.position[2]);
+        context.beginPath();
+        context.arc(sx, sy, 4, 0, Math.PI * 2);
+        context.fillStyle = ZONE_COLORS[selectedLandmark.zone] ?? '#e6cf9c';
+        context.fill();
+        context.strokeStyle = 'rgba(10, 16, 28, 0.92)';
+        context.lineWidth = 1;
+        context.stroke();
+
+        context.strokeStyle = '#f6efe2';
+        context.lineWidth = 1.2;
+        context.beginPath();
+        context.arc(sx, sy, 6.5, 0, Math.PI * 2);
+        context.stroke();
+      }
 
       // 玩家位置与朝向扇形
       if (pose) {
@@ -290,14 +364,21 @@ export function Minimap() {
       }
     };
 
-    draw();
+    drawDynamic(true);
     if (!engine) return;
-    const timer = window.setInterval(draw, UPDATE_INTERVAL_MS);
+
+    if (typeof engine.addFrameListener === 'function') {
+      return engine.addFrameListener((moved) => {
+        if (moved) drawDynamic(false);
+      });
+    }
+
+    const timer = window.setInterval(() => drawDynamic(false), FALLBACK_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [projection, bounds, landmarks, engine, selectedId, width, height, mapVisible, mapImage, visibleContours]);
+  }, [projection, landmarks, engine, selectedId, width, height, mapVisible]);
 
   const handleClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
+    const canvas = staticCanvasRef.current;
     if (!canvas || !projection) return;
 
     const rect = canvas.getBoundingClientRect();
@@ -325,21 +406,25 @@ export function Minimap() {
 
   if (!bounds || !mapVisible) return null;
 
-  const contourStatus = contoursError ? '加载失败，点按等高线重试'
-    : visibleContours ? `等高距 ${visibleContours.interval} 米`
-    : showContours ? '正在加载等高线…' : null;
+  const contourStatus = contoursError
+    ? '加载失败，点按等高线重试'
+    : visibleContours
+      ? `等高距 ${visibleContours.interval} 米`
+      : showContours
+        ? '正在加载等高线…'
+        : null;
 
   const mobileWalk = isMobile && mode === 'walk';
 
   return (
     <section
       aria-label="校园小地图"
-      className={`jz-touch-none fixed z-20 overflow-hidden rounded-2xl border border-jz-gold/25 bg-slate-950/75 p-1.5 text-jz-paper shadow-glass backdrop-blur-md ${
+      className={`jz-touch-none fixed z-20 overflow-hidden rounded-2xl border border-jz-gold/25 bg-slate-950/80 p-1.5 text-jz-paper shadow-glass ${
         isMobile
           ? mobileWalk
             ? 'right-2.5 bottom-[calc(env(safe-area-inset-bottom,0px)+132px)]'
             : 'right-2.5 bottom-[calc(env(safe-area-inset-bottom,0px)+60px)]'
-          : 'right-4 bottom-4'
+          : 'right-4 bottom-4 backdrop-blur-md'
       }`}
     >
       <div className="mb-1 flex items-center justify-between gap-1 px-1 text-[11px] text-jz-goldlight">
@@ -374,21 +459,34 @@ export function Minimap() {
           </button>
         </div>
       </div>
-      <canvas
-        ref={canvasRef}
-        onClick={handleClick}
+      <div
         style={{ width, aspectRatio: `${width} / ${height}` }}
-        className={`block cursor-pointer rounded-xl ${
+        className={`relative ${
           isMobile
             ? mobileWalk
               ? '[@media(max-height:460px)]:max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-236px)] [@media(max-height:460px)]:w-auto'
               : '[@media(max-height:460px)]:max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-170px)] [@media(max-height:460px)]:w-auto'
             : ''
         }`}
-        title="点击地标点飞抵"
-      />
+      >
+        <canvas
+          ref={staticCanvasRef}
+          onClick={handleClick}
+          className="block h-full w-full cursor-pointer rounded-xl"
+          title="点击地标点飞抵"
+        />
+        <canvas
+          ref={dynamicCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 block h-full w-full rounded-xl"
+        />
+      </div>
       {contourStatus ? (
-        <p className="mt-1 text-center text-[10px] text-slate-300/90" role="status" title={visibleContours?.source}>
+        <p
+          className="mt-1 text-center text-[10px] text-slate-300/90"
+          role="status"
+          title={visibleContours?.source}
+        >
           {contourStatus}
         </p>
       ) : null}

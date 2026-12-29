@@ -56,10 +56,15 @@ function drawSeal(context: CanvasRenderingContext2D, x: number, y: number, size:
   context.restore();
 }
 
-/** 在 Canvas 上合成「中山纪念中学 · 翠亨记忆 1934」复古国风明信片 */
+export type PostcardImageSource = (HTMLImageElement | HTMLCanvasElement) & {
+  width: number;
+  height: number;
+};
+
+/** 在 Canvas 上合成「中山纪念中学 · 翠亨记忆 1934」复古国风明信片（支持直接传入渲染 Canvas，零 PNG 编解码中转） */
 export function drawPostcard(
   canvas: HTMLCanvasElement,
-  image: HTMLImageElement,
+  image: PostcardImageSource,
   timeOfDay: TimeOfDayKey,
 ): void {
   canvas.width = WIDTH;

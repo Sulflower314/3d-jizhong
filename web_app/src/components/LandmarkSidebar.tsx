@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronLeft, ChevronRight, MapPin, Search, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   CATEGORY_ORDER,
   getCategoryColor,
@@ -33,8 +33,29 @@ export function LandmarkSidebar() {
   const listRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const groupId = useId();
-  const searchQuery = normalizeSearch(query).trim();
+  const deferredQuery = useDeferredValue(query);
+  const searchQuery = normalizeSearch(deferredQuery).trim();
   const searching = searchQuery.length > 0;
+
+  // 预计算归一化搜索索引，避免每次键入重复对 66 处地标执行字段拼接与 NFKC 规范化
+  const searchIndex = useMemo(
+    () =>
+      landmarks.map((item) => {
+        const category = getCategoryKey(item.category);
+        const searchText = normalizeSearch(
+          [
+            item.name,
+            item.category,
+            getCategoryLabel(category),
+            item.description,
+            getZoneLabel(item.zone),
+            getZoneMarker(item.zone).label,
+          ].join(' '),
+        );
+        return { item, category, searchText };
+      }),
+    [landmarks],
+  );
 
   const groups = useMemo(() => {
     const byCategory = new Map(
@@ -42,20 +63,16 @@ export function LandmarkSidebar() {
     );
     const terms = searchQuery ? searchQuery.split(/\s+/) : [];
 
-    for (const item of landmarks) {
-      const category = getCategoryKey(item.category);
-      if (terms.length > 0) {
-        const text = normalizeSearch([
-          item.name, item.category, getCategoryLabel(category), item.description,
-          getZoneLabel(item.zone), getZoneMarker(item.zone).label,
-        ].join(' '));
-        if (!terms.every((term) => text.includes(term))) continue;
+    for (const { item, category, searchText } of searchIndex) {
+      if (terms.length > 0 && !terms.every((term) => searchText.includes(term))) {
+        continue;
       }
       byCategory.get(category)?.push(item);
     }
-    return Array.from(byCategory, ([category, items]) => ({ category, items }))
-      .filter(({ items }) => items.length > 0);
-  }, [landmarks, searchQuery]);
+    return Array.from(byCategory, ([category, items]) => ({ category, items })).filter(
+      ({ items }) => items.length > 0,
+    );
+  }, [searchIndex, searchQuery]);
   const matchCount = groups.reduce((count, group) => count + group.items.length, 0);
   const sheetOpen = isMobile && mobileSheet === 'landmarks' && landmarks.length > 0;
 
@@ -76,6 +93,8 @@ export function LandmarkSidebar() {
     return () => {
       viewport.removeEventListener('resize', fitSheet);
       viewport.removeEventListener('scroll', fitSheet);
+      sheet.style.bottom = '';
+      sheet.style.maxHeight = '';
     };
   }, [sheetOpen]);
 

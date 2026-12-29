@@ -4,9 +4,10 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { useAppStore } from '../store/useAppStore';
 import { drawPostcard } from '../utils/postcard';
 
-/** 明信片预览弹窗：3D 截图 + 复古国风相框 + 红印章 + 时段水印，点击按钮或长按预览图均可保存 PNG */
+/** 明信片预览弹窗：优先直绘渲染 Canvas（零中间 PNG 编解码），兼容 DataURL 回退，延迟吊销 Blob URL */
 export function PhotoFrameModal() {
   const isMobile = useIsMobile();
+  const photoCanvas = useAppStore((state) => state.photoCanvas);
   const photoDataUrl = useAppStore((state) => state.photoDataUrl);
   const closePhoto = useAppStore((state) => state.closePhoto);
   const timeOfDay = useAppStore((state) => state.timeOfDay);
@@ -15,24 +16,47 @@ export function PhotoFrameModal() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const hasPhoto = photoCanvas !== null || photoDataUrl !== null;
+
   useEffect(() => {
-    if (!photoDataUrl) {
+    if (!hasPhoto) {
       setReady(false);
       setError(null);
       return;
     }
 
+    if (photoCanvas) {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      drawPostcard(canvas, photoCanvas, timeOfDay);
+      setReady(true);
+      setError(null);
+      return;
+    }
+
+    if (!photoDataUrl) return;
+
+    let cancelled = false;
     const image = new Image();
     image.onload = () => {
+      if (cancelled) return;
       const canvas = canvasRef.current;
       if (!canvas) return;
       drawPostcard(canvas, image, timeOfDay);
       setReady(true);
       setError(null);
     };
-    image.onerror = () => setError('截图解析失败，请重试');
+    image.onerror = () => {
+      if (!cancelled) setError('截图解析失败，请重试');
+    };
     image.src = photoDataUrl;
-  }, [photoDataUrl, timeOfDay]);
+
+    return () => {
+      cancelled = true;
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [hasPhoto, photoCanvas, photoDataUrl, timeOfDay]);
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
@@ -46,7 +70,8 @@ export function PhotoFrameModal() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      // 延迟 1000ms 吊销，防止部分移动端浏览器在下载尚未启动时丢失 Blob URL
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       useAppStore.getState().showToast('明信片已保存 PNG');
     }, 'image/png');
   };
@@ -69,7 +94,7 @@ export function PhotoFrameModal() {
 
   useEffect(() => cancelLongPress, []);
 
-  if (!photoDataUrl) return null;
+  if (!hasPhoto) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2 backdrop-blur-sm sm:p-4">

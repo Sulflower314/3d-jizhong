@@ -26,6 +26,21 @@ function nextFrame(): Promise<void> {
   });
 }
 
+function canBulkCopyFloat32(
+  attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined,
+  expectedComponents: number,
+): attr is THREE.BufferAttribute {
+  if (!attr || (attr as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) {
+    return false;
+  }
+  const buf = attr as THREE.BufferAttribute;
+  return (
+    buf.array instanceof Float32Array &&
+    buf.itemSize === expectedComponents &&
+    buf.array.length >= buf.count * expectedComponents
+  );
+}
+
 function mergeGeometryList(meshes: THREE.Mesh[]): THREE.BufferGeometry {
   let vertexCount = 0;
   let indexCount = 0;
@@ -57,19 +72,42 @@ function mergeGeometryList(meshes: THREE.Mesh[]): THREE.BufferGeometry {
     const temporary = geometry.hasAttribute('normal') ? null : geometry.clone();
     temporary?.computeVertexNormals();
     const normalAttr = (temporary ?? geometry).getAttribute('normal');
-    for (let i = 0; i < positionAttr.count; i += 1) {
-      const vertex = vertexOffset + i;
-      vector.fromBufferAttribute(positionAttr, i);
-      if (transform) vector.applyMatrix4(matrixWorld);
-      vector.toArray(positions, vertex * 3);
 
-      vector.fromBufferAttribute(normalAttr, i);
-      if (transform) vector.applyNormalMatrix(normalMatrix);
-      vector.toArray(normals, vertex * 3);
+    if (!transform && canBulkCopyFloat32(positionAttr, 3) && canBulkCopyFloat32(normalAttr, 3)) {
+      const posArr = positionAttr.array as Float32Array;
+      const normArr = normalAttr.array as Float32Array;
+      const len3 = positionAttr.count * 3;
+      positions.set(posArr.length === len3 ? posArr : posArr.subarray(0, len3), vertexOffset * 3);
+      normals.set(normArr.length === len3 ? normArr : normArr.subarray(0, len3), vertexOffset * 3);
 
       if (uv && uvs) {
-        uvs[vertex * 2] = uv.getX(i);
-        uvs[vertex * 2 + 1] = uv.getY(i);
+        if (canBulkCopyFloat32(uv, 2)) {
+          const uvArr = uv.array as Float32Array;
+          const len2 = positionAttr.count * 2;
+          uvs.set(uvArr.length === len2 ? uvArr : uvArr.subarray(0, len2), vertexOffset * 2);
+        } else {
+          for (let i = 0; i < positionAttr.count; i += 1) {
+            const vertex = vertexOffset + i;
+            uvs[vertex * 2] = uv.getX(i);
+            uvs[vertex * 2 + 1] = uv.getY(i);
+          }
+        }
+      }
+    } else {
+      for (let i = 0; i < positionAttr.count; i += 1) {
+        const vertex = vertexOffset + i;
+        vector.fromBufferAttribute(positionAttr, i);
+        if (transform) vector.applyMatrix4(matrixWorld);
+        vector.toArray(positions, vertex * 3);
+
+        vector.fromBufferAttribute(normalAttr, i);
+        if (transform) vector.applyNormalMatrix(normalMatrix);
+        vector.toArray(normals, vertex * 3);
+
+        if (uv && uvs) {
+          uvs[vertex * 2] = uv.getX(i);
+          uvs[vertex * 2 + 1] = uv.getY(i);
+        }
       }
     }
     temporary?.dispose();
@@ -77,13 +115,33 @@ function mergeGeometryList(meshes: THREE.Mesh[]): THREE.BufferGeometry {
     const count = index?.count ?? positionAttr.count;
     // 镜像矩阵烘焙进顶点后，翻转索引以保留原来的正面。
     const mirrored = transform && matrixWorld.determinant() < 0;
-    for (let i = 0; i < count; i += 3) {
-      const a = index ? index.getX(i) : i;
-      const b = index ? index.getX(i + 1) : i + 1;
-      const c = index ? index.getX(i + 2) : i + 2;
-      indices[indexOffset + i] = vertexOffset + a;
-      indices[indexOffset + i + 1] = vertexOffset + (mirrored ? c : b);
-      indices[indexOffset + i + 2] = vertexOffset + (mirrored ? b : c);
+    if (index) {
+      const src = index.array;
+      if (!mirrored) {
+        if (vertexOffset === 0) {
+          indices.set(src.length === count ? src : src.subarray(0, count), indexOffset);
+        } else {
+          for (let i = 0; i < count; i += 1) {
+            indices[indexOffset + i] = vertexOffset + src[i];
+          }
+        }
+      } else {
+        for (let i = 0; i < count; i += 3) {
+          indices[indexOffset + i] = vertexOffset + src[i];
+          indices[indexOffset + i + 1] = vertexOffset + src[i + 2];
+          indices[indexOffset + i + 2] = vertexOffset + src[i + 1];
+        }
+      }
+    } else if (!mirrored) {
+      for (let i = 0; i < count; i += 1) {
+        indices[indexOffset + i] = vertexOffset + i;
+      }
+    } else {
+      for (let i = 0; i < count; i += 3) {
+        indices[indexOffset + i] = vertexOffset + i;
+        indices[indexOffset + i + 1] = vertexOffset + i + 2;
+        indices[indexOffset + i + 2] = vertexOffset + i + 1;
+      }
     }
     vertexOffset += positionAttr.count;
     indexOffset += count;

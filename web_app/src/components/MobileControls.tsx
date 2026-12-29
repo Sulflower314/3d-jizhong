@@ -54,6 +54,7 @@ export function MobileControls() {
   const mode = useAppStore((state) => state.mode);
   const baseRef = useRef<HTMLDivElement | null>(null);
   const knobRef = useRef<HTMLDivElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const stickTouchId = useRef<number | null>(null);
   const mouseActive = useRef(false);
 
@@ -64,6 +65,11 @@ export function MobileControls() {
     const base = baseRef.current;
     const knob = knobRef.current;
     if (!base) return;
+
+    const refreshRect = () => {
+      rectRef.current = base.getBoundingClientRect();
+    };
+    refreshRect();
 
     const reset = () => {
       stickTouchId.current = null;
@@ -78,7 +84,9 @@ export function MobileControls() {
       const touch = event.changedTouches[0];
       if (!touch) return;
       stickTouchId.current = touch.identifier;
-      applyStick(touch.clientX, touch.clientY, base.getBoundingClientRect(), base, knob);
+      const rect = base.getBoundingClientRect();
+      rectRef.current = rect;
+      applyStick(touch.clientX, touch.clientY, rect, base, knob);
     };
 
     const onTouchMove = (event: TouchEvent) => {
@@ -93,7 +101,9 @@ export function MobileControls() {
         reset();
         return;
       }
-      applyStick(touch.clientX, touch.clientY, base.getBoundingClientRect(), base, knob);
+      const rect = rectRef.current ?? base.getBoundingClientRect();
+      rectRef.current = rect;
+      applyStick(touch.clientX, touch.clientY, rect, base, knob);
     };
 
     const onTouchEnd = (event: TouchEvent) => {
@@ -110,12 +120,17 @@ export function MobileControls() {
     base.addEventListener('touchmove', onTouchMove, { passive: false });
     base.addEventListener('touchend', onTouchEnd, { passive: false });
     base.addEventListener('touchcancel', onTouchEnd, { passive: false });
+    window.addEventListener('resize', refreshRect, { passive: true });
+    window.addEventListener('orientationchange', refreshRect, { passive: true });
 
     return () => {
       base.removeEventListener('touchstart', onTouchStart);
       base.removeEventListener('touchmove', onTouchMove);
       base.removeEventListener('touchend', onTouchEnd);
       base.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('resize', refreshRect);
+      window.removeEventListener('orientationchange', refreshRect);
+      rectRef.current = null;
       reset();
     };
   }, [visible]);
@@ -135,9 +150,13 @@ export function MobileControls() {
     if (type === 'down') {
       mouseActive.current = true;
       base.setPointerCapture(event.pointerId);
-      applyStick(event.clientX, event.clientY, base.getBoundingClientRect(), base, knobRef.current);
+      const rect = base.getBoundingClientRect();
+      rectRef.current = rect;
+      applyStick(event.clientX, event.clientY, rect, base, knobRef.current);
     } else if (type === 'move' && mouseActive.current) {
-      applyStick(event.clientX, event.clientY, base.getBoundingClientRect(), base, knobRef.current);
+      const rect = rectRef.current ?? base.getBoundingClientRect();
+      rectRef.current = rect;
+      applyStick(event.clientX, event.clientY, rect, base, knobRef.current);
     } else if (type === 'up' && mouseActive.current) {
       mouseActive.current = false;
       if (base.hasPointerCapture(event.pointerId)) base.releasePointerCapture(event.pointerId);
@@ -155,7 +174,7 @@ export function MobileControls() {
         onPointerUp={(event) => handleMousePointer(event, 'up')}
         onPointerCancel={(event) => handleMousePointer(event, 'up')}
         aria-label="移动摇杆"
-        className="jz-touch-none pointer-events-auto absolute rounded-full border border-jz-gold/45 bg-slate-950/50 backdrop-blur-md"
+        className="jz-touch-none pointer-events-auto absolute rounded-full border border-jz-gold/45 bg-slate-950/75"
         style={{
           left: 'calc(env(safe-area-inset-left, 0px) + 12px)',
           bottom: 'calc(env(safe-area-inset-bottom, 0px) + 60px)',

@@ -1,0 +1,2170 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T14:34:26.082Z",
+  "palette": {
+    "url": "optimized/palette.63ec09f0.json",
+    "count": 480,
+    "bytes": 49389
+  },
+  "heightfield": {
+    "url": "optimized/heightfield.e451256e.bin",
+    "gridSize": 128,
+    "minX": -515.735,
+    "maxX": 184.088,
+    "minZ": -956.122,
+    "maxZ": 457.211,
+    "minY": -1.682,
+    "maxY": 35.525
+  },
+  "macroShell": {
+    "url": "optimized/campus_macro_shell.db24b59f.glb",
+    "bytes": 5119396,
+    "triangles": 421208
+  },
+  "tiles": [
+    {
+      "id": "bg_panorama",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_bg_panorama.500a0b61.glb",
+      "bytes": 2248,
+      "priority": 1,
+      "bounds": {
+        "min": [
+          -3503.5,
+          -13,
+          -3503.5
+        ],
+        "max": [
+          3503.5,
+          -11.016,
+          3503.5
+        ],
+        "center": [
+          0,
+          -12.008,
+          0
+        ],
+        "radius": 4954.697
+      }
+    },
+    {
+      "id": "z1_0_m1",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_0_m1.492acac5.glb",
+      "bytes": 10294576,
+      "priority": 2,
+      "bounds": {
+        "min": [
+          -76.265,
+          -11,
+          -131.164
+        ],
+        "max": [
+          75.75,
+          30.593,
+          64.188
+        ],
+        "center": [
+          -0.258,
+          9.796,
+          -33.488
+        ],
+        "radius": 125.5
+      }
+    },
+    {
+      "id": "z1_m1_m1",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m1_m1.e26806f4.glb",
+      "bytes": 4086116,
+      "priority": 3,
+      "bounds": {
+        "min": [
+          -344.061,
+          -11,
+          -244.505
+        ],
+        "max": [
+          119.806,
+          30.052,
+          84.085
+        ],
+        "center": [
+          -112.127,
+          9.526,
+          -80.21
+        ],
+        "radius": 284.969
+      }
+    },
+    {
+      "id": "z1_0_0",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_0_0.4e5870b3.glb",
+      "bytes": 2443988,
+      "priority": 4,
+      "bounds": {
+        "min": [
+          -19.177,
+          -11,
+          -59.31
+        ],
+        "max": [
+          75.581,
+          10.431,
+          154.052
+        ],
+        "center": [
+          28.202,
+          -0.284,
+          47.371
+        ],
+        "radius": 117.219
+      }
+    },
+    {
+      "id": "z1_m1_0",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m1_0.60c91ee5.glb",
+      "bytes": 1945324,
+      "priority": 5,
+      "bounds": {
+        "min": [
+          -344.737,
+          -11,
+          -59.31
+        ],
+        "max": [
+          36.371,
+          10.686,
+          120.483
+        ],
+        "center": [
+          -154.183,
+          -0.157,
+          30.587
+        ],
+        "radius": 210.973
+      }
+    },
+    {
+      "id": "z1_m2_m1",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m2_m1.7b9dc93e.glb",
+      "bytes": 10396,
+      "priority": 6,
+      "bounds": {
+        "min": [
+          -344.737,
+          -11,
+          -120.718
+        ],
+        "max": [
+          69.093,
+          0.027,
+          84.311
+        ],
+        "center": [
+          -137.822,
+          -5.486,
+          -18.203
+        ],
+        "radius": 230.984
+      }
+    },
+    {
+      "id": "z1_m2_0",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m2_0.72f94ee1.glb",
+      "bytes": 15612,
+      "priority": 7,
+      "bounds": {
+        "min": [
+          -344.539,
+          -11,
+          -36.184
+        ],
+        "max": [
+          36.091,
+          0.037,
+          120.554
+        ],
+        "center": [
+          -154.224,
+          -5.482,
+          42.185
+        ],
+        "radius": 205.893
+      }
+    },
+    {
+      "id": "z1_m2_1",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m2_1.2ee27337.glb",
+      "bytes": 6744,
+      "priority": 8,
+      "bounds": {
+        "min": [
+          -338.932,
+          -11,
+          40.798
+        ],
+        "max": [
+          29.137,
+          0.027,
+          321.283
+        ],
+        "center": [
+          -154.897,
+          -5.486,
+          181.04
+        ],
+        "radius": 231.446
+      }
+    },
+    {
+      "id": "z1_m1_1",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m1_1.3f1ed81f.glb",
+      "bytes": 5188,
+      "priority": 9,
+      "bounds": {
+        "min": [
+          -251.792,
+          -11,
+          96.206
+        ],
+        "max": [
+          29.137,
+          0.037,
+          322.057
+        ],
+        "center": [
+          -111.328,
+          -5.482,
+          209.131
+        ],
+        "radius": 180.314
+      }
+    },
+    {
+      "id": "z1_m3_m1",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_m1.110edf75.glb",
+      "bytes": 7108,
+      "priority": 10,
+      "bounds": {
+        "min": [
+          -345.526,
+          -11,
+          -119.657
+        ],
+        "max": [
+          -75.599,
+          0.211,
+          15.917
+        ],
+        "center": [
+          -210.562,
+          -5.394,
+          -51.87
+        ],
+        "radius": 151.134
+      }
+    },
+    {
+      "id": "z2_m1_0",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m1_0.02a189a7.glb",
+      "bytes": 2083864,
+      "priority": 11,
+      "bounds": {
+        "min": [
+          -121.814,
+          -1.45,
+          -20.812
+        ],
+        "max": [
+          3.888,
+          26.96,
+          104.918
+        ],
+        "center": [
+          -58.963,
+          12.755,
+          42.053
+        ],
+        "radius": 90.023
+      }
+    },
+    {
+      "id": "z1_m2_2",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m2_2.326bed96.glb",
+      "bytes": 14792,
+      "priority": 12,
+      "bounds": {
+        "min": [
+          -240.689,
+          -11,
+          104.838
+        ],
+        "max": [
+          16.068,
+          0.256,
+          416.624
+        ],
+        "center": [
+          -112.311,
+          -5.372,
+          260.731
+        ],
+        "radius": 202.028
+      }
+    },
+    {
+      "id": "z1_0_m2",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_0_m2.4e72c7bb.glb",
+      "bytes": 10892,
+      "priority": 13,
+      "bounds": {
+        "min": [
+          -177.887,
+          -11,
+          -288.166
+        ],
+        "max": [
+          120.652,
+          0.211,
+          -102.097
+        ],
+        "center": [
+          -28.617,
+          -5.394,
+          -195.132
+        ],
+        "radius": 175.978
+      }
+    },
+    {
+      "id": "z1_m2_m2",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m2_m2.13b854c8.glb",
+      "bytes": 9712,
+      "priority": 14,
+      "bounds": {
+        "min": [
+          -435.098,
+          -11,
+          -244.505
+        ],
+        "max": [
+          119.806,
+          -0.021,
+          -119.162
+        ],
+        "center": [
+          -157.646,
+          -5.51,
+          -181.834
+        ],
+        "radius": 284.495
+      }
+    },
+    {
+      "id": "z2_m2_m1",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_m1.c5aa6b7e.glb",
+      "bytes": 371920,
+      "priority": 15,
+      "bounds": {
+        "min": [
+          -235.91,
+          -0.47,
+          -119.315
+        ],
+        "max": [
+          -65.42,
+          26.538,
+          -12.506
+        ],
+        "center": [
+          -150.665,
+          13.034,
+          -65.91
+        ],
+        "radius": 101.494
+      }
+    },
+    {
+      "id": "z1_m3_m2",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_m2.471348c4.glb",
+      "bytes": 9772,
+      "priority": 16,
+      "bounds": {
+        "min": [
+          -461.614,
+          -11,
+          -244.505
+        ],
+        "max": [
+          -65.74,
+          0.967,
+          -119.375
+        ],
+        "center": [
+          -263.677,
+          -5.017,
+          -181.94
+        ],
+        "radius": 207.676
+      }
+    },
+    {
+      "id": "z2_m1_m1",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m1_m1.cc487ecb.glb",
+      "bytes": 251000,
+      "priority": 17,
+      "bounds": {
+        "min": [
+          -117.163,
+          -1.45,
+          -120.495
+        ],
+        "max": [
+          -63.941,
+          19.894,
+          -29.95
+        ],
+        "center": [
+          -90.552,
+          9.222,
+          -75.223
+        ],
+        "radius": 53.588
+      }
+    },
+    {
+      "id": "z2_m1_1",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m1_1.55abd0fa.glb",
+      "bytes": 48712,
+      "priority": 18,
+      "bounds": {
+        "min": [
+          -127.127,
+          0,
+          110.894
+        ],
+        "max": [
+          -6.07,
+          14.238,
+          312.952
+        ],
+        "center": [
+          -66.598,
+          7.119,
+          211.923
+        ],
+        "radius": 117.989
+      }
+    },
+    {
+      "id": "z3_m1_0",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m1_0.699918df.glb",
+      "bytes": 282384,
+      "priority": 19,
+      "bounds": {
+        "min": [
+          -151.238,
+          -0.15,
+          -3.864
+        ],
+        "max": [
+          18.363,
+          10.911,
+          137.816
+        ],
+        "center": [
+          -66.438,
+          5.381,
+          66.976
+        ],
+        "radius": 110.634
+      }
+    },
+    {
+      "id": "z3_0_0",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_0_0.f7cf3405.glb",
+      "bytes": 425692,
+      "priority": 20,
+      "bounds": {
+        "min": [
+          -18.365,
+          -0.16,
+          -2.584
+        ],
+        "max": [
+          66.312,
+          11.434,
+          133.625
+        ],
+        "center": [
+          23.974,
+          5.637,
+          65.521
+        ],
+        "radius": 80.402
+      }
+    },
+    {
+      "id": "z2_0_m2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_0_m2.1d590149.glb",
+      "bytes": 161752,
+      "priority": 21,
+      "bounds": {
+        "min": [
+          -64.68,
+          -1.315,
+          -223.674
+        ],
+        "max": [
+          71.148,
+          32.696,
+          -103.693
+        ],
+        "center": [
+          3.234,
+          15.69,
+          -163.683
+        ],
+        "radius": 92.197
+      }
+    },
+    {
+      "id": "z2_m1_2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m1_2.a45ebda4.glb",
+      "bytes": 1020532,
+      "priority": 22,
+      "bounds": {
+        "min": [
+          -124.601,
+          -1.45,
+          155.479
+        ],
+        "max": [
+          -6.07,
+          22.893,
+          367.059
+        ],
+        "center": [
+          -65.335,
+          10.721,
+          261.269
+        ],
+        "radius": 121.869
+      }
+    },
+    {
+      "id": "z3_0_m1",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_0_m1.7654bdc5.glb",
+      "bytes": 1179840,
+      "priority": 23,
+      "bounds": {
+        "min": [
+          -19.588,
+          -0.25,
+          -150.722
+        ],
+        "max": [
+          61.472,
+          31.401,
+          6.49
+        ],
+        "center": [
+          20.942,
+          15.576,
+          -72.116
+        ],
+        "radius": 89.844
+      }
+    },
+    {
+      "id": "z2_m1_m2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m1_m2.53749df2.glb",
+      "bytes": 321252,
+      "priority": 24,
+      "bounds": {
+        "min": [
+          -137.215,
+          -0.452,
+          -360.067
+        ],
+        "max": [
+          4.999,
+          16.274,
+          -115.738
+        ],
+        "center": [
+          -66.108,
+          7.911,
+          -237.903
+        ],
+        "radius": 141.599
+      }
+    },
+    {
+      "id": "z2_m2_1",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_1.dee9811b.glb",
+      "bytes": 1934216,
+      "priority": 25,
+      "bounds": {
+        "min": [
+          -277.479,
+          -1.45,
+          110.832
+        ],
+        "max": [
+          -113.033,
+          19.781,
+          265.968
+        ],
+        "center": [
+          -195.256,
+          9.166,
+          188.4
+        ],
+        "radius": 113.534
+      }
+    },
+    {
+      "id": "z3_m1_m1",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m1_m1.d4d2111e.glb",
+      "bytes": 1228540,
+      "priority": 26,
+      "bounds": {
+        "min": [
+          -152.021,
+          -0.163,
+          -153.443
+        ],
+        "max": [
+          7.724,
+          28.253,
+          -1.003
+        ],
+        "center": [
+          -72.149,
+          14.045,
+          -77.223
+        ],
+        "radius": 111.314
+      }
+    },
+    {
+      "id": "z2_m2_0",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_0.63cc5154.glb",
+      "bytes": 739372,
+      "priority": 27,
+      "bounds": {
+        "min": [
+          -245.982,
+          -0.26,
+          16.38
+        ],
+        "max": [
+          -151.172,
+          19.678,
+          124.242
+        ],
+        "center": [
+          -198.577,
+          9.709,
+          70.311
+        ],
+        "radius": 72.492
+      }
+    },
+    {
+      "id": "z2_m2_m2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_m2.dee715d9.glb",
+      "bytes": 465648,
+      "priority": 28,
+      "bounds": {
+        "min": [
+          -247.283,
+          -0.48,
+          -236.433
+        ],
+        "max": [
+          -102.776,
+          20.265,
+          -92.016
+        ],
+        "center": [
+          -175.03,
+          9.892,
+          -164.224
+        ],
+        "radius": 102.675
+      }
+    },
+    {
+      "id": "z1_m3_0",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_0.ae9f67f9.glb",
+      "bytes": 8912,
+      "priority": 29,
+      "bounds": {
+        "min": [
+          -426.978,
+          -11,
+          1.064
+        ],
+        "max": [
+          -236.54,
+          0.532,
+          278.165
+        ],
+        "center": [
+          -331.759,
+          -5.234,
+          139.615
+        ],
+        "radius": 168.215
+      }
+    },
+    {
+      "id": "z1_m2_m3",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m2_m3.7e088c1b.glb",
+      "bytes": 15916,
+      "priority": 30,
+      "bounds": {
+        "min": [
+          -459.826,
+          -11,
+          -367.939
+        ],
+        "max": [
+          119.806,
+          1.809,
+          -236.088
+        ],
+        "center": [
+          -170.01,
+          -4.596,
+          -302.013
+        ],
+        "radius": 297.289
+      }
+    },
+    {
+      "id": "z1_m3_m3",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_m3.4a9767dc.glb",
+      "bytes": 11480,
+      "priority": 31,
+      "bounds": {
+        "min": [
+          -462.686,
+          -11,
+          -367.939
+        ],
+        "max": [
+          55.329,
+          31.848,
+          -236.088
+        ],
+        "center": [
+          -203.678,
+          10.424,
+          -302.013
+        ],
+        "radius": 268.124
+      }
+    },
+    {
+      "id": "z1_m4_1",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m4_1.fe90b98c.glb",
+      "bytes": 6216,
+      "priority": 32,
+      "bounds": {
+        "min": [
+          -442.511,
+          -11,
+          93.449
+        ],
+        "max": [
+          -291.829,
+          -0.034,
+          270.82
+        ],
+        "center": [
+          -367.17,
+          -5.517,
+          182.134
+        ],
+        "radius": 116.496
+      }
+    },
+    {
+      "id": "z2_m3_0",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_0.54e00161.glb",
+      "bytes": 310552,
+      "priority": 33,
+      "bounds": {
+        "min": [
+          -387.975,
+          -1.45,
+          -28.89
+        ],
+        "max": [
+          -222.7,
+          16.118,
+          152.606
+        ],
+        "center": [
+          -305.337,
+          7.334,
+          61.858
+        ],
+        "radius": 123.05
+      }
+    },
+    {
+      "id": "z1_m3_2",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_2.612ab8b8.glb",
+      "bytes": 7796,
+      "priority": 34,
+      "bounds": {
+        "min": [
+          -395.625,
+          -11,
+          222.484
+        ],
+        "max": [
+          -239.416,
+          0.32,
+          275.016
+        ],
+        "center": [
+          -317.521,
+          -5.34,
+          248.75
+        ],
+        "radius": 82.597
+      }
+    },
+    {
+      "id": "z3_m2_0",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m2_0.e2a0652e.glb",
+      "bytes": 62136,
+      "priority": 35,
+      "bounds": {
+        "min": [
+          -302.572,
+          -0.149,
+          -1.234
+        ],
+        "max": [
+          -119.482,
+          10.345,
+          91.568
+        ],
+        "center": [
+          -211.027,
+          5.098,
+          45.167
+        ],
+        "radius": 102.767
+      }
+    },
+    {
+      "id": "z3_m1_m2",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m1_m2.833ef66b.glb",
+      "bytes": 257192,
+      "priority": 36,
+      "bounds": {
+        "min": [
+          -148.572,
+          -0.16,
+          -272.896
+        ],
+        "max": [
+          1.754,
+          32.706,
+          -102.951
+        ],
+        "center": [
+          -73.409,
+          16.273,
+          -187.924
+        ],
+        "radius": 114.629
+      }
+    },
+    {
+      "id": "z2_m3_m1",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_m1.b8cdae7b.glb",
+      "bytes": 129140,
+      "priority": 37,
+      "bounds": {
+        "min": [
+          -341.042,
+          -1.45,
+          -107.807
+        ],
+        "max": [
+          -247.1,
+          21.371,
+          -3.541
+        ],
+        "center": [
+          -294.071,
+          9.96,
+          -55.674
+        ],
+        "radius": 71.094
+      }
+    },
+    {
+      "id": "z2_m3_1",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_1.daf23750.glb",
+      "bytes": 2688100,
+      "priority": 38,
+      "bounds": {
+        "min": [
+          -353.934,
+          -1.45,
+          103.678
+        ],
+        "max": [
+          -239.53,
+          15.841,
+          264.763
+        ],
+        "center": [
+          -296.732,
+          7.195,
+          184.221
+        ],
+        "radius": 99.166
+      }
+    },
+    {
+      "id": "z2_m2_2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_2.0ea83fba.glb",
+      "bytes": 22192,
+      "priority": 39,
+      "bounds": {
+        "min": [
+          -203.422,
+          -1.45,
+          239.424
+        ],
+        "max": [
+          -136.719,
+          2.883,
+          299.962
+        ],
+        "center": [
+          -170.07,
+          0.716,
+          269.693
+        ],
+        "radius": 45.091
+      }
+    },
+    {
+      "id": "z3_0_m2",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_0_m2.b1c86ff8.glb",
+      "bytes": 170060,
+      "priority": 40,
+      "bounds": {
+        "min": [
+          -0.169,
+          -0.158,
+          -279.218
+        ],
+        "max": [
+          93.25,
+          31.447,
+          -109.951
+        ],
+        "center": [
+          46.541,
+          15.644,
+          -194.584
+        ],
+        "radius": 97.951
+      }
+    },
+    {
+      "id": "z1_0_3",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_0_3.bfe0ec9d.glb",
+      "bytes": 2704,
+      "priority": 41,
+      "bounds": {
+        "min": [
+          -8.6,
+          -11,
+          364.44
+        ],
+        "max": [
+          5.293,
+          -0.037,
+          406.695
+        ],
+        "center": [
+          -1.653,
+          -5.519,
+          385.568
+        ],
+        "radius": 22.906
+      }
+    },
+    {
+      "id": "z2_m3_m2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_m2.03f2afbc.glb",
+      "bytes": 440588,
+      "priority": 42,
+      "bounds": {
+        "min": [
+          -359.985,
+          -2.5,
+          -240
+        ],
+        "max": [
+          -237.812,
+          8.01,
+          -90.516
+        ],
+        "center": [
+          -298.899,
+          2.755,
+          -165.258
+        ],
+        "radius": 96.672
+      }
+    },
+    {
+      "id": "z3_m2_m1",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m2_m1.41f7b024.glb",
+      "bytes": 121628,
+      "priority": 43,
+      "bounds": {
+        "min": [
+          -302.028,
+          -0.18,
+          -152.975
+        ],
+        "max": [
+          -143.03,
+          12,
+          -1.11
+        ],
+        "center": [
+          -222.529,
+          5.91,
+          -77.043
+        ],
+        "radius": 110.104
+      }
+    },
+    {
+      "id": "z2_m3_2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_2.fb9eb54f.glb",
+      "bytes": 19396,
+      "priority": 44,
+      "bounds": {
+        "min": [
+          -346.577,
+          -1.45,
+          228.536
+        ],
+        "max": [
+          -189.728,
+          3.14,
+          301.412
+        ],
+        "center": [
+          -268.152,
+          0.845,
+          264.974
+        ],
+        "radius": 86.507
+      }
+    },
+    {
+      "id": "z2_m2_m3",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_m3.b01982b6.glb",
+      "bytes": 679564,
+      "priority": 45,
+      "bounds": {
+        "min": [
+          -253.667,
+          -2.5,
+          -384.078
+        ],
+        "max": [
+          -118.603,
+          18.13,
+          -238.577
+        ],
+        "center": [
+          -186.135,
+          7.815,
+          -311.327
+        ],
+        "radius": 99.798
+      }
+    },
+    {
+      "id": "z3_m3_0",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m3_0.ab8f6192.glb",
+      "bytes": 77060,
+      "priority": 46,
+      "bounds": {
+        "min": [
+          -395.794,
+          -0.149,
+          11.345
+        ],
+        "max": [
+          -177.003,
+          8.819,
+          136.331
+        ],
+        "center": [
+          -286.399,
+          4.335,
+          73.838
+        ],
+        "radius": 126.067
+      }
+    },
+    {
+      "id": "z1_m2_m4",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m2_m4.cd011c59.glb",
+      "bytes": 14316,
+      "priority": 47,
+      "bounds": {
+        "min": [
+          -287.455,
+          -11,
+          -495.248
+        ],
+        "max": [
+          -107.371,
+          6.213,
+          -346.823
+        ],
+        "center": [
+          -197.413,
+          -2.393,
+          -421.036
+        ],
+        "radius": 117.001
+      }
+    },
+    {
+      "id": "z2_m4_0",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_0.cdad9784.glb",
+      "bytes": 112928,
+      "priority": 48,
+      "bounds": {
+        "min": [
+          -405.442,
+          -0.081,
+          92.924
+        ],
+        "max": [
+          -320.915,
+          1.617,
+          109.548
+        ],
+        "center": [
+          -363.178,
+          0.768,
+          101.236
+        ],
+        "radius": 43.082
+      }
+    },
+    {
+      "id": "z3_m3_m1",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m3_m1.a525ae52.glb",
+      "bytes": 96996,
+      "priority": 49,
+      "bounds": {
+        "min": [
+          -345.716,
+          -0.154,
+          -152.728
+        ],
+        "max": [
+          -205.886,
+          9.971,
+          -6.032
+        ],
+        "center": [
+          -275.801,
+          4.908,
+          -79.38
+        ],
+        "radius": 101.458
+      }
+    },
+    {
+      "id": "z3_m2_m2",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m2_m2.a12f9c11.glb",
+      "bytes": 125256,
+      "priority": 50,
+      "bounds": {
+        "min": [
+          -299.994,
+          -0.19,
+          -303.33
+        ],
+        "max": [
+          -151.676,
+          10.41,
+          -119.715
+        ],
+        "center": [
+          -225.835,
+          5.11,
+          -211.523
+        ],
+        "radius": 118.137
+      }
+    },
+    {
+      "id": "z2_m3_m3",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_m3.9a393139.glb",
+      "bytes": 923656,
+      "priority": 51,
+      "bounds": {
+        "min": [
+          -367.727,
+          -2.5,
+          -362.51
+        ],
+        "max": [
+          -233.95,
+          32.931,
+          -218.143
+        ],
+        "center": [
+          -300.839,
+          15.216,
+          -290.326
+        ],
+        "radius": 99.992
+      }
+    },
+    {
+      "id": "z1_m3_m4",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_m4.8e30e926.glb",
+      "bytes": 14124,
+      "priority": 52,
+      "bounds": {
+        "min": [
+          -426.182,
+          -11,
+          -564.845
+        ],
+        "max": [
+          -184.64,
+          10.225,
+          -355.936
+        ],
+        "center": [
+          -305.411,
+          -0.388,
+          -460.391
+        ],
+        "radius": 160.028
+      }
+    },
+    {
+      "id": "z2_m4_1",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_1.366a7bf6.glb",
+      "bytes": 244808,
+      "priority": 53,
+      "bounds": {
+        "min": [
+          -442.419,
+          -1.45,
+          114.803
+        ],
+        "max": [
+          -335.3,
+          20.167,
+          264.832
+        ],
+        "center": [
+          -388.86,
+          9.358,
+          189.818
+        ],
+        "radius": 92.804
+      }
+    },
+    {
+      "id": "z2_m4_m3",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_m3.bcaf9803.glb",
+      "bytes": 315680,
+      "priority": 54,
+      "bounds": {
+        "min": [
+          -462.686,
+          -2.5,
+          -379.28
+        ],
+        "max": [
+          -305.073,
+          46.459,
+          -178.948
+        ],
+        "center": [
+          -383.88,
+          21.98,
+          -279.114
+        ],
+        "radius": 129.78
+      }
+    },
+    {
+      "id": "z3_m3_m2",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m3_m2.16cc6db1.glb",
+      "bytes": 44876,
+      "priority": 55,
+      "bounds": {
+        "min": [
+          -385.955,
+          -0.17,
+          -304.837
+        ],
+        "max": [
+          -228.893,
+          8.894,
+          -101.998
+        ],
+        "center": [
+          -307.424,
+          4.362,
+          -203.418
+        ],
+        "radius": 128.35
+      }
+    },
+    {
+      "id": "z2_m1_m4",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m1_m4.031b50af.glb",
+      "bytes": 6512,
+      "priority": 56,
+      "bounds": {
+        "min": [
+          -118.603,
+          -2.5,
+          -478.627
+        ],
+        "max": [
+          -4.837,
+          14.444,
+          -357.879
+        ],
+        "center": [
+          -61.72,
+          5.972,
+          -418.253
+        ],
+        "radius": 83.381
+      }
+    },
+    {
+      "id": "z1_m4_m4",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m4_m4.96055ebf.glb",
+      "bytes": 11328,
+      "priority": 57,
+      "bounds": {
+        "min": [
+          -442.836,
+          -11,
+          -513.906
+        ],
+        "max": [
+          -265.871,
+          31.99,
+          -355.936
+        ],
+        "center": [
+          -354.353,
+          10.495,
+          -434.921
+        ],
+        "radius": 120.54
+      }
+    },
+    {
+      "id": "z3_m1_2",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m1_2.1f8a18ed.glb",
+      "bytes": 55416,
+      "priority": 58,
+      "bounds": {
+        "min": [
+          -149.719,
+          -0.158,
+          301.844
+        ],
+        "max": [
+          3.196,
+          11.313,
+          382.976
+        ],
+        "center": [
+          -73.261,
+          5.577,
+          342.41
+        ],
+        "radius": 86.743
+      }
+    },
+    {
+      "id": "z3_m2_2",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m2_2.50fc436e.glb",
+      "bytes": 33848,
+      "priority": 59,
+      "bounds": {
+        "min": [
+          -183.596,
+          -0.155,
+          284.078
+        ],
+        "max": [
+          -99.186,
+          9.262,
+          384.415
+        ],
+        "center": [
+          -141.391,
+          4.553,
+          334.247
+        ],
+        "radius": 65.729
+      }
+    },
+    {
+      "id": "z2_m3_m4",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_m4.5f5aa038.glb",
+      "bytes": 547012,
+      "priority": 60,
+      "bounds": {
+        "min": [
+          -363.825,
+          -2.5,
+          -481.469
+        ],
+        "max": [
+          -220.047,
+          36.735,
+          -307.23
+        ],
+        "center": [
+          -291.936,
+          17.117,
+          -394.349
+        ],
+        "radius": 114.641
+      }
+    },
+    {
+      "id": "z2_m2_m4",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_m4.fd0ab8d6.glb",
+      "bytes": 210620,
+      "priority": 61,
+      "bounds": {
+        "min": [
+          -243.448,
+          -0.36,
+          -482.102
+        ],
+        "max": [
+          -118.603,
+          18.104,
+          -357.366
+        ],
+        "center": [
+          -181.025,
+          8.872,
+          -419.734
+        ],
+        "radius": 88.722
+      }
+    },
+    {
+      "id": "z3_m4_1",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m4_1.8ca98158.glb",
+      "bytes": 63732,
+      "priority": 62,
+      "bounds": {
+        "min": [
+          -441.063,
+          -0.154,
+          89.673
+        ],
+        "max": [
+          -278.863,
+          11.533,
+          266.118
+        ],
+        "center": [
+          -359.963,
+          5.689,
+          177.896
+        ],
+        "radius": 119.977
+      }
+    },
+    {
+      "id": "z3_m2_m3",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m2_m3.9236cb92.glb",
+      "bytes": 42188,
+      "priority": 63,
+      "bounds": {
+        "min": [
+          -287.416,
+          -0.15,
+          -404.274
+        ],
+        "max": [
+          -170.863,
+          10.554,
+          -210.05
+        ],
+        "center": [
+          -229.14,
+          5.202,
+          -307.162
+        ],
+        "radius": 113.382
+      }
+    },
+    {
+      "id": "z2_m4_m2",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_m2.d7082463.glb",
+      "bytes": 13736,
+      "priority": 64,
+      "bounds": {
+        "min": [
+          -460.678,
+          -2.5,
+          -240
+        ],
+        "max": [
+          -359.985,
+          9.365,
+          -176.648
+        ],
+        "center": [
+          -410.331,
+          3.432,
+          -208.324
+        ],
+        "radius": 59.777
+      }
+    },
+    {
+      "id": "z3_m4_0",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m4_0.c43b72ff.glb",
+      "bytes": 32256,
+      "priority": 65,
+      "bounds": {
+        "min": [
+          -434.93,
+          -0.15,
+          -0.19
+        ],
+        "max": [
+          -299.01,
+          8.516,
+          152.449
+        ],
+        "center": [
+          -366.97,
+          4.183,
+          76.129
+        ],
+        "radius": 102.284
+      }
+    },
+    {
+      "id": "z3_m1_3",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m1_3.52b0b6b7.glb",
+      "bytes": 19748,
+      "priority": 66,
+      "bounds": {
+        "min": [
+          -117.815,
+          -0.152,
+          356.423
+        ],
+        "max": [
+          -35.251,
+          8.525,
+          382.993
+        ],
+        "center": [
+          -76.533,
+          4.187,
+          369.708
+        ],
+        "radius": 43.584
+      }
+    },
+    {
+      "id": "z3_m4_m2",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m4_m2.35f141e5.glb",
+      "bytes": 38188,
+      "priority": 67,
+      "bounds": {
+        "min": [
+          -424.945,
+          -0.149,
+          -283.496
+        ],
+        "max": [
+          -301.054,
+          8.418,
+          -158.463
+        ],
+        "center": [
+          -362.999,
+          4.134,
+          -220.98
+        ],
+        "radius": 88.113
+      }
+    },
+    {
+      "id": "z3_m3_m3",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m3_m3.b6b90c7e.glb",
+      "bytes": 16036,
+      "priority": 68,
+      "bounds": {
+        "min": [
+          -365.647,
+          -0.145,
+          -361.326
+        ],
+        "max": [
+          -223.369,
+          14.875,
+          -255.836
+        ],
+        "center": [
+          -294.508,
+          7.365,
+          -308.581
+        ],
+        "radius": 88.877
+      }
+    },
+    {
+      "id": "z3_m2_m4",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m2_m4.ed27550f.glb",
+      "bytes": 101712,
+      "priority": 69,
+      "bounds": {
+        "min": [
+          -296.5,
+          -0.158,
+          -463.493
+        ],
+        "max": [
+          -156.049,
+          11.225,
+          -306.286
+        ],
+        "center": [
+          -226.274,
+          5.534,
+          -384.889
+        ],
+        "radius": 105.558
+      }
+    },
+    {
+      "id": "z2_m1_m5",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m1_m5.ad86a8bd.glb",
+      "bytes": 13672,
+      "priority": 70,
+      "bounds": {
+        "min": [
+          -120.558,
+          -2.5,
+          -722.544
+        ],
+        "max": [
+          -14.38,
+          20.635,
+          -478.581
+        ],
+        "center": [
+          -67.469,
+          9.068,
+          -600.562
+        ],
+        "radius": 133.536
+      }
+    },
+    {
+      "id": "z3_m4_m3",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m4_m3.9b6ae0f0.glb",
+      "bytes": 39940,
+      "priority": 71,
+      "bounds": {
+        "min": [
+          -440.006,
+          -0.151,
+          -379.773
+        ],
+        "max": [
+          -307.739,
+          17.398,
+          -216.377
+        ],
+        "center": [
+          -373.872,
+          8.624,
+          -298.075
+        ],
+        "radius": 105.476
+      }
+    },
+    {
+      "id": "z2_m2_m5",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_m5.4322d6b6.glb",
+      "bytes": 212456,
+      "priority": 72,
+      "bounds": {
+        "min": [
+          -242.563,
+          -2.5,
+          -602.587
+        ],
+        "max": [
+          -118.603,
+          15.268,
+          -478.627
+        ],
+        "center": [
+          -180.583,
+          6.384,
+          -540.607
+        ],
+        "radius": 88.102
+      }
+    },
+    {
+      "id": "z2_m4_m4",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_m4.1150490c.glb",
+      "bytes": 899524,
+      "priority": 73,
+      "bounds": {
+        "min": [
+          -442.836,
+          -2.5,
+          -482.217
+        ],
+        "max": [
+          -358.472,
+          62.137,
+          -357.879
+        ],
+        "center": [
+          -400.654,
+          29.819,
+          -420.048
+        ],
+        "radius": 81.785
+      }
+    },
+    {
+      "id": "z3_m3_m4",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m3_m4.70cc15a3.glb",
+      "bytes": 50796,
+      "priority": 74,
+      "bounds": {
+        "min": [
+          -377.263,
+          -0.154,
+          -482.079
+        ],
+        "max": [
+          -187.026,
+          11.608,
+          -342.772
+        ],
+        "center": [
+          -282.145,
+          5.727,
+          -412.426
+        ],
+        "radius": 118.041
+      }
+    },
+    {
+      "id": "z2_m3_m5",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_m5.6869e244.glb",
+      "bytes": 468624,
+      "priority": 75,
+      "bounds": {
+        "min": [
+          -365.118,
+          -2.5,
+          -608.681
+        ],
+        "max": [
+          -231.639,
+          53.877,
+          -478.255
+        ],
+        "center": [
+          -298.379,
+          25.688,
+          -543.468
+        ],
+        "radius": 97.476
+      }
+    },
+    {
+      "id": "z3_m4_m4",
+      "zone": "zone_03_foliage",
+      "url": "optimized/tiles/tile_z3_m4_m4.69d17498.glb",
+      "bytes": 56140,
+      "priority": 76,
+      "bounds": {
+        "min": [
+          -436.041,
+          -0.16,
+          -466.063
+        ],
+        "max": [
+          -301.738,
+          16.886,
+          -299.024
+        ],
+        "center": [
+          -368.89,
+          8.363,
+          -382.544
+        ],
+        "radius": 107.506
+      }
+    },
+    {
+      "id": "z1_m3_m6",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_m6.a6f4ce0f.glb",
+      "bytes": 8548,
+      "priority": 77,
+      "bounds": {
+        "min": [
+          -316.914,
+          4.349,
+          -720.629
+        ],
+        "max": [
+          -228.318,
+          11.842,
+          -621.57
+        ],
+        "center": [
+          -272.616,
+          8.096,
+          -671.099
+        ],
+        "radius": 66.555
+      }
+    },
+    {
+      "id": "z2_m4_m5",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_m5.0da6389f.glb",
+      "bytes": 749444,
+      "priority": 78,
+      "bounds": {
+        "min": [
+          -438.36,
+          -2.5,
+          -602.604
+        ],
+        "max": [
+          -357.39,
+          62.139,
+          -466.545
+        ],
+        "center": [
+          -397.875,
+          29.82,
+          -534.575
+        ],
+        "radius": 85.508
+      }
+    },
+    {
+      "id": "z2_m2_m6",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m2_m6.8f5cb69d.glb",
+      "bytes": 10956,
+      "priority": 79,
+      "bounds": {
+        "min": [
+          -242.563,
+          -2.5,
+          -773.083
+        ],
+        "max": [
+          -98.634,
+          16.464,
+          -597.234
+        ],
+        "center": [
+          -170.598,
+          6.982,
+          -685.158
+        ],
+        "radius": 114.015
+      }
+    },
+    {
+      "id": "z2_m3_m6",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_m6.f8a47d56.glb",
+      "bytes": 261288,
+      "priority": 80,
+      "bounds": {
+        "min": [
+          -362.39,
+          -2.5,
+          -721.753
+        ],
+        "max": [
+          -234.7,
+          53.723,
+          -588.83
+        ],
+        "center": [
+          -298.545,
+          25.611,
+          -655.291
+        ],
+        "radius": 96.351
+      }
+    },
+    {
+      "id": "z2_m4_m6",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_m6.68d2d311.glb",
+      "bytes": 149324,
+      "priority": 81,
+      "bounds": {
+        "min": [
+          -417.262,
+          -2.5,
+          -734.155
+        ],
+        "max": [
+          -342.085,
+          54.373,
+          -597.188
+        ],
+        "center": [
+          -379.674,
+          25.936,
+          -665.671
+        ],
+        "radius": 83.136
+      }
+    },
+    {
+      "id": "z1_m3_m7",
+      "zone": "zone_01_heritage_core",
+      "url": "optimized/tiles/tile_z1_m3_m7.3c151d1c.glb",
+      "bytes": 7664,
+      "priority": 82,
+      "bounds": {
+        "min": [
+          -382.771,
+          4.561,
+          -818.376
+        ],
+        "max": [
+          -283.952,
+          22.26,
+          -719.337
+        ],
+        "center": [
+          -333.361,
+          13.411,
+          -768.856
+        ],
+        "radius": 70.511
+      }
+    },
+    {
+      "id": "z2_m3_m7",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m3_m7.9833ff4c.glb",
+      "bytes": 46788,
+      "priority": 83,
+      "bounds": {
+        "min": [
+          -361.496,
+          -2.5,
+          -870.803
+        ],
+        "max": [
+          -237.164,
+          21.348,
+          -717.284
+        ],
+        "center": [
+          -299.33,
+          9.424,
+          -794.043
+        ],
+        "radius": 99.493
+      }
+    },
+    {
+      "id": "z2_m4_m7",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_m7.d5a34f85.glb",
+      "bytes": 23672,
+      "priority": 84,
+      "bounds": {
+        "min": [
+          -412.01,
+          -2.5,
+          -841.384
+        ],
+        "max": [
+          -358.889,
+          26.319,
+          -718.318
+        ],
+        "center": [
+          -385.45,
+          11.909,
+          -779.851
+        ],
+        "radius": 68.552
+      }
+    },
+    {
+      "id": "z2_m4_m8",
+      "zone": "zone_02_campus_modern",
+      "url": "optimized/tiles/tile_z2_m4_m8.8fff3c37.glb",
+      "bytes": 16900,
+      "priority": 85,
+      "bounds": {
+        "min": [
+          -408.278,
+          -2.5,
+          -943.187
+        ],
+        "max": [
+          -358.563,
+          19.547,
+          -839.755
+        ],
+        "center": [
+          -383.421,
+          8.523,
+          -891.471
+        ],
+        "radius": 58.429
+      }
+    }
+  ],
+  "collider": {
+    "glbUrl": "optimized/campus_collider_opt.bfe3c8dd.glb",
+    "bytes": 1614364
+  },
+  "landmarks": {
+    "url": "optimized/landmarks.64d8268f.json",
+    "bytes": 38959
+  },
+  "contours": {
+    "url": "optimized/terrain_contours.9187e36c.json",
+    "bytes": 8262
+  },
+  "minimap": {
+    "url": "optimized/minimap_bg.4a93a248.webp",
+    "fallbackUrl": "minimap_bg.png",
+    "width": 640,
+    "height": 1292,
+    "bytes": 58766
+  }
+}

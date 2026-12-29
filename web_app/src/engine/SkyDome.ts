@@ -3,12 +3,16 @@ import type { EnvState } from './timeOfDay';
 
 const SKY_RADIUS = 5500;
 const STAR_RADIUS = 5000;
+/** 避免落日(0.08)等微弱透明度下每帧绘制 2,600 颗几乎不可见的加法星点 */
+const STAR_VISIBILITY_THRESHOLD = 0.12;
 
 const SKY_VERTEX = /* glsl */ `
   varying vec3 vDir;
   void main() {
     vDir = position;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    // 仅应用相机旋转矩阵（消除平移），天空盒永远居中于相机且零 CPU 矩阵重算
+    vec3 rotated = mat3(viewMatrix) * position;
+    gl_Position = projectionMatrix * vec4(rotated, 1.0);
   }
 `;
 
@@ -44,7 +48,8 @@ const STAR_VERTEX = /* glsl */ `
   varying float vAlpha;
 
   void main() {
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec3 rotated = mat3(viewMatrix) * position;
+    gl_Position = projectionMatrix * vec4(rotated, 1.0);
     float twinkle = 0.62 + 0.38 * sin(uTime * (0.9 + aPhase * 2.4) + aPhase * 43.0);
     vAlpha = twinkle;
     gl_PointSize = aSize * uPixelRatio;
@@ -107,7 +112,10 @@ export class SkyDome {
     this.mesh.name = 'SkyDome';
     this.mesh.renderOrder = -100;
     this.mesh.frustumCulled = false;
-    this.mesh.matrixAutoUpdate = true;
+    this.mesh.matrixAutoUpdate = false;
+    this.mesh.matrixWorldAutoUpdate = false;
+    this.mesh.updateMatrix();
+    this.mesh.updateMatrixWorld(true);
 
     this.starUniforms = {
       uTime: { value: 0 },
@@ -127,12 +135,13 @@ export class SkyDome {
     this.stars.name = 'StarField';
     this.stars.frustumCulled = false;
     this.stars.visible = false;
+    this.stars.matrixAutoUpdate = false;
+    this.stars.matrixWorldAutoUpdate = false;
+    this.stars.updateMatrix();
+    this.stars.updateMatrixWorld(true);
   }
 
-  update(env: EnvState, elapsed: number, cameraPosition: THREE.Vector3, pixelRatio: number): void {
-    this.mesh.position.copy(cameraPosition);
-    this.stars.position.copy(cameraPosition);
-
+  update(env: EnvState, elapsed: number, _cameraPosition: THREE.Vector3, pixelRatio: number): void {
     this.skyUniforms.uTop.value.copy(env.skyTop);
     this.skyUniforms.uHorizon.value.copy(env.skyHorizon);
     this.skyUniforms.uBottom.value.copy(env.skyBottom);
@@ -140,10 +149,13 @@ export class SkyDome {
     this.skyUniforms.uSunColor.value.copy(env.sunColor);
     this.skyUniforms.uSunGlow.value = env.sunGlow;
 
-    this.starUniforms.uTime.value = elapsed;
-    this.starUniforms.uOpacity.value = env.starOpacity;
-    this.starUniforms.uPixelRatio.value = pixelRatio;
-    this.stars.visible = env.starOpacity > 0.01;
+    const showStars = env.starOpacity >= STAR_VISIBILITY_THRESHOLD;
+    this.stars.visible = showStars;
+    if (showStars) {
+      this.starUniforms.uTime.value = elapsed;
+      this.starUniforms.uOpacity.value = env.starOpacity;
+      this.starUniforms.uPixelRatio.value = pixelRatio;
+    }
   }
 
   dispose(): void {

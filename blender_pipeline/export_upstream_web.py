@@ -1359,7 +1359,36 @@ def compute_landmarks_and_bounds(records, sc, dg, survey):
 # ---------------------------------------------------------------------------
 # 主流程
 # ---------------------------------------------------------------------------
+def _guard_against_legacy_overwrite():
+    """防止误跑历史 M1 导出脚本覆盖新版第 31 版/定向图校准资产与坐标系。"""
+    if "--allow-legacy-overwrite" in sys.argv:
+        log("检测到 --allow-legacy-overwrite，允许覆盖写入 web_app/public/assets/。")
+        return
+    revised_markers = [
+        ZONES_DIR / "academies_v50.glb",
+        COLLIDERS_DIR / "academies_v50_collider.glb",
+        ASSETS_DIR / "assets-manifest.json",
+    ]
+    hit_markers = [str(p.relative_to(PROJECT_ROOT)) for p in revised_markers if p.exists()]
+    if LANDMARKS_PATH.exists():
+        try:
+            lm_existing = json.loads(LANDMARKS_PATH.read_text(encoding="utf-8"))
+            if any(k in lm_existing for k in ("horizontal_scale", "local_revision", "map31_web_update")):
+                hit_markers.append("web_app/public/assets/landmarks.json(新版校准坐标)")
+        except Exception:
+            pass
+    if hit_markers:
+        raise RuntimeError(
+            "【安全门禁拦截】检测到 web_app/public/assets/ 已存在新版校准/精修发布资产：\n"
+            f"  - {', '.join(hit_markers)}\n"
+            "直接运行历史基础导出脚本 blender_pipeline/export_upstream_web.py 将覆盖四份旧版 GLB、"
+            "landmarks.json 与 minimap_bg.png，导致与新版 academies_v50*.glb 坐标系和比例严重断裂。\n"
+            "若确需重跑历史基础导出，请显式传入命令行参数：--allow-legacy-overwrite"
+        )
+
+
 def main():
+    _guard_against_legacy_overwrite()
     t_start = time.time()
     for d in (ZONES_DIR, COLLIDERS_DIR, ASSETS_DIR):
         d.mkdir(parents=True, exist_ok=True)

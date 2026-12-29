@@ -77,3 +77,58 @@ export interface Pose2D {
   z: number;
   yaw: number;
 }
+
+export interface PaletteEntry {
+  baseColor: [number, number, number];
+  roughness: number;
+  metalness: number;
+  emissive: [number, number, number];
+  /** 0=none, 1=lamp/lantern, 2=tail/accent, 3=glass/window */
+  emissiveKind: 0 | 1 | 2 | 3;
+}
+
+export interface PaletteData {
+  version: number;
+  count: number;
+  entries: PaletteEntry[];
+}
+
+export interface HeightfieldMeta {
+  /** 相对 assets/ 的路径，如 "optimized/heightfield.<hash>.bin" */
+  url: string;
+  gridSize: number;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  minY: number;
+  maxY: number;
+}
+
+export interface TileEntry {
+  id: string;
+  zone: ZoneId;
+  url: string;
+  bytes: number;
+  priority: number;
+  bounds: { min: Vec3Tuple; max: Vec3Tuple; center: Vec3Tuple; radius: number };
+}
+
+export interface AssetsManifest {
+  version: number;
+  generatedAt: string;
+  palette: { url: string; count: number; bytes: number };
+  heightfield: HeightfieldMeta;
+  macroShell: { url: string; bytes: number; triangles: number };
+  tiles: TileEntry[];
+  collider: {
+    glbUrl: string;
+    bytes: number;
+    snapshotUrl?: string;
+    snapshotBytes?: number;
+    rapierVersion?: string;
+  };
+  landmarks: { url: string; bytes: number };
+  contours: { url: string; bytes: number };
+  minimap: { url: string; fallbackUrl: string; width: number; height: number; bytes: number };
+}

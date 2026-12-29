@@ -3,7 +3,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { useAppStore } from '../store/useAppStore';
 import type { PlayerMode } from '../types';
 
-const UPDATE_INTERVAL_MS = 60;
+const FALLBACK_INTERVAL_MS = 60;
 
 /** 不同模式下的标签淡出距离（米）：[完全可见上限, 完全淡出下限] */
 const FADE_RANGE: Record<PlayerMode, [number, number]> = {
@@ -19,7 +19,12 @@ interface LabelBounds {
   bottom: number;
 }
 
-/** 优先保留选中和较近的地标，避免投影后的标签互相遮挡。 */
+interface LabelSize {
+  w: number;
+  h: number;
+}
+
+/** 优先保留选中和较近的地标，避免投影后的标签互相遮挡；rAF 帧同步 + ResizeObserver 尺寸缓存零 Forced Reflow */
 export function FloatingLabels() {
   const isMobile = useIsMobile();
   const landmarks = useAppStore((state) => state.landmarks);
@@ -28,6 +33,64 @@ export function FloatingLabels() {
   const mode = useAppStore((state) => state.mode);
   const selectedId = useAppStore((state) => state.selectedLandmark?.id ?? null);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const sizesRef = useRef<Map<string, LabelSize>>(new Map());
+  const viewportRef = useRef({
+    width: typeof document !== 'undefined' ? document.documentElement.clientWidth : 1280,
+    height: typeof document !== 'undefined' ? document.documentElement.clientHeight : 720,
+  });
+
+  // 挂载/字号变化时用 ResizeObserver 维护尺寸缓存，彻底消除每帧读取 offsetWidth/offsetHeight
+  useEffect(() => {
+    if (!showLabels || landmarks.length === 0) return;
+
+    const sizes = sizesRef.current;
+    sizes.clear();
+
+    const measureAll = () => {
+      for (let i = 0; i < landmarks.length; i += 1) {
+        const el = refs.current[i];
+        if (!el) continue;
+        sizes.set(landmarks[i].id, { w: el.offsetWidth, h: el.offsetHeight });
+      }
+    };
+    measureAll();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const target = entry.target as HTMLElement;
+          const id = target.dataset.landmarkId;
+          if (!id) continue;
+          const box = entry.borderBoxSize?.[0];
+          if (box) {
+            sizes.set(id, { w: box.inlineSize, h: box.blockSize });
+          } else {
+            sizes.set(id, {
+              w: entry.contentRect.width,
+              h: entry.contentRect.height,
+            });
+          }
+        }
+      });
+      for (let i = 0; i < landmarks.length; i += 1) {
+        const el = refs.current[i];
+        if (el) observer.observe(el);
+      }
+    }
+
+    const onResize = () => {
+      viewportRef.current.width = document.documentElement.clientWidth;
+      viewportRef.current.height = document.documentElement.clientHeight;
+    };
+    onResize();
+    window.addEventListener('resize', onResize, { passive: true });
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [showLabels, landmarks, isMobile]);
 
   useEffect(() => {
     if (!engine || !showLabels) return;
@@ -39,8 +102,8 @@ export function FloatingLabels() {
     const tick = (includeCached = false) => {
       const projected = engine.getProjectedLandmarks(includeCached);
       if (!projected) return;
-      const viewportWidth = document.documentElement.clientWidth;
-      const viewportHeight = document.documentElement.clientHeight;
+      const { width: viewportWidth, height: viewportHeight } = viewportRef.current;
+      const sizes = sizesRef.current;
       const candidates = [];
 
       for (let i = 0; i < projected.length; i += 1) {
@@ -49,21 +112,30 @@ export function FloatingLabels() {
         if (!element || !item.visible) continue;
 
         const active = item.id === selectedId;
-        const opacity = active || item.distance <= fullDistance
-          ? 1
-          : 1 - (item.distance - fullDistance) / (fadeDistance - fullDistance);
+        const opacity =
+          active || item.distance <= fullDistance
+            ? 1
+            : 1 - (item.distance - fullDistance) / (fadeDistance - fullDistance);
         if (opacity < 0.01) continue;
 
-        // 先批量读取尺寸，再写样式。标签锚点位于矩形底边中心。
-        const halfWidth = element.offsetWidth / 2;
+        let size = sizes.get(item.id);
+        if (!size || size.w === 0) {
+          size = { w: element.offsetWidth, h: element.offsetHeight };
+          sizes.set(item.id, size);
+        }
+
+        const halfWidth = size.w / 2;
         const left = item.x - halfWidth;
         const right = item.x + halfWidth;
-        const top = item.y - element.offsetHeight;
+        const top = item.y - size.h;
         const bottom = item.y;
         if (right <= 0 || left >= viewportWidth || bottom <= 0 || top >= viewportHeight) continue;
 
         candidates.push({
-          element, item, active, opacity,
+          element,
+          item,
+          active,
+          opacity,
           bounds: {
             left: left - halfGap,
             right: right + halfGap,
@@ -73,15 +145,24 @@ export function FloatingLabels() {
         });
       }
 
-      candidates.sort((a, b) => Number(b.active) - Number(a.active) || a.item.distance - b.item.distance);
+      candidates.sort(
+        (a, b) => Number(b.active) - Number(a.active) || a.item.distance - b.item.distance,
+      );
       const placed: LabelBounds[] = [];
       const shown = new Set<HTMLButtonElement>();
       for (const { element, item, opacity, bounds } of candidates) {
         if (placed.length >= maxLabels) break;
-        if (placed.some((other) =>
-          bounds.left < other.right && bounds.right > other.left &&
-          bounds.top < other.bottom && bounds.bottom > other.top,
-        )) continue;
+        if (
+          placed.some(
+            (other) =>
+              bounds.left < other.right &&
+              bounds.right > other.left &&
+              bounds.top < other.bottom &&
+              bounds.bottom > other.top,
+          )
+        ) {
+          continue;
+        }
 
         placed.push(bounds);
         shown.add(element);
@@ -103,7 +184,14 @@ export function FloatingLabels() {
     };
 
     tick(true);
-    const timer = window.setInterval(tick, UPDATE_INTERVAL_MS);
+
+    if (typeof engine.addFrameListener === 'function') {
+      return engine.addFrameListener((moved) => {
+        if (moved) tick(false);
+      });
+    }
+
+    const timer = window.setInterval(() => tick(false), FALLBACK_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [engine, showLabels, mode, landmarks, isMobile, selectedId]);
 
@@ -116,6 +204,7 @@ export function FloatingLabels() {
         return (
           <button
             key={landmark.id}
+            data-landmark-id={landmark.id}
             ref={(element) => {
               refs.current[index] = element;
             }}
@@ -124,13 +213,19 @@ export function FloatingLabels() {
               useAppStore.getState().selectLandmark(landmark);
               if (isMobile) useAppStore.getState().setMobileSheet('detail');
             }}
-            style={{ opacity: 0, visibility: 'hidden', pointerEvents: 'none' }}
-            className={`absolute left-0 top-0 whitespace-nowrap rounded-full border backdrop-blur-sm transition-colors ${
+            style={{
+              opacity: 0,
+              visibility: 'hidden',
+              pointerEvents: 'none',
+              willChange: 'transform',
+              contain: 'layout style',
+            }}
+            className={`absolute left-0 top-0 whitespace-nowrap rounded-full border transition-colors ${
               isMobile ? 'px-1.5 py-[1px] text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
             } tracking-wider ${
               active
-                ? 'border-jz-gold bg-jz-red/85 text-jz-paper'
-                : 'border-jz-gold/40 bg-slate-950/55 text-jz-goldlight hover:border-jz-gold'
+                ? 'border-jz-gold bg-jz-red/95 text-jz-paper shadow-sm'
+                : 'border-jz-gold/45 bg-slate-950/88 text-jz-goldlight hover:border-jz-gold'
             }`}
           >
             {landmark.name}

@@ -68,6 +68,8 @@ void main() {
 `;
 
 const FRAGMENT_SHADER = /* glsl */ `
+uniform float uNightFactor;
+
 varying float vNightFactor;
 varying float vColorMix;
 varying float vAlpha;
@@ -77,6 +79,35 @@ varying float vTwinkle;
 void main() {
   if (vAlpha <= 0.003) discard;
   vec2 uv = gl_PointCoord - vec2(0.5);
+
+  // 一致 uniform 早退分支（0 warp divergence），纯白天/纯夜晚直接省去另一路 50% 数学开销
+  if (uNightFactor < 0.005) {
+    float s = sin(vAngle);
+    float c = cos(vAngle);
+    vec2 ruv = vec2(c * uv.x - s * uv.y, s * uv.x + c * uv.y);
+    vec2 petalUv = ruv * vec2(2.1, 3.3);
+    float petalMask = smoothstep(1.0, 0.42, length(petalUv));
+    float petalAlpha = petalMask * vAlpha * 0.9;
+    if (petalAlpha <= 0.003) discard;
+    vec3 petalColor = mix(vec3(1.0, 0.27, 0.14), vec3(1.0, 0.66, 0.34), smoothstep(0.0, 0.7, vColorMix));
+    petalColor = mix(petalColor, vec3(1.0, 0.44, 0.55), smoothstep(0.75, 1.0, vColorMix) * 0.65);
+    petalColor *= 0.85 + 0.25 * smoothstep(0.4, -0.3, ruv.x * 4.0);
+    gl_FragColor = vec4(petalColor, petalAlpha);
+    return;
+  }
+
+  if (uNightFactor > 0.995) {
+    float d = length(uv) * 2.0;
+    float halo = exp(-d * d * 4.8);
+    float core = exp(-d * d * 36.0);
+    float fireflyAlpha = clamp(halo * 0.85 + core * 0.6, 0.0, 1.0) * vAlpha;
+    if (fireflyAlpha <= 0.003) discard;
+    vec3 fireflyColor = mix(vec3(1.0, 0.85, 0.36), vec3(0.76, 1.0, 0.5), smoothstep(0.35, 0.85, vColorMix));
+    vec3 fireflyRgb = fireflyColor * (0.75 + core * 1.8);
+    gl_FragColor = vec4(fireflyRgb, fireflyAlpha);
+    return;
+  }
+
   float d = length(uv) * 2.0;
 
   // 凤凰木花瓣：带弧度的椭圆花瓣，橙红至金粉渐变

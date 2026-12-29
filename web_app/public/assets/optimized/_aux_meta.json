@@ -1,0 +1,13 @@
+{
+  "minimap": {
+    "url": "optimized/minimap_bg.4a93a248.webp",
+    "fallbackUrl": "minimap_bg.png",
+    "width": 640,
+    "height": 1292,
+    "bytes": 58766
+  },
+  "contours": {
+    "url": "optimized/terrain_contours.9187e36c.json",
+    "bytes": 8262
+  }
+}

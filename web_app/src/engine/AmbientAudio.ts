@@ -21,7 +21,16 @@ const BELL_PARTIALS: BellPartial[] = [
   { ratio: 4.07, amplitude: 0.08, decay: 1.7 },
 ];
 
+const CRICKET_VOICES = [
+  { freq: 4250, amRate: 24.5, phraseRate: 0.37, pan: -0.55, offset: 0.1 },
+  { freq: 4620, amRate: 27.2, phraseRate: 0.29, pan: 0.6, offset: 1.1 },
+] as const;
+
 const BASE_CHIME_FREQ = 146.83; // D3，低沉悠远
+const PINK_NOISE_SECONDS = 2;
+
+/** 按采样率缓存 2 秒单声道粉红噪声样本，反复开关声音零重复计算且省 67% 内存 */
+const pinkNoiseCache = new Map<number, Float32Array>();
 
 function getAudioContextCtor(): AudioContextCtor | null {
   if (typeof window === 'undefined') return null;
@@ -29,14 +38,25 @@ function getAudioContextCtor(): AudioContextCtor | null {
   return window.AudioContext ?? win.webkitAudioContext ?? null;
 }
 
+function isDocumentHidden(): boolean {
+  return typeof document !== 'undefined' && document.hidden;
+}
+
+function isContextSuspendedOrInterrupted(ctx: AudioContext): boolean {
+  const state = ctx.state as string;
+  return state === 'suspended' || state === 'interrupted';
+}
+
 /**
  * 纯 Web Audio API 程序化声景：零音频文件依赖。
  * - 默认关闭，仅在用户手势触发 setEnabled(true) 时创建并 resume AudioContext；
- * - 滤波粉噪合成山风与夏夜虫鸣，正弦扫频合成鸟鸣，泛音正弦包络合成钟声（带山谷回声）；
- * - 关闭时淡出主增益后停止全部源节点、断开所有节点并关闭 AudioContext，彻底释放资源。
+ * - 监听 visibilitychange 与 iOS 'interrupted' 状态，后台自动 suspend 零耗电、零节点堆积与切回爆音；
+ * - 白天自动断开虫鸣重型 DSP 子图（省 ~50% DSP 负载），黄昏/夜晚按需接入；
+ * - 2 秒单声道粉红噪声缓存复用；钟声通过 osc.onended 精确驱动总线释放。
  */
 export class AmbientAudio {
   private ctx: AudioContext | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
   private masterGain: GainNode | null = null;
   private birdBus: GainNode | null = null;
   private cricketBus: GainNode | null = null;
@@ -47,16 +67,24 @@ export class AmbientAudio {
 
   private readonly activeSources = new Set<AudioScheduledSourceNode>();
   private readonly managedNodes = new Set<AudioNode>();
-  private readonly nodeCleanupTimers = new Set<number>();
+  private readonly cricketSources = new Set<AudioScheduledSourceNode>();
+  private readonly cricketNodes = new Set<AudioNode>();
 
   private birdTimer: number | null = null;
   private chimeTimer: number | null = null;
+  private cricketStopTimer: number | null = null;
   private closeTimer: number | null = null;
   private pendingCloseCtx: AudioContext | null = null;
 
   private enabled = false;
   private disposed = false;
   private timeOfDay: TimeOfDayKey = 'sunset';
+
+  constructor() {
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
+  }
 
   setEnabled(enabled: boolean): void {
     if (this.disposed) return;
@@ -71,7 +99,10 @@ export class AmbientAudio {
 
     if (this.ctx) {
       this.enabled = true;
-      if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
+      if (!isDocumentHidden()) {
+        this.resumeContextIfNeeded(this.ctx);
+        this.ensureSchedulers();
+      }
       return;
     }
 
@@ -83,11 +114,16 @@ export class AmbientAudio {
       this.ctx = ctx;
       this.enabled = true;
 
+      this.bindContextStateChange(ctx);
       this.buildGraph(ctx);
-      if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
       this.applyTimeOfDayMix(true);
-      this.scheduleNextBird();
-      this.scheduleNextChime();
+
+      if (isDocumentHidden()) {
+        void ctx.suspend().catch(() => {});
+      } else {
+        this.resumeContextIfNeeded(ctx);
+        this.ensureSchedulers();
+      }
     } catch {
       this.teardownGraph(0);
       this.enabled = false;
@@ -100,14 +136,22 @@ export class AmbientAudio {
     if (!this.ctx || !this.enabled) return;
     this.applyTimeOfDayMix(false);
     if (changed && timeOfDay === 'night') {
-      this.triggerBell(0.42); // 入夜轻鸣一声远钟
+      this.triggerBell(0.42); // 入夜轻鸣一声远钟（仅在 running 且前台生效）
     }
   }
 
   /** 手动敲一声翠亨钟（仅在声音开启时发声） */
   playChime(): void {
     if (!this.ctx || !this.enabled || this.disposed) return;
-    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
+    if (isContextSuspendedOrInterrupted(this.ctx)) {
+      void this.ctx
+        .resume()
+        .then(() => {
+          if (this.enabled && !this.disposed) this.triggerBell(0.85);
+        })
+        .catch(() => {});
+      return;
+    }
     this.triggerBell(0.85);
   }
 
@@ -115,15 +159,64 @@ export class AmbientAudio {
     const ctx = this.ctx;
     const filter = this.footstepFilter;
     const gain = this.footstepGain?.gain;
-    if (!this.enabled || ctx?.state !== 'running' || !filter || !gain) return;
+    if (!this.enabled || !ctx || ctx.state !== 'running' || isDocumentHidden() || !filter || !gain) {
+      return;
+    }
 
     const now = ctx.currentTime;
+    // 清理尚未结束的旧自动化曲线，防止高倍速疾跑包络打架产生 click 杂音
+    filter.frequency.cancelScheduledValues(now);
+    gain.cancelScheduledValues(now);
+
     filter.frequency.setValueAtTime((sprint ? 830 : 660) + Math.random() * 120, now);
     filter.frequency.exponentialRampToValueAtTime(280, now + 0.08);
     gain.setValueAtTime(0.0001, now);
     gain.linearRampToValueAtTime(sprint ? 0.12 : 0.088, now + 0.007);
     gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
-    gain.setValueAtTime(0, now + 0.10);
+    gain.setValueAtTime(0, now + 0.1);
+  }
+
+  // ---------------------------------------------------------------- 生命周期与 iOS 恢复
+
+  private readonly onVisibilityChange = (): void => {
+    if (this.disposed || !this.enabled || !this.ctx) return;
+
+    if (isDocumentHidden()) {
+      this.clearEventTimers();
+      if (this.ctx.state === 'running') {
+        void this.ctx.suspend().catch(() => {});
+      }
+      return;
+    }
+
+    this.resumeContextIfNeeded(this.ctx);
+    this.ensureSchedulers();
+  };
+
+  private bindContextStateChange(ctx: AudioContext): void {
+    ctx.onstatechange = () => {
+      if (this.disposed || this.ctx !== ctx) return;
+      if (!this.enabled || isDocumentHidden()) return;
+
+      if (ctx.state === 'running') {
+        this.ensureSchedulers();
+      } else if ((ctx.state as string) === 'interrupted') {
+        // iOS 来电/锁屏中断后，前台恢复时尝试自愈
+        this.resumeContextIfNeeded(ctx);
+      }
+    };
+  }
+
+  private resumeContextIfNeeded(ctx: AudioContext): void {
+    if (isContextSuspendedOrInterrupted(ctx)) {
+      void ctx.resume().catch(() => {});
+    }
+  }
+
+  private ensureSchedulers(): void {
+    if (!this.enabled || !this.ctx || this.disposed || isDocumentHidden()) return;
+    if (this.birdTimer === null) this.scheduleNextBird();
+    if (this.chimeTimer === null) this.scheduleNextChime();
   }
 
   // ---------------------------------------------------------------- 图构建
@@ -158,10 +251,13 @@ export class AmbientAudio {
     echoFilter.connect(echoReturn);
     echoReturn.connect(master);
     this.echoInput = echoInput;
-    for (const node of [echoInput, delay, feedback, echoFilter, echoReturn]) this.managedNodes.add(node);
+    for (const node of [echoInput, delay, feedback, echoFilter, echoReturn]) {
+      this.managedNodes.add(node);
+    }
 
-    // 3 秒立体声粉红噪声缓冲（Paul Kellet 滤波），供风声与虫鸣共用
-    const noiseBuffer = this.createPinkNoiseBuffer(ctx, 3);
+    // 2 秒单声道粉红噪声缓冲（模块级采样缓存复用），供风声、脚步与夜间虫鸣共用
+    const noiseBuffer = this.createPinkNoiseBuffer(ctx, PINK_NOISE_SECONDS);
+    this.noiseBuffer = noiseBuffer;
 
     // 脚步共用一条常驻噪声链，落脚只调增益包络，不创建新的音频节点。
     const footstepSource = ctx.createBufferSource();
@@ -204,7 +300,7 @@ export class AmbientAudio {
     windSource.connect(windFilter);
     windFilter.connect(windGain);
     windGain.connect(master);
-    windSource.start(now, Math.random() * 2);
+    windSource.start(now, Math.random() * 1.5);
     windLfo.start(now);
     this.trackPersistentSource(windSource);
     this.trackPersistentSource(windLfo);
@@ -223,18 +319,24 @@ export class AmbientAudio {
     this.managedNodes.add(birdBus);
     this.managedNodes.add(birdEchoSend);
 
-    // 3) 夏夜虫鸣：两路窄带通粉噪 + 振翅幅度调制 + 慢速乐句包络，左右声道展开
+    // 3) 夏夜虫鸣总线（子图按需在黄昏/夜晚动态构建，白天断开省 ~50% DSP 负载）
     const cricketBus = ctx.createGain();
     cricketBus.gain.value = 0;
     cricketBus.connect(master);
     this.cricketBus = cricketBus;
     this.managedNodes.add(cricketBus);
+  }
 
-    const cricketVoices = [
-      { freq: 4250, amRate: 24.5, phraseRate: 0.37, pan: -0.55, offset: 0.1 },
-      { freq: 4620, amRate: 27.2, phraseRate: 0.29, pan: 0.6, offset: 1.7 },
-    ];
-    for (const voice of cricketVoices) {
+  /** 按需启动两路夏夜虫鸣 DSP 子图 */
+  private ensureCricketsRunning(ctx: AudioContext): void {
+    this.clearCricketStopTimer();
+    if (this.cricketSources.size > 0 || !this.cricketBus || !this.noiseBuffer) return;
+
+    const now = ctx.currentTime;
+    const noiseBuffer = this.noiseBuffer;
+    const cricketBus = this.cricketBus;
+
+    for (const voice of CRICKET_VOICES) {
       const src = ctx.createBufferSource();
       src.buffer = noiseBuffer;
       src.loop = true;
@@ -284,21 +386,65 @@ export class AmbientAudio {
         lowpass.connect(cricketBus);
       }
 
-      src.start(now, voice.offset);
+      src.start(now, voice.offset % PINK_NOISE_SECONDS);
       amLfo.start(now);
       phraseLfo.start(now);
-      this.trackPersistentSource(src);
-      this.trackPersistentSource(amLfo);
-      this.trackPersistentSource(phraseLfo);
-      for (const node of voiceNodes) this.managedNodes.add(node);
+
+      for (const s of [src, amLfo, phraseLfo]) {
+        this.cricketSources.add(s);
+        this.trackPersistentSource(s);
+      }
+      for (const node of voiceNodes) {
+        this.cricketNodes.add(node);
+        this.managedNodes.add(node);
+      }
+    }
+  }
+
+  /** 彻底停止并断开虫鸣子图，释放白天 ~50% 无用 DSP 负载 */
+  private stopCricketsNow(): void {
+    this.clearCricketStopTimer();
+    for (const source of this.cricketSources) {
+      try {
+        source.stop();
+      } catch {
+        // 已停止时忽略
+      }
+      try {
+        source.disconnect();
+      } catch {
+        // 忽略
+      }
+      source.onended = null;
+      this.activeSources.delete(source);
+    }
+    this.cricketSources.clear();
+
+    for (const node of this.cricketNodes) {
+      try {
+        node.disconnect();
+      } catch {
+        // 忽略
+      }
+      this.managedNodes.delete(node);
+    }
+    this.cricketNodes.clear();
+  }
+
+  private clearCricketStopTimer(): void {
+    if (this.cricketStopTimer !== null) {
+      window.clearTimeout(this.cricketStopTimer);
+      this.cricketStopTimer = null;
     }
   }
 
   private createPinkNoiseBuffer(ctx: AudioContext, seconds: number): AudioBuffer {
-    const length = Math.floor(ctx.sampleRate * seconds);
-    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-    for (let channel = 0; channel < 2; channel += 1) {
-      const data = buffer.getChannelData(channel);
+    const sampleRate = ctx.sampleRate;
+    const length = Math.floor(sampleRate * seconds);
+    let samples = pinkNoiseCache.get(sampleRate);
+
+    if (!samples || samples.length !== length) {
+      samples = new Float32Array(length);
       let b0 = 0;
       let b1 = 0;
       let b2 = 0;
@@ -314,10 +460,14 @@ export class AmbientAudio {
         b3 = 0.8665 * b3 + white * 0.3104856;
         b4 = 0.55 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.016898;
-        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+        samples[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
         b6 = white * 0.115926;
       }
+      pinkNoiseCache.set(sampleRate, samples);
     }
+
+    const buffer = ctx.createBuffer(1, length, sampleRate);
+    buffer.getChannelData(0).set(samples);
     return buffer;
   }
 
@@ -325,6 +475,7 @@ export class AmbientAudio {
     this.activeSources.add(source);
     source.onended = () => {
       this.activeSources.delete(source);
+      this.cricketSources.delete(source);
       try {
         source.disconnect();
       } catch {
@@ -333,8 +484,12 @@ export class AmbientAudio {
     };
   }
 
-  /** 一次性声源：在自然结束时自动断开自身及下游专属节点 */
-  private trackOneShot(source: AudioScheduledSourceNode, extraNodes: AudioNode[]): void {
+  /** 一次性声源：在自然结束时自动断开自身及下游专属节点，并可选触发结束钩子 */
+  private trackOneShot(
+    source: AudioScheduledSourceNode,
+    extraNodes: AudioNode[],
+    onFinished?: () => void,
+  ): void {
     this.activeSources.add(source);
     this.managedNodes.add(source);
     for (const node of extraNodes) this.managedNodes.add(node);
@@ -349,6 +504,7 @@ export class AmbientAudio {
         }
         this.managedNodes.delete(node);
       }
+      onFinished?.();
     };
   }
 
@@ -372,7 +528,28 @@ export class AmbientAudio {
       this.timeOfDay === 'night' ? 0.24 : this.timeOfDay === 'sunset' ? 0.035 : 0;
 
     if (this.birdBus) this.birdBus.gain.setTargetAtTime(birdLevel, now, timeConstant);
-    if (this.cricketBus) this.cricketBus.gain.setTargetAtTime(cricketLevel, now, timeConstant);
+
+    if (this.cricketBus) {
+      if (cricketLevel > 0) {
+        this.ensureCricketsRunning(ctx);
+        this.cricketBus.gain.setTargetAtTime(cricketLevel, now, timeConstant);
+      } else {
+        this.cricketBus.gain.setTargetAtTime(0, now, immediate ? 0.04 : 0.45);
+        this.clearCricketStopTimer();
+        if (immediate) {
+          this.stopCricketsNow();
+        } else if (this.cricketSources.size > 0) {
+          // 淡出完成后自动断开 16 个虫鸣节点，避免白天白耗 DSP CPU
+          this.cricketStopTimer = window.setTimeout(() => {
+            this.cricketStopTimer = null;
+            if (this.timeOfDay === 'morning' || this.timeOfDay === 'noon') {
+              this.stopCricketsNow();
+            }
+          }, 1600);
+        }
+      }
+    }
+
     if (this.windFilter) {
       const windFreq = this.timeOfDay === 'night' ? 300 : this.timeOfDay === 'sunset' ? 390 : 430;
       this.windFilter.frequency.setTargetAtTime(windFreq, now, timeConstant);
@@ -384,8 +561,10 @@ export class AmbientAudio {
     const delayMs = 2600 + Math.random() * 5400;
     this.birdTimer = window.setTimeout(() => {
       this.birdTimer = null;
-      if (!this.enabled || !this.ctx || this.disposed) return;
-      if (this.timeOfDay !== 'night') this.triggerBirdCluster();
+      if (!this.enabled || !this.ctx || this.disposed || isDocumentHidden()) return;
+      if (this.timeOfDay !== 'night' && this.ctx.state === 'running') {
+        this.triggerBirdCluster();
+      }
       this.scheduleNextBird();
     }, delayMs);
   }
@@ -393,7 +572,7 @@ export class AmbientAudio {
   private triggerBirdCluster(): void {
     const ctx = this.ctx;
     const bus = this.birdBus;
-    if (!ctx || !bus) return;
+    if (!this.enabled || !ctx || ctx.state !== 'running' || isDocumentHidden() || !bus) return;
 
     const notes = 2 + Math.floor(Math.random() * 3);
     const baseFreq = 2350 + Math.random() * 1100;
@@ -440,8 +619,10 @@ export class AmbientAudio {
     const delayMs = 25000 + Math.random() * 15000;
     this.chimeTimer = window.setTimeout(() => {
       this.chimeTimer = null;
-      if (!this.enabled || !this.ctx || this.disposed) return;
-      this.triggerBell(0.7 + Math.random() * 0.25);
+      if (!this.enabled || !this.ctx || this.disposed || isDocumentHidden()) return;
+      if (this.ctx.state === 'running') {
+        this.triggerBell(0.7 + Math.random() * 0.25);
+      }
       this.scheduleNextChime();
     }, delayMs);
   }
@@ -449,7 +630,7 @@ export class AmbientAudio {
   private triggerBell(strength: number): void {
     const ctx = this.ctx;
     const master = this.masterGain;
-    if (!ctx || !master) return;
+    if (!this.enabled || !ctx || ctx.state !== 'running' || isDocumentHidden() || !master) return;
 
     const now = ctx.currentTime + 0.02;
     const bellBus = ctx.createGain();
@@ -467,7 +648,10 @@ export class AmbientAudio {
     this.managedNodes.add(bellBus);
     for (const node of extraBusNodes) this.managedNodes.add(node);
 
+    let busReleased = false;
     const releaseBus = () => {
+      if (busReleased) return;
+      busReleased = true;
       for (const node of [bellBus, ...extraBusNodes]) {
         try {
           node.disconnect();
@@ -478,7 +662,15 @@ export class AmbientAudio {
       }
     };
 
-    let maxEndTime = now;
+    // 由音频硬件时钟触发的 osc.onended 精确驱动释放，彻底避免后台挂起导致墙钟提前截断咔嗒声
+    let remainingVoices = BELL_PARTIALS.length + 1;
+    const onVoiceEnded = () => {
+      remainingVoices -= 1;
+      if (remainingVoices <= 0) {
+        releaseBus();
+      }
+    };
+
     const detuneSeed = (Math.random() - 0.5) * 4;
 
     for (const partial of BELL_PARTIALS) {
@@ -495,11 +687,9 @@ export class AmbientAudio {
 
       osc.connect(gain);
       gain.connect(bellBus);
-      this.trackOneShot(osc, [gain]);
+      this.trackOneShot(osc, [gain], onVoiceEnded);
       osc.start(now);
-      const stopAt = now + partial.decay + 0.05;
-      osc.stop(stopAt);
-      maxEndTime = Math.max(maxEndTime, stopAt);
+      osc.stop(now + partial.decay + 0.05);
     }
 
     // 敲钟木槌击打的短促瞬态
@@ -513,22 +703,14 @@ export class AmbientAudio {
     strikeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
     strikeOsc.connect(strikeGain);
     strikeGain.connect(bellBus);
-    this.trackOneShot(strikeOsc, [strikeGain]);
+    this.trackOneShot(strikeOsc, [strikeGain], onVoiceEnded);
     strikeOsc.start(now);
     strikeOsc.stop(now + 0.12);
-
-    // 最长泛音衰减结束后释放钟总线与回声发送
-    const cleanupDelayMs = Math.max(100, (maxEndTime - ctx.currentTime) * 1000 + 200);
-    const timerId = window.setTimeout(() => {
-      this.nodeCleanupTimers.delete(timerId);
-      releaseBus();
-    }, cleanupDelayMs);
-    this.nodeCleanupTimers.add(timerId);
   }
 
   // ---------------------------------------------------------------- 释放
 
-  private clearTimers(): void {
+  private clearEventTimers(): void {
     if (this.birdTimer !== null) {
       window.clearTimeout(this.birdTimer);
       this.birdTimer = null;
@@ -537,11 +719,16 @@ export class AmbientAudio {
       window.clearTimeout(this.chimeTimer);
       this.chimeTimer = null;
     }
-    for (const timerId of this.nodeCleanupTimers) window.clearTimeout(timerId);
-    this.nodeCleanupTimers.clear();
+  }
+
+  private clearTimers(): void {
+    this.clearEventTimers();
+    this.clearCricketStopTimer();
   }
 
   private disconnectAllNow(ctx: AudioContext): void {
+    ctx.onstatechange = null;
+
     for (const source of this.activeSources) {
       try {
         source.stop();
@@ -556,6 +743,7 @@ export class AmbientAudio {
       source.onended = null;
     }
     this.activeSources.clear();
+    this.cricketSources.clear();
 
     for (const node of this.managedNodes) {
       try {
@@ -565,6 +753,7 @@ export class AmbientAudio {
       }
     }
     this.managedNodes.clear();
+    this.cricketNodes.clear();
 
     if (ctx.state !== 'closed') void ctx.close().catch(() => {});
   }
@@ -573,6 +762,7 @@ export class AmbientAudio {
     const ctx = this.ctx;
     const master = this.masterGain;
     this.ctx = null;
+    this.noiseBuffer = null;
     this.masterGain = null;
     this.birdBus = null;
     this.cricketBus = null;
@@ -584,6 +774,7 @@ export class AmbientAudio {
 
     if (!ctx) return;
 
+    ctx.onstatechange = null;
     this.flushPendingClose();
 
     if (fadeSeconds > 0 && master) {
@@ -622,6 +813,9 @@ export class AmbientAudio {
     if (this.disposed) return;
     this.disposed = true;
     this.enabled = false;
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    }
     this.teardownGraph(0);
     this.flushPendingClose();
   }

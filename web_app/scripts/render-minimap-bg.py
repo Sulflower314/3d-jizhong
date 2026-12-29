@@ -131,7 +131,7 @@ def render_minimap(world_bounds: dict, out_path: Path) -> None:
     render.film_transparent = False
     render.dither_intensity = 0.0
     render.image_settings.file_format = "PNG"
-    render.image_settings.color_mode = "RGBA"
+    render.image_settings.color_mode = "RGB"
     render.image_settings.color_depth = "8"
     render.image_settings.compression = 85
 

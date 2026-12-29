@@ -1,10 +1,11 @@
 import { Check, Eye, EyeOff, Map, MapPin, Moon, SlidersHorizontal, Sun, Sunrise, Sunset, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { TIME_OF_DAY_ORDER, TIME_OF_DAY_PRESETS } from '../engine/timeOfDay';
 import { ZONE_ORDER, ZONE_SHORT_LABELS } from '../constants';
+import { TIME_OF_DAY_ORDER, TIME_OF_DAY_PRESETS } from '../engine/timeOfDay';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useAppStore, WALK_SPEED_RANGE } from '../store/useAppStore';
 import type { QualityPreset, TimeOfDayKey, ZoneStatus } from '../types';
+import { FpsBadge } from './FpsBadge';
 
 const TIME_ICONS: Record<TimeOfDayKey, typeof Sun> = {
   morning: Sunrise,
@@ -56,6 +57,41 @@ function ZoneChip({ label, status }: { label: string; status: ZoneStatus }) {
       )}
       {label}
     </span>
+  );
+}
+
+/** 后台流式高精分块非阻塞微进度胶囊：加载完成后自动消失，不遮挡 3D 视野 */
+function BackgroundStreamPill({ compact = false }: { compact?: boolean }) {
+  const progress = useAppStore((state) => state.backgroundProgress);
+  const label = useAppStore((state) => state.backgroundLabel);
+  const loadedTiles = useAppStore((state) => state.backgroundLoadedTiles);
+  const totalTiles = useAppStore((state) => state.backgroundTotalTiles);
+
+  if (progress <= 0 || progress >= 100) return null;
+
+  const text = compact
+    ? `高清细节 ${progress}%`
+    : totalTiles > 0
+      ? `${label || '高清细节加载'} ${progress}% (${loadedTiles}/${totalTiles})`
+      : `${label || '高清细节加载'} ${progress}%`;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`glass-pill flex items-center gap-1.5 text-jz-goldlight ${
+        compact ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1 text-[11px]'
+      }`}
+    >
+      <span className="h-2.5 w-2.5 shrink-0 animate-spin rounded-full border border-jz-gold/80 border-t-transparent" />
+      <span className="whitespace-nowrap tracking-wider">{text}</span>
+      <span className="relative h-1 w-10 overflow-hidden rounded-full bg-slate-800/90">
+        <span
+          className="block h-full w-full origin-left rounded-full bg-gradient-to-r from-jz-gold to-jz-jade transition-transform duration-200"
+          style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress / 100))})` }}
+        />
+      </span>
+    </div>
   );
 }
 
@@ -150,7 +186,7 @@ function ModelSourcesDetails() {
   );
 }
 
-/** 顶部栏：手机端极窄一行（地标 / 光影 / 地图），桌面端保持完整徽章与状态栏 */
+/** 顶部栏：手机端极窄一行（地标 / 光影 / 地图），桌面端保持完整徽章与状态栏；彻底剥离 FPS 订阅 */
 export function TopBar() {
   const isMobile = useIsMobile();
   const mode = useAppStore((state) => state.mode);
@@ -160,7 +196,6 @@ export function TopBar() {
   const toggleLabels = useAppStore((state) => state.toggleLabels);
   const audioEnabled = useAppStore((state) => state.audioEnabled);
   const toggleAudio = useAppStore((state) => state.toggleAudio);
-  const fps = useAppStore((state) => state.fps);
   const zoneStatus = useAppStore((state) => state.zoneStatus);
   const mobileSheet = useAppStore((state) => state.mobileSheet);
   const setMobileSheet = useAppStore((state) => state.setMobileSheet);
@@ -215,7 +250,7 @@ export function TopBar() {
         <div className="pointer-events-none fixed inset-x-0 top-0 z-40 safe-top">
           <div className="flex items-center justify-between gap-2 px-3 py-2">
             {/* 紧凑徽标 + 加载状态点 */}
-            <div className="pointer-events-auto glass-panel flex items-center gap-2 rounded-full px-2.5 py-1.5">
+            <div className="pointer-events-auto glass-pill flex items-center gap-2 px-2.5 py-1.5">
               <span className="flex h-6 w-6 items-center justify-center rounded-md border border-jz-gold/50 bg-gradient-to-br from-jz-red to-jz-redlight font-serif text-xs font-semibold text-jz-paper">
                 纪
               </span>
@@ -282,6 +317,10 @@ export function TopBar() {
             </div>
           </div>
 
+          <div className="pointer-events-none flex justify-center px-3">
+            <BackgroundStreamPill compact />
+          </div>
+
           {timeMenuOpen ? (
             <div className="pointer-events-auto glass-panel jz-scroll jz-sheet-scroll absolute right-3 top-[calc(env(safe-area-inset-top,0px)+54px)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-62px)] w-56 overflow-y-auto rounded-2xl p-3">
               <p className="mb-2 text-[10px] tracking-[0.25em] text-jz-goldlight/80">时空光影 · 设置</p>
@@ -345,9 +384,7 @@ export function TopBar() {
                   )}
                   <span>地标标签</span>
                 </button>
-                <span className="font-mono text-xs text-jz-goldlight">
-                  {fps > 0 ? `${fps} FPS` : '-- FPS'}
-                </span>
+                <FpsBadge className="font-mono text-xs text-jz-goldlight" />
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {ZONE_ORDER.map((zone) => (
@@ -495,10 +532,12 @@ export function TopBar() {
               </>
             ) : null}
           </div>
-          <div className="glass-pill px-3 py-1.5 font-mono text-xs text-jz-goldlight">
-            {fps > 0 ? `${fps} FPS` : '-- FPS'}
+          <div className="glass-pill px-3 py-1.5">
+            <FpsBadge className="font-mono text-xs text-jz-goldlight" />
           </div>
         </div>
+
+        <BackgroundStreamPill />
       </div>
     </div>
   );
