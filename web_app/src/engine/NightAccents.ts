@@ -40,6 +40,13 @@ export class NightAccents {
     }
   }
 
+  applyCampusScale(scale: number): void {
+    for (const [index, light] of this.lights.entries()) {
+      const [x, y, z] = ACCENT_SPECS[index].position;
+      light.position.set(x * scale, y, z * scale);
+    }
+  }
+
   update(dt: number, factor: number): void {
     if (this.disposed) return;
     const target = Math.min(Math.max(factor, 0), 1);

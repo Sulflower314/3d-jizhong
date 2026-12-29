@@ -1,9 +1,9 @@
 import { ArrowUp, MapPinned, RotateCcw } from 'lucide-react';
-import { resolveAssetUrl } from '../engine/assetUrl';
+import { CAMPUS_ASSET_REVISION, resolveAssetUrl } from '../engine/assetUrl';
 import { useAppStore } from '../store/useAppStore';
 
 const BYTES_PER_MB = 1_000_000;
-const CAMPUS_MAP = resolveAssetUrl('assets/minimap_bg.png');
+const CAMPUS_MAP = resolveAssetUrl(`assets/minimap_bg.png?rev=${CAMPUS_ASSET_REVISION}`);
 
 export function LoadingScreen() {
   const phase = useAppStore((state) => state.phase);

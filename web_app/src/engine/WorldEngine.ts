@@ -256,6 +256,7 @@ export class WorldEngine {
       }
 
       this.data = data;
+      this.nightAccents?.applyCampusScale(data.horizontal_scale ?? 1);
       for (const { id } of data.landmarks) {
         this.projected.push({ id, x: 0, y: 0, distance: 0, visible: false });
       }

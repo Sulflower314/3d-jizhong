@@ -54,6 +54,7 @@ export interface SpawnPoint {
 
 export interface LandmarksData {
   schema_version: string;
+  horizontal_scale?: number;
   world_bounds: WorldBounds;
   spawn_point: SpawnPoint;
   landmarks: Landmark[];
