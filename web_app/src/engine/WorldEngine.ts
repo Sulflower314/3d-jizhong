@@ -56,9 +56,14 @@ const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl(`assets/colliders/academies_v50
 const LANDMARKS_ASSET = resolveAssetUrl(`assets/landmarks.json?rev=${CAMPUS_ASSET_REVISION}`);
 const DRACO_PATH = resolveAssetUrl('draco/');
 const DOWNLOAD_SIZE_ESTIMATES: Record<string, number> = {
-  [ZONE_ASSETS.zone_01_heritage_core]: 18_024_944,
-  [COLLIDER_ASSET]: 592_164,
+  [ZONE_ASSETS.zone_01_heritage_core]: 18_716_656,
+  [COLLIDER_ASSET]: 1_137_628,
+  [ACADEMIES_COLLIDER_ASSET]: 2_297_116,
 };
+const LAKE_SURFACE_LANDMARK_IDS: { pattern: RegExp; landmarkId: string }[] = [
+  { pattern: /逸仙湖水面/, landmarkId: 'yixian_lake' },
+  { pattern: /心境湖水面/, landmarkId: 'xinjing_lake' },
+];
 const LABEL_HEIGHT = 7;
 const LABEL_MOVE_THRESHOLD_SQUARED = 0.03 ** 2;
 const LABEL_ROTATION_THRESHOLD = Math.cos(THREE.MathUtils.degToRad(0.05) / 2);
@@ -225,9 +230,7 @@ export class WorldEngine {
         progress.landmarks = 1;
         report('已读取地标清单，正在加载碰撞包…');
 
-        colliderRoot = await this.withRetry('加载物理碰撞包', () =>
-          this.loadCampusColliders(reportCollider),
-        );
+        colliderRoot = await this.loadCampusColliders(reportCollider);
         progress.collider = 1;
         report('物理碰撞包就绪，正在加载核心中轴区…');
 
@@ -241,9 +244,7 @@ export class WorldEngine {
             report('已读取地标清单');
             return result;
           }),
-          this.withRetry('加载物理碰撞包', () =>
-            this.loadCampusColliders(reportCollider),
-          ).then((root) => {
+          this.loadCampusColliders(reportCollider).then((root) => {
             progress.collider = 1;
             report('物理碰撞包就绪');
             return root;
@@ -487,8 +488,39 @@ export class WorldEngine {
   }
 
   private async loadCampusColliders(onProgress: (fraction: number, loadedBytes: number, totalBytes: number) => void): Promise<THREE.Object3D> {
-    const base = await this.loadGltf(COLLIDER_ASSET, onProgress);
-    replaceLegacyAcademies(base, await this.loadGltf(ACADEMIES_COLLIDER_ASSET));
+    const baseEst = DOWNLOAD_SIZE_ESTIMATES[COLLIDER_ASSET] ?? 0;
+    const academiesEst = DOWNLOAD_SIZE_ESTIMATES[ACADEMIES_COLLIDER_ASSET] ?? 0;
+    let baseLoaded = 0;
+    let baseTotal = baseEst;
+    let academiesLoaded = 0;
+    let academiesTotal = academiesEst;
+    const reportCombined = () => {
+      const loaded = baseLoaded + academiesLoaded;
+      const total = Math.max(baseTotal + academiesTotal, loaded);
+      onProgress(total > 0 ? loaded / total : 0, loaded, total);
+    };
+
+    const base = await this.withRetry('加载基础物理碰撞包', () =>
+      this.loadGltf(COLLIDER_ASSET, (_fraction, loadedBytes, totalBytes) => {
+        baseLoaded = loadedBytes;
+        baseTotal = Math.max(totalBytes, loadedBytes);
+        reportCombined();
+      }),
+    );
+    baseLoaded = Math.max(baseLoaded, baseTotal);
+    reportCombined();
+
+    const academies = await this.withRetry('加载学堂物理碰撞包', () =>
+      this.loadGltf(ACADEMIES_COLLIDER_ASSET, (_fraction, loadedBytes, totalBytes) => {
+        academiesLoaded = loadedBytes;
+        academiesTotal = Math.max(totalBytes, loadedBytes);
+        reportCombined();
+      }),
+    );
+    academiesLoaded = Math.max(academiesLoaded, academiesTotal);
+    reportCombined();
+
+    replaceLegacyAcademies(base, academies);
     return base;
   }
 
@@ -498,10 +530,14 @@ export class WorldEngine {
       if (this.disposed) return;
       this.callbacks.onZoneStatus?.(zone, 'loading');
       try {
-        const root = await this.loadGltf(ZONE_ASSETS[zone]);
+        const root = await this.withRetry(`加载分区 ${zone}`, () => this.loadGltf(ZONE_ASSETS[zone]));
         if (zone === 'zone_02_campus_modern') {
-          const academies = await this.withRetry('加载教学楼修订', () => this.loadGltf(ACADEMIES_ASSET));
-          replaceLegacyAcademies(root, academies);
+          try {
+            const academies = await this.withRetry('加载教学楼修订', () => this.loadGltf(ACADEMIES_ASSET));
+            replaceLegacyAcademies(root, academies);
+          } catch (academiesError) {
+            console.warn('[WorldEngine] 教学楼修订包加载失败，降级使用基础现代校区模型', academiesError);
+          }
         }
         const merged = await mergeStaticMeshes(root, { yieldEvery: 24 });
         if (this.disposed) return;
@@ -607,6 +643,17 @@ export class WorldEngine {
     this.raycaster.setFromCamera(this.pointerNdc, this.camera);
     const hit = this.raycaster.intersectObjects(this.pickableMeshes, false)[0];
     if (!hit) return;
+
+    const hitMesh = hit.object as THREE.Mesh;
+    const hitMaterials = Array.isArray(hitMesh.material) ? hitMesh.material : [hitMesh.material];
+    for (const material of hitMaterials) {
+      if (!material?.name) continue;
+      const lakeRule = LAKE_SURFACE_LANDMARK_IDS.find(({ pattern }) => pattern.test(material.name));
+      if (lakeRule) {
+        const lakeLandmark = this.data.landmarks.find((item) => item.id === lakeRule.landmarkId);
+        if (lakeLandmark) return lakeLandmark;
+      }
+    }
 
     const zone = this.meshZones.get(hit.object);
     let nearest: Landmark | undefined;

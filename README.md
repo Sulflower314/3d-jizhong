@@ -1,6 +1,6 @@
 # 中山纪念中学翠亨校区 3D 校园漫游
 
-[在线体验最新版](https://bi1wjd-imini-series.tail467cc3.ts.net:10000/project/3d-jizhong/) · [校园俯视图](web_app/public/assets/minimap_bg.png) · [网页开发与模型说明](web_app/README.md)
+[在线体验](https://blog.fffcx.com/project/3d-jizhong/) · [校园俯视图](web_app/public/assets/minimap_bg.png) · [网页开发与模型说明](web_app/README.md)
 
 在浏览器中鸟瞰翠亨校园、第一人称步行或沿导览路线巡游。网站基于 Three.js 和 Rapier3D，校园资产使用 Blender 建模与导出。桌面和手机均可使用小地图、地标搜索、场景设置和明信片截图。
 
@@ -28,7 +28,7 @@ npm run typecheck
 npm run build
 ```
 
-网页入口与静态资源位于 `web_app/dist/`。发布到子路径时保留目录结构，并以带末尾斜杠的路径访问。线上更新使用同一个[固定公网入口](https://bi1wjd-imini-series.tail467cc3.ts.net:10000/project/3d-jizhong/)。
+网页入口与静态资源位于 `web_app/dist/`。发布到子路径时保留目录结构，并以带末尾斜杠的路径访问。在线体验入口为 [blog.fffcx.com/project/3d-jizhong](https://blog.fffcx.com/project/3d-jizhong/)。
 
 ## 仓库结构
 
@@ -42,6 +42,6 @@ npm run build
 
 ## 来源与致谢
 
-翠亨校园核心三维底模来自 [Candy-985/modeling](https://github.com/Candy-985/modeling)。浏览器漫游引擎、网页模型和上游 Blender 导出流程来自 [Sulflower314/3d-jizhong](https://github.com/Sulflower314/3d-jizhong)。本 fork 在上游校园模型和交互的基础上，结合后续定位底图、定向图、等高线与校园实拍校正模型。地图资料包含 OpenStreetMap 贡献者数据，等高线原始地形格网来源为 AWS Terrain Tiles / Skadi。
+翠亨校园核心三维底模来自 [Candy-985/modeling](https://github.com/Candy-985/modeling)。本仓库（[Sulflower314/3d-jizhong](https://github.com/Sulflower314/3d-jizhong)）在此基础上构建了浏览器漫游引擎、双层解耦网页模型与 Blender 导出流程，并合入了社区贡献者 [@weizexin](https://github.com/weizexin) 结合定位底图、定向图、5 米等高线与校园实拍完成的模型校准与界面重构（PR #1）。地图资料包含 OpenStreetMap 贡献者数据，等高线原始地形格网来源为 AWS Terrain Tiles / Skadi。
 
 直接运行网页使用仓库内的导出资产。重新导出基础模型或修订片区时，需按脚本提供对应的原始 Blender 工程、定位数据和地形资料。相关入口见[网页开发与模型说明](web_app/README.md)。
