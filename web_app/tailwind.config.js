@@ -23,14 +23,14 @@ export default {
       },
       colors: {
         jz: {
-          red: '#28665b',
-          redlight: '#347b67',
+          red: '#8f2f22',
+          redlight: '#b5483a',
           green: '#2e6b50',
           jade: '#3f8f6d',
-          gold: '#8cb9a5',
-          goldlight: '#d4eddc',
-          ink: '#162e29',
-          paper: '#f6f7ee',
+          gold: '#c9a25a',
+          goldlight: '#e6cf9c',
+          ink: '#141a24',
+          paper: '#f6efe2',
         },
       },
       boxShadow: {

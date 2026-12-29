@@ -12,9 +12,6 @@ import type {
 } from '../types';
 
 export type AppPhase = 'loading' | 'ready' | 'error';
-type LandmarkPanel = 'none' | 'landmarks' | 'detail';
-
-export const WALK_SPEED_RANGE = { min: 0.5, max: 2, step: 0.05, initial: 1 } as const;
 
 interface AppState {
   phase: AppPhase;
@@ -30,7 +27,6 @@ interface AppState {
   mode: PlayerMode;
   timeOfDay: TimeOfDayKey;
   qualityPreset: QualityPreset;
-  walkSpeedMultiplier: number;
   showLabels: boolean;
   audioEnabled: boolean;
   fps: number;
@@ -40,8 +36,9 @@ interface AppState {
   photoDataUrl: string | null;
   toast: string | null;
 
-  landmarkPanel: LandmarkPanel;
-  showMap: boolean;
+  /** 手机端 Bottom Sheet 抽屉状态与悬浮小地图开关 */
+  mobileSheet: 'none' | 'landmarks' | 'detail';
+  showMobileMap: boolean;
 
   /** 引擎实例（非响应式数据，仅用于派发动作） */
   engine: WorldEngine | null;
@@ -55,7 +52,6 @@ interface AppState {
   applyModeFromEngine: (mode: PlayerMode) => void;
   setTimeOfDay: (key: TimeOfDayKey) => void;
   setQualityPreset: (preset: QualityPreset) => void;
-  setWalkSpeedMultiplier: (multiplier: number) => void;
   toggleLabels: () => void;
   toggleAudio: () => void;
   setFps: (fps: number) => void;
@@ -69,14 +65,14 @@ interface AppState {
   setTourStep: (index: number, name: string) => void;
   showToast: (message: string) => void;
   clearToast: () => void;
-  setLandmarkPanel: (panel: LandmarkPanel) => void;
-  toggleMap: () => void;
+  setMobileSheet: (sheet: 'none' | 'landmarks' | 'detail') => void;
+  toggleMobileMap: () => void;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
   phase: 'loading',
   progress: 0,
-  loadLabel: '正在准备校园模型…',
+  loadLabel: '正在唤醒翠亨校园…',
   loadedBytes: 0,
   totalBytes: 0,
   errorMessage: null,
@@ -87,7 +83,6 @@ export const useAppStore = create<AppState>((set, get) => ({
   mode: 'orbit',
   timeOfDay: 'sunset',
   qualityPreset: detectMobile() ? 'balanced' : 'ultra',
-  walkSpeedMultiplier: WALK_SPEED_RANGE.initial,
   showLabels: true,
   audioEnabled: false,
   fps: 0,
@@ -101,15 +96,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   photoDataUrl: null,
   toast: null,
 
-  landmarkPanel: 'none',
-  showMap: !detectMobile(),
+  mobileSheet: 'none',
+  showMobileMap: false,
 
   engine: null,
 
-  setEngine: (engine) => {
-    engine?.setWalkSpeedMultiplier(get().walkSpeedMultiplier);
-    set({ engine });
-  },
+  setEngine: (engine) => set({ engine }),
 
   setProgress: (progress, label, loadedBytes = 0, totalBytes = 0) =>
     set({ progress, loadLabel: label, loadedBytes, totalBytes }),
@@ -137,13 +129,6 @@ export const useAppStore = create<AppState>((set, get) => ({
     get().engine?.setQualityPreset(preset);
   },
 
-  setWalkSpeedMultiplier: (multiplier) => {
-    if (!Number.isFinite(multiplier)) return;
-    const walkSpeedMultiplier = Math.min(WALK_SPEED_RANGE.max, Math.max(WALK_SPEED_RANGE.min, multiplier));
-    set({ walkSpeedMultiplier });
-    get().engine?.setWalkSpeedMultiplier(walkSpeedMultiplier);
-  },
-
   toggleLabels: () => set((state) => ({ showLabels: !state.showLabels })),
 
   toggleAudio: () => {
@@ -159,13 +144,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({ zoneStatus: { ...state.zoneStatus, [zone]: status } })),
 
   selectLandmark: (landmark, { fly = true } = {}) => {
-    set({ selectedLandmark: landmark, landmarkPanel: 'detail' });
+    set({ selectedLandmark: landmark });
     if (fly) get().engine?.flyToLandmark(landmark);
   },
 
   clearSelection: () => set((state) => ({
     selectedLandmark: null,
-    landmarkPanel: state.landmarkPanel === 'detail' ? 'none' : state.landmarkPanel,
+    mobileSheet: state.mobileSheet === 'detail' ? 'none' : state.mobileSheet,
   })),
 
   walkToLandmark: (landmark) => {
@@ -198,10 +183,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   clearToast: () => set({ toast: null }),
 
-  setLandmarkPanel: (panel) => set((state) => ({
-    landmarkPanel: panel,
-    selectedLandmark: state.landmarkPanel === 'detail' && panel !== 'detail' ? null : state.selectedLandmark,
+  setMobileSheet: (sheet) => set((state) => ({
+    mobileSheet: sheet,
+    selectedLandmark: state.mobileSheet === 'detail' && sheet !== 'detail' ? null : state.selectedLandmark,
   })),
 
-  toggleMap: () => set((state) => ({ showMap: !state.showMap })),
+  toggleMobileMap: () => set((state) => ({ showMobileMap: !state.showMobileMap })),
 }));

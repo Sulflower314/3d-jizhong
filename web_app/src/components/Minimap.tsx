@@ -38,8 +38,9 @@ function isTerrainContours(data: unknown): data is TerrainContours {
 /** 右下角 2D 校园俯视小地图：地标点 + 实时玩家位置与朝向扇形，点击地标一键传送 */
 export function Minimap() {
   const isMobile = useIsMobile();
-  const mapVisible = useAppStore((state) => state.showMap);
-  const toggleMap = useAppStore((state) => state.toggleMap);
+  const showMobileMap = useAppStore((state) => state.showMobileMap);
+  const toggleMobileMap = useAppStore((state) => state.toggleMobileMap);
+  const mapVisible = !isMobile || showMobileMap;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bounds = useAppStore((state) => state.worldBounds);
   const landmarks = useAppStore((state) => state.landmarks);
@@ -315,6 +316,7 @@ export function Minimap() {
     if (nearest && nearestDistance <= 16) {
       const store = useAppStore.getState();
       store.selectLandmark(nearest);
+      if (isMobile) store.setMobileSheet('detail');
     }
   };
 
@@ -325,27 +327,61 @@ export function Minimap() {
     : showContours ? '正在加载等高线…' : null;
 
   return (
-    <section className={`atlas-surface atlas-minimap jz-touch-none ${isMobile ? 'is-mobile' : ''}`} aria-label="校园小地图">
-      <div className="atlas-minimap-heading">
-        <span aria-hidden="true"><Map size={14} /><span className="atlas-minimap-title-text">小地图</span></span>
-        <div className="atlas-minimap-actions">
-          <button type="button" className="atlas-button atlas-contour-button" aria-pressed={showContours} onClick={() => {
-            setContoursError(false);
-            setShowContours((active) => !active);
-          }}>等高线</button>
-          <button type="button" onClick={toggleMap} className="atlas-button atlas-icon-button" aria-label="关闭小地图">
-            <X size={14} aria-hidden="true" />
+    <section
+      aria-label="校园小地图"
+      className={`jz-touch-none fixed z-20 overflow-hidden rounded-2xl border border-jz-gold/25 bg-slate-950/75 p-1.5 text-jz-paper shadow-panel backdrop-blur-md ${
+        isMobile
+          ? 'right-2.5 bottom-[calc(env(safe-area-inset-bottom)+132px)] [@media(max-height:460px)]:bottom-[calc(env(safe-area-inset-bottom)+74px)]'
+          : 'right-4 bottom-4'
+      }`}
+    >
+      <div className="mb-1 flex items-center justify-between gap-1 px-1 text-[11px] text-jz-goldlight">
+        <span className="flex items-center gap-1 font-medium" aria-hidden="true">
+          <Map size={12} />
+          {!isMobile ? <span>小地图</span> : null}
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-pressed={showContours}
+            onClick={() => {
+              setContoursError(false);
+              setShowContours((active) => !active);
+            }}
+            className={`rounded-md border px-1.5 py-0.5 text-[10px] transition ${
+              showContours
+                ? 'border-jz-gold/60 bg-jz-red/85 text-jz-paper'
+                : 'border-jz-gold/20 bg-slate-900/70 text-slate-300 hover:border-jz-gold/45 hover:text-jz-goldlight'
+            }`}
+          >
+            等高线
           </button>
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={toggleMobileMap}
+              aria-label="关闭小地图"
+              className="flex h-5 w-5 items-center justify-center rounded-md border border-jz-gold/20 bg-slate-900/70 text-slate-300 transition hover:border-jz-gold/45 hover:text-jz-goldlight"
+            >
+              <X size={12} aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
       </div>
       <canvas
         ref={canvasRef}
         onClick={handleClick}
         style={{ width, aspectRatio: `${width} / ${height}` }}
-        className="atlas-minimap-canvas cursor-pointer rounded-md"
+        className={`block cursor-pointer rounded-xl ${
+          isMobile ? '[@media(max-height:460px)]:max-h-[calc(100dvh-188px)] [@media(max-height:460px)]:w-auto' : ''
+        }`}
         title="点击地标点飞抵"
       />
-      {contourStatus ? <p className="atlas-contour-status" role="status" title={visibleContours?.source}>{contourStatus}</p> : null}
+      {contourStatus ? (
+        <p className="mt-1 text-center text-[10px] text-slate-300/90" role="status" title={visibleContours?.source}>
+          {contourStatus}
+        </p>
+      ) : null}
     </section>
   );
 }

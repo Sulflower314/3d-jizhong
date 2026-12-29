@@ -122,6 +122,7 @@ export function FloatingLabels() {
             type="button"
             onClick={() => {
               useAppStore.getState().selectLandmark(landmark);
+              if (isMobile) useAppStore.getState().setMobileSheet('detail');
             }}
             style={{ opacity: 0, visibility: 'hidden', pointerEvents: 'none' }}
             className={`absolute left-0 top-0 whitespace-nowrap rounded-full border backdrop-blur-sm transition-colors ${
