@@ -1,0 +1,26 @@
+{
+  "position_east_north_m": [
+    -474.68591,
+    260.005694
+  ],
+  "position_xz_m": [
+    -129.851549,
+    -525.421583
+  ],
+  "parallel_axis_xz": [
+    -0.037776,
+    0.999286
+  ],
+  "court_front_xz": [
+    -0.999286,
+    -0.037776
+  ],
+  "length_m": 30.0,
+  "width_m": 8.0,
+  "nearest_court_id": 630760464,
+  "cartographic_transform": {
+    "pixel_scale": 1.2087676026619292,
+    "pixel_x": -69.1593476944353,
+    "pixel_y": -29.776876758176147
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "source": "广东省第十三届定向越野锦标赛图与翠亨校园第31版定位底图",
+  "printed_scale_m": 500,
+  "printed_scale_px": 220,
+  "horizontal_scale": 1.078,
+  "remove_prefixes": ["东区 · 浅色建筑组", "慕贞堂 · ", "东办公楼 · "],
+  "remove_sources": [
+    "檐廊 · 六棱铜吊灯.012", "檐廊 · 六棱铜吊灯.013", "檐廊 · 六棱铜吊灯.014",
+    "檐廊 · 六棱铜吊灯.015", "檐廊 · 六棱铜吊灯.016", "檐廊 · 六棱铜吊灯.017",
+    "檐廊 · 六棱铜吊灯.030", "檐廊 · 六棱铜吊灯.031", "檐廊 · 六棱铜吊灯.032",
+    "檐廊 · 六棱铜吊灯.033", "檐廊 · 六棱铜吊灯.034", "檐廊 · 六棱铜吊灯.035"
+  ],
+  "remove_landmarks": ["muzhentang", "dongban_office"],
+  "new_landmarks": [
+    {
+      "id": "main_swimming_pool",
+      "name": "主泳池",
+      "category": "sports",
+      "zone": "zone_02_campus_modern",
+      "zone_asset": "assets/zones/zone_02_campus_modern.glb",
+      "position": [-348.0, 0.36, -64.0],
+      "camera_pos": [-310.0, 24.0, -26.5],
+      "camera_target": [-348.0, 0.36, -64.0],
+      "walk_pos": [-332.9, 0.361, -35.1],
+      "description": "第31版校园定位图57号主泳池，位于庆龄堂北侧。池岸南侧缓坡连接校内步道。",
+      "survey": {"id": 57, "map_version": 31, "match": "主泳池轮廓", "footprints": [628947572]}
+    }
+  ],
+  "corrections": [
+    {
+      "name": "主泳池落位",
+      "landmark": "main_swimming_pool",
+      "prefixes": ["游泳池 · "],
+      "before_xz": [-348.0, -64.0],
+      "after_xz": [-272.216378, -126.396513],
+      "scale_xz": [0.898078, 0.910117],
+      "yaw_deg": 1.087172,
+      "anchor_xy": [-272.216378, 126.396513]
+    },
+    {
+      "name": "庆龄堂落位",
+      "landmark": "qingling_gym",
+      "prefixes": ["O6 · 宋庆龄体育馆（庆龄堂）"],
+      "before_xz": [-337.0, -5.6],
+      "after_xz": [-272.401, -56.952],
+      "scale_xz": [1.31866, 1.35215],
+      "yaw_deg": 1.51,
+      "anchor_xy": [-272.401, 56.952]
+    },
+    {
+      "name": "鹤龄堂落位",
+      "landmark": "helingtang",
+      "prefixes": ["鹤龄堂 · "],
+      "extra_sources": [
+        "檐廊 · 六棱铜吊灯.006", "檐廊 · 六棱铜吊灯.007", "檐廊 · 六棱铜吊灯.008",
+        "檐廊 · 六棱铜吊灯.009", "檐廊 · 六棱铜吊灯.010", "檐廊 · 六棱铜吊灯.011"
+      ],
+      "before_xz": [-28.00, -42.00],
+      "after_xz": [-29.11, -36.64],
+      "scale_xz": [0.7555, 1.0]
+    },
+    {
+      "name": "哲生堂落位",
+      "landmark": "zheshengtang",
+      "prefixes": ["哲生堂 · "],
+      "extra_sources": [
+        "檐廊 · 六棱铜吊灯.024", "檐廊 · 六棱铜吊灯.025", "檐廊 · 六棱铜吊灯.026",
+        "檐廊 · 六棱铜吊灯.027", "檐廊 · 六棱铜吊灯.028", "檐廊 · 六棱铜吊灯.029"
+      ],
+      "before_xz": [28.00, -42.00],
+      "after_xz": [32.37, -38.04],
+      "scale_xz": [0.8995, 1.0]
+    },
+    {
+      "name": "田径场外圈落位",
+      "prefixes": ["田径场 · 塑胶", "田径场 · 弯道"],
+      "extra_sources": ["径赛 · 分道号码、接力区及四角旗"],
+      "before_xz": [-52.01, 198.50],
+      "after_xz": [-49.55, 227.39],
+      "scale_xz": [0.8698, 0.9533],
+      "lift_m": 0.30
+    },
+    {
+      "name": "足球场落位",
+      "landmark": "track_field",
+      "prefixes": ["田径场 · 足球场"],
+      "extra_sources": ["北球门 · 白铝与兜网", "南球门 · 白铝与兜网"],
+      "before_xz": [-52.00, 198.50],
+      "after_xz": [-48.98, 230.65],
+      "scale_xz": [0.9751, 0.9520],
+      "lift_m": 0.30,
+      "anchor_xy": [-48.98, -230.65]
+    },
+    {
+      "name": "田径场照明落位",
+      "prefixes": ["田径场 · 四角照明塔"],
+      "before_xz": [-52.01, 198.50],
+      "after_xz": [-49.55, 227.39],
+      "scale_xz": [0.8698, 0.9533]
+    },
+    {
+      "name": "田径场西看台落位",
+      "prefixes": ["O12 · 西看台 · "],
+      "before_xz": [-113.15, 199.00],
+      "after_xz": [-106.14, 235.66],
+      "scale_xz": [0.9126, 0.9449]
+    }
+  ]
+}

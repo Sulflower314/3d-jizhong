@@ -1,71 +1,47 @@
-# 中山纪念中学 · 翠亨校本部 3D 开放世界校园漫游
+# 中山纪念中学翠亨校区 3D 校园漫游
 
-基于 **Blender 4.5 LTS + Python (`bpy`) 非破坏式脚本建模管线** 与 **Three.js + Rapier3D 浏览器开放世界引擎** 构建的中山纪念中学（翠亨校本部）交互式 3D 校园网站，支持桌面端与移动端触控漫游。
+[在线体验最新版](https://bi1wjd-imini-series.tail467cc3.ts.net:10000/project/3d-jizhong/) · [校园俯视图](web_app/public/assets/minimap_bg.png) · [网页开发与模型说明](web_app/README.md)
 
-- **在线体验**：https://blog.fffcx.com/project/3d-jizhong/
+在浏览器中鸟瞰翠亨校园、第一人称步行或沿导览路线巡游。网站基于 Three.js 和 Rapier3D，校园资产使用 Blender 建模与导出。桌面和手机均可使用小地图、地标搜索、场景设置和明信片截图。
 
----
+## 当前模型
 
-## 致谢与底模来源（Attribution）
+- 以第 31 版校园定位图为平面基准，参照早期定向图校准全校比例。西南校界按校友手绘边线校正，校道和地形同步收边。
+- 根据等高线、地形格网和现有接道补建西南坡地及云顶路球场台地，补绘男生三区东北侧篮球场，并在升旗台球场旁补上单层器材室与卫生间。
+- 庆龄广场的圆形铺装、喷泉和旗杆已移到确认图标注的 32 号位置。庆龄堂正立面按广场视角实拍校正。大小泳池共用地块与庆龄堂同宽，包含两栋单层附房。
+- 现版包含 66 个地标和 8 个巡游关键帧。小地图支持显示 5 米间隔的等高线。高程来自约 30 米格网，局部台地、楼梯和附房尺寸结合底图与照片估算。
 
-本项目的三维校园核心底模（`中山纪念中学_漫游版.blend`，含翠亨村旧址三级台地文保中轴群、逸仙堂、中山广场、逸仙湖及主体建筑基础）源自开源项目 **[Candy-985/modeling](https://github.com/Candy-985/modeling)**，特此致谢原作者的开源贡献！
+## 本地运行
 
-本项目严格采用**非破坏式运行期叠加补景**策略：绝不修改原始 `.blend` 文件，所有 2026 校园更新片区（兰溪湖轮廓重塑、十字状元桥四臂接岸、萧友梅艺术馆展馆与附楼、初中学堂/高一学堂/高二新综合楼阶梯错位、书香园与红柱水亭、宋庆龄体育馆与小球馆、寿屏山盘山步径、西北山地高差广场等）均由 [blender_pipeline/patch_2026_map.py](blender_pipeline/patch_2026_map.py) 在内存中动态生成并导出为 Web 双层解耦资产。
+使用 Node.js 22.12 或更新版本。在仓库根目录运行以下命令。
 
----
-
-## 核心特性
-
-### 1. Blender 非破坏式双层导出与 60 项硬门禁
-- **渲染与碰撞彻底解耦**：
-  - `zone_01_heritage_core.glb`（文保中轴与核心地形，Draco 压缩 ~18 MB）
-  - `zone_02_campus_modern.glb`（现代教学区、兰溪湖与体育场馆，Draco 压缩 ~10.8 MB）
-  - `zone_03_foliage.glb`（全校植被林带减面合批，605 万面压至 ~31 万面，~6.3 MB）
-  - `campus_collider.glb`（纯结构轻量化 Trimesh 物理碰撞包，剥离植被/灯具/微件，~15.5 万面 / 0.58 MB）
-- **自动化硬门禁**：[blender_pipeline/qa/verify_web_export.py](blender_pipeline/qa/verify_web_export.py) 覆盖 60 项校验（源 `.blend` SHA-256 零变动、GLB 体积/面数红线、Draco 编码、PBR 材质、53 地标地面射线与视线检查、8 关键帧巡游轨迹）。
-
-### 2. 浏览器 3D 开放世界（桌面 + 手机触控）
-- **三种模式**：1.65 m 人眼步行（Rapier KCC 自动上台阶与防穿墙）、自由鸟瞰轨道视角、8 关键帧自动巡游。
-- **移动端深度适配**：左下 360° 虚拟摇杆 + 右半屏自然 FPS 滑屏转向、底部停靠模式切换栏、可搜索/分类的 53 地标抽屉、1:1 正射 2K 小地图实时定位、iOS Safari 串行加载与 Draco 单 Worker 优化。
-- **氛围与交互**：晨光 / 正午 / 晚霞 / 星夜 4 档时辰光照、夜景暖光灯效、GPU 凤凰花瓣/萤火虫粒子、动态水波光影、程序化 Web Audio 校园环境音、3D 点击选中建筑与明信片截图导出。
-
----
-
-## 目录结构
-
-```text
-3d-jizhong/
-├─ blender_pipeline/
-│  ├─ patch_2026_map.py         # 2026 实景补景与兰溪湖/南岸/体育馆/山地脚本
-│  ├─ export_upstream_web.py    # 双层解耦 GLB + landmarks.json + 2K 小地图导出管线
-│  ├─ qa/verify_web_export.py   # 60 项自动化导出硬门禁校验脚本
-│  └─ renders/diff/             # 正射与斜俯视验收渲染图
-├─ web_app/                     # Vite 7 + React 18 + TypeScript + Three.js + Rapier3D 前端
-│  ├─ src/
-│  └─ public/assets/            # 导出的 4 个 Draco GLB、landmarks.json、minimap_bg.png
-├─ data/                        # 校园坐标系与结构化元数据
-└─ README.md
-```
-
----
-
-## 本地运行与复现
-
-### 1. 直接启动 Web 3D 前端（仓库已含最新导出 GLB）
 ```bash
 cd web_app
-npm install
+npm ci
 npm run dev
 ```
 
-### 2. 从头重跑 Blender 补景与导出（可选）
-1. 从 [Candy-985/modeling](https://github.com/Candy-985/modeling) 获取 `中山纪念中学_漫游版.blend` 放置于 `upstream_ref/中山纪念中学_漫游版.blend`；
-2. 使用 Blender 4.5 LTS 执行非破坏式导出与 60 项验收：
-```bash
-D:/Blender/blender.exe --background --factory-startup \
-  "upstream_ref/中山纪念中学_漫游版.blend" \
-  --python-exit-code 1 --python blender_pipeline/export_upstream_web.py
+生产构建可用以下命令检查类型并生成静态文件。
 
-python blender_pipeline/qa/verify_web_export.py
+```bash
+npm run typecheck
+npm run build
 ```
 
+网页入口与静态资源位于 `web_app/dist/`。发布到子路径时保留目录结构，并以带末尾斜杠的路径访问。线上更新使用同一个[固定公网入口](https://bi1wjd-imini-series.tail467cc3.ts.net:10000/project/3d-jizhong/)。
+
+## 仓库结构
+
+| 目录 | 内容 |
+| --- | --- |
+| [web_app/src/](web_app/src/) | React 界面、校园漫游、碰撞、地标和小地图 |
+| [web_app/public/assets/](web_app/public/assets/) | 当前可直接运行的四份可视 GLB、两份碰撞 GLB、地标和小地图资源 |
+| [web_app/scripts/](web_app/scripts/) | 校园资产修订、定位配准、校道、地形与场馆建模脚本 |
+| [blender_pipeline/](blender_pipeline/) | 上游基础模型的 Blender 导出、阶段性场景及历史验收脚本 |
+| [data/](data/) | 校园坐标、高程格网和参考资料索引 |
+
+## 来源与致谢
+
+翠亨校园核心三维底模来自 [Candy-985/modeling](https://github.com/Candy-985/modeling)。浏览器漫游引擎、网页模型和上游 Blender 导出流程来自 [Sulflower314/3d-jizhong](https://github.com/Sulflower314/3d-jizhong)。本 fork 在上游校园模型和交互的基础上，结合后续定位底图、定向图、等高线与校园实拍校正模型。地图资料包含 OpenStreetMap 贡献者数据，等高线原始地形格网来源为 AWS Terrain Tiles / Skadi。
+
+直接运行网页使用仓库内的导出资产。重新导出基础模型或修订片区时，需按脚本提供对应的原始 Blender 工程、定位数据和地形资料。相关入口见[网页开发与模型说明](web_app/README.md)。

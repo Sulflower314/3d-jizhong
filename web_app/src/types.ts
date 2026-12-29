@@ -20,6 +20,7 @@ export interface Landmark {
   position: Vec3Tuple;
   camera_pos: Vec3Tuple;
   camera_target: Vec3Tuple;
+  walk_pos?: Vec3Tuple;
   description: string;
 }
 
@@ -40,6 +41,8 @@ export interface WorldBounds {
   max: Vec3Tuple;
   center: Vec3Tuple;
   size: Vec3Tuple;
+  campus_outline?: [x: number, z: number][];
+  north_direction?: [x: number, z: number];
 }
 
 export interface SpawnPoint {
@@ -51,6 +54,7 @@ export interface SpawnPoint {
 
 export interface LandmarksData {
   schema_version: string;
+  horizontal_scale?: number;
   world_bounds: WorldBounds;
   spawn_point: SpawnPoint;
   landmarks: Landmark[];

@@ -1,49 +1,91 @@
-import { X } from 'lucide-react';
+import { Map, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { resolveAssetUrl } from '../engine/assetUrl';
+import { CAMPUS_ASSET_REVISION, resolveAssetUrl } from '../engine/assetUrl';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useAppStore } from '../store/useAppStore';
 import type { Landmark, Pose2D } from '../types';
 
-const DESKTOP_WIDTH = 150;
-const DESKTOP_HEIGHT = 186;
+const DESKTOP_WIDTH = 160;
+const DESKTOP_HEIGHT = 199;
 const MOBILE_WIDTH = 120;
 const MOBILE_HEIGHT = 148;
 const UPDATE_INTERVAL_MS = 60;
 const MOVE_THRESHOLD_SQUARED = 0.5 ** 2;
 const YAW_THRESHOLD = Math.PI / 360;
+const INDEX_CONTOUR_STEPS = 5;
 const ZONE_COLORS: Record<string, string> = {
   zone_01_heritage_core: '#d9634f',
   zone_02_campus_modern: '#58b08a',
   zone_03_foliage: '#7fbf6a',
 };
 
+interface TerrainContours {
+  source: string;
+  interval: number;
+  contours: { elevation: number; points: [x: number, z: number][] }[];
+}
+
+function isTerrainContours(data: unknown): data is TerrainContours {
+  if (!data || typeof data !== 'object') return false;
+  const { source, interval, contours } = data as Partial<TerrainContours>;
+  return typeof source === 'string' && typeof interval === 'number' && Number.isFinite(interval) && interval > 0
+    && Array.isArray(contours) && contours.length > 0
+    && contours.every((line) => line && Number.isFinite(line.elevation)
+      && Array.isArray(line.points) && line.points.length >= 2
+      && line.points.every((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)));
+}
+
 /** 右下角 2D 校园俯视小地图：地标点 + 实时玩家位置与朝向扇形，点击地标一键传送 */
 export function Minimap() {
   const isMobile = useIsMobile();
-  const showMobileMap = useAppStore((state) => state.showMobileMap);
-  const toggleMobileMap = useAppStore((state) => state.toggleMobileMap);
+  const mapVisible = useAppStore((state) => state.showMap);
+  const toggleMap = useAppStore((state) => state.toggleMap);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bounds = useAppStore((state) => state.worldBounds);
   const landmarks = useAppStore((state) => state.landmarks);
   const engine = useAppStore((state) => state.engine);
   const selectedId = useAppStore((state) => state.selectedLandmark?.id ?? null);
   const [mapImage, setMapImage] = useState<HTMLImageElement | null>(null);
+  const [showContours, setShowContours] = useState(false);
+  const [terrainContours, setTerrainContours] = useState<TerrainContours | null>(null);
+  const [contoursError, setContoursError] = useState(false);
+  const visibleContours = showContours ? terrainContours : null;
 
-  const width = isMobile ? MOBILE_WIDTH : DESKTOP_WIDTH;
-  const height = isMobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT;
-  const mapVisible = !isMobile || showMobileMap;
+  const normalWidth = isMobile ? MOBILE_WIDTH : DESKTOP_WIDTH;
+  const normalHeight = isMobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT;
+  const aspect = bounds && (bounds.max[0] - bounds.min[0]) / (bounds.max[2] - bounds.min[2]);
+  const validAspect = aspect && Number.isFinite(aspect) && aspect > 0 ? aspect : normalWidth / normalHeight;
+  const height = Math.min(isMobile ? 182 : 244, Math.round(normalWidth / validAspect));
+  const width = Math.round(height * validAspect);
   const loadMap = mapVisible && bounds !== null;
 
   useEffect(() => {
     if (!loadMap || mapImage) return;
     const image = new Image();
     image.onload = () => setMapImage(image);
-    image.src = resolveAssetUrl('assets/minimap_bg.png');
+    image.src = resolveAssetUrl(`assets/minimap_bg.png?rev=${CAMPUS_ASSET_REVISION}`);
     return () => {
       image.onload = null;
     };
   }, [loadMap, mapImage]);
+
+  useEffect(() => {
+    if (!mapVisible || !showContours || terrainContours) return;
+    const controller = new AbortController();
+    fetch(resolveAssetUrl(`assets/terrain_contours.json?rev=${CAMPUS_ASSET_REVISION}`), { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data: unknown = await response.json();
+        if (!isTerrainContours(data)) throw new Error('等高线数据格式错误');
+        if (!controller.signal.aborted) setTerrainContours(data);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setShowContours(false);
+        setContoursError(true);
+      });
+    return () => controller.abort();
+  }, [mapVisible, showContours, terrainContours]);
 
   const projection = useMemo(() => {
     if (!bounds) return null;
@@ -58,6 +100,7 @@ export function Minimap() {
       toX: (x: number) => (x - minX) * scaleX,
       toY: (z: number) => (z - minZ) * scaleZ,
       heading: (yaw: number) => Math.atan2(-Math.cos(yaw) * scaleZ, -Math.sin(yaw) * scaleX),
+      bearing: ([x, z]: [number, number]) => Math.atan2(z * scaleZ, x * scaleX),
     };
   }, [bounds, width, height]);
 
@@ -78,7 +121,7 @@ export function Minimap() {
 
     // PNG 四边和地标共用 world_bounds，无留白或裁切。
     if (mapImage) mapContext.drawImage(mapImage, 0, 0, width, height);
-    mapContext.fillStyle = mapImage ? 'rgba(10, 16, 28, 0.36)' : '#111a29';
+    mapContext.fillStyle = mapImage ? 'rgba(20, 49, 42, 0.15)' : '#111a29';
     mapContext.fillRect(0, 0, width, height);
     if (!mapImage) {
       mapContext.strokeStyle = 'rgba(230, 207, 156, 0.12)';
@@ -98,6 +141,22 @@ export function Minimap() {
     mapContext.lineWidth = 1;
     mapContext.strokeRect(0.5, 0.5, width - 1, height - 1);
 
+    const outline = bounds?.campus_outline;
+    if (outline && outline.length >= 3) {
+      mapContext.save();
+      mapContext.setLineDash([3, 2]);
+      mapContext.strokeStyle = '#e8dbad';
+      mapContext.lineWidth = 1;
+      mapContext.beginPath();
+      mapContext.moveTo(projection.toX(outline[0][0]), projection.toY(outline[0][1]));
+      for (const [x, z] of outline.slice(1)) {
+        mapContext.lineTo(projection.toX(x), projection.toY(z));
+      }
+      mapContext.closePath();
+      mapContext.stroke();
+      mapContext.restore();
+    }
+
     // 中轴线（牌坊 → 逸仙堂）
     const gate = landmarks.find((item) => item.id === 'gate_paifang');
     const hall = landmarks.find((item) => item.id === 'yixiantang');
@@ -109,6 +168,30 @@ export function Minimap() {
       mapContext.lineTo(projection.toX(hall.position[0]), projection.toY(hall.position[2]));
       mapContext.stroke();
       mapContext.setLineDash([]);
+    }
+
+    if (visibleContours) {
+      const minorPath = new Path2D();
+      const indexPath = new Path2D();
+      for (const { elevation, points } of visibleContours.contours) {
+        const level = elevation / (visibleContours.interval * INDEX_CONTOUR_STEPS);
+        const path = Math.abs(level - Math.round(level)) < 1e-6 ? indexPath : minorPath;
+        path.moveTo(projection.toX(points[0][0]), projection.toY(points[0][1]));
+        for (let i = 1; i < points.length; i += 1) {
+          const [x, z] = points[i];
+          path.lineTo(projection.toX(x), projection.toY(z));
+        }
+      }
+      mapContext.lineJoin = 'round';
+      mapContext.strokeStyle = 'rgba(161, 223, 212, 0.88)';
+      mapContext.lineWidth = 0.55;
+      mapContext.stroke(minorPath);
+      mapContext.strokeStyle = 'rgba(15, 46, 43, 0.7)';
+      mapContext.lineWidth = 1.8;
+      mapContext.stroke(indexPath);
+      mapContext.strokeStyle = '#ffe0a1';
+      mapContext.lineWidth = 0.95;
+      mapContext.stroke(indexPath);
     }
 
     for (const landmark of landmarks) {
@@ -136,8 +219,23 @@ export function Minimap() {
     mapContext.font = '10px serif';
     mapContext.textAlign = 'center';
     mapContext.lineWidth = 2;
-    mapContext.strokeText('北', width / 2, 12);
-    mapContext.fillText('北', width / 2, 12);
+    const northX = bounds?.north_direction ? width - 12 : width / 2;
+    mapContext.strokeText('北', northX, 12);
+    mapContext.fillText('北', northX, 12);
+    if (bounds?.north_direction) {
+      mapContext.save();
+      mapContext.translate(northX, 20);
+      mapContext.rotate(projection.bearing(bounds.north_direction));
+      mapContext.beginPath();
+      mapContext.moveTo(6, 0);
+      mapContext.lineTo(-4, 3);
+      mapContext.lineTo(-2, 0);
+      mapContext.lineTo(-4, -3);
+      mapContext.closePath();
+      mapContext.stroke();
+      mapContext.fill();
+      mapContext.restore();
+    }
 
     let lastPose: Pose2D | null | undefined;
     const draw = () => {
@@ -192,7 +290,7 @@ export function Minimap() {
     if (!engine) return;
     const timer = window.setInterval(draw, UPDATE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [projection, landmarks, engine, selectedId, width, height, mapVisible, mapImage]);
+  }, [projection, bounds, landmarks, engine, selectedId, width, height, mapVisible, mapImage, visibleContours]);
 
   const handleClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -217,50 +315,37 @@ export function Minimap() {
     if (nearest && nearestDistance <= 16) {
       const store = useAppStore.getState();
       store.selectLandmark(nearest);
-      if (isMobile) store.setMobileSheet('detail');
     }
   };
 
-  if (!bounds) return null;
-  if (!mapVisible) return null;
+  if (!bounds || !mapVisible) return null;
 
-  if (isMobile) {
-    return (
-      <div
-        className="glass-panel jz-touch-none fixed z-30 overflow-hidden rounded-xl p-1"
-        style={{
-          right: 'calc(env(safe-area-inset-right, 0px) + 16px)',
-          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 132px)',
-        }}
-      >
-        <button
-          type="button"
-          onClick={toggleMobileMap}
-          aria-label="关闭小地图"
-          className="absolute right-1.5 top-1.5 z-10 rounded-full bg-slate-950/75 p-1 text-jz-goldlight"
-        >
-          <X className="h-3 w-3" />
-        </button>
-        <canvas
-          ref={canvasRef}
-          onClick={handleClick}
-          style={{ width, height }}
-          className="cursor-pointer rounded-lg"
-          title="点击地标点可一键飞抵 / 传送"
-        />
-      </div>
-    );
-  }
+  const contourStatus = contoursError ? '加载失败，点按等高线重试'
+    : visibleContours ? `等高距 ${visibleContours.interval} 米`
+    : showContours ? '正在加载等高线…' : null;
 
   return (
-    <div className="glass-panel fixed bottom-20 right-3 z-20 overflow-hidden rounded-xl p-1 sm:bottom-24 sm:right-4">
+    <section className={`atlas-surface atlas-minimap jz-touch-none ${isMobile ? 'is-mobile' : ''}`} aria-label="校园小地图">
+      <div className="atlas-minimap-heading">
+        <span aria-hidden="true"><Map size={14} /><span className="atlas-minimap-title-text">小地图</span></span>
+        <div className="atlas-minimap-actions">
+          <button type="button" className="atlas-button atlas-contour-button" aria-pressed={showContours} onClick={() => {
+            setContoursError(false);
+            setShowContours((active) => !active);
+          }}>等高线</button>
+          <button type="button" onClick={toggleMap} className="atlas-button atlas-icon-button" aria-label="关闭小地图">
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
       <canvas
         ref={canvasRef}
         onClick={handleClick}
-        style={{ width, height }}
-        className="cursor-pointer rounded-lg"
-        title="点击地标点可一键飞抵 / 传送"
+        style={{ width, aspectRatio: `${width} / ${height}` }}
+        className="atlas-minimap-canvas cursor-pointer rounded-md"
+        title="点击地标点飞抵"
       />
-    </div>
+      {contourStatus ? <p className="atlas-contour-status" role="status" title={visibleContours?.source}>{contourStatus}</p> : null}
+    </section>
   );
 }

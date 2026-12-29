@@ -10,7 +10,6 @@ import { PhotoFrameModal } from './components/PhotoFrameModal';
 import { TopBar } from './components/TopBar';
 import { WalkHints } from './components/WalkHints';
 import { WorldEngine } from './engine/WorldEngine';
-import { detectMobile } from './hooks/useIsMobile';
 import { useAppStore } from './store/useAppStore';
 
 export default function App() {
@@ -30,9 +29,7 @@ export default function App() {
         useAppStore.getState().setProgress(progress * 100, label, loadedBytes, totalBytes);
       },
       onLandmarkSelect: (landmark) => {
-        const store = useAppStore.getState();
-        store.selectLandmark(landmark, { fly: false });
-        if (detectMobile()) store.setMobileSheet('detail');
+        useAppStore.getState().selectLandmark(landmark, { fly: false });
       },
       onReady: () => {
         const data = engine.getData();
@@ -87,7 +84,7 @@ export default function App() {
       if (event.repeat || event.isComposing || event.defaultPrevented ||
           event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
-      if (target instanceof HTMLElement &&
+      if (event.key !== 'Escape' && target instanceof HTMLElement &&
           (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return;
 
       const store = useAppStore.getState();
@@ -100,7 +97,7 @@ export default function App() {
         case 'r': store.resetToGate(); break;
         case 'escape':
           if (store.photoDataUrl) store.closePhoto();
-          else if (store.selectedLandmark) store.clearSelection();
+          else if (store.landmarkPanel !== 'none') store.setLandmarkPanel('none');
           else return;
           break;
         default: return;
@@ -121,8 +118,8 @@ export default function App() {
   }, [toast]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#0b1220]">
-      <div ref={containerRef} className="absolute inset-0" />
+    <div className="relative h-full w-full overflow-hidden bg-[#163c37]">
+      <main ref={containerRef} aria-label="三维校园" className="absolute inset-0" />
 
       {phase === 'ready' ? (
         <>
@@ -141,7 +138,7 @@ export default function App() {
       <LoadingScreen />
 
       {toast ? (
-        <div className="pointer-events-none fixed left-1/2 top-24 z-50 -translate-x-1/2 rounded-full border border-jz-gold/40 bg-slate-950/80 px-4 py-2 text-xs tracking-wider text-jz-goldlight backdrop-blur-md">
+        <div role="status" className="atlas-surface pointer-events-none fixed left-1/2 top-24 z-50 -translate-x-1/2 rounded-lg px-4 py-2 text-sm">
           {toast}
         </div>
       ) : null}

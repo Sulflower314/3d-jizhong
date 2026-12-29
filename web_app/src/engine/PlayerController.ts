@@ -86,6 +86,7 @@ export class PlayerController {
   private readonly collider: ReturnType<PhysicsWorld['createPlayerBody']>['collider'];
 
   private mode: PlayerMode = 'orbit';
+  private walkSpeedMultiplier = 1;
   private yaw = 0;
   private pitch = 0;
   private velY = 0;
@@ -203,6 +204,10 @@ export class PlayerController {
 
   getMode(): PlayerMode {
     return this.mode;
+  }
+
+  setWalkSpeedMultiplier(multiplier: number): void {
+    this.walkSpeedMultiplier = multiplier;
   }
 
   setMode(mode: PlayerMode): void {
@@ -469,7 +474,7 @@ export class PlayerController {
       this.keys.has('ShiftRight') ||
       this.virtualInput.run ||
       this.virtualMove.sprint;
-    const speed = running ? RUN_SPEED : WALK_SPEED;
+    const speed = (running ? RUN_SPEED : WALK_SPEED) * this.walkSpeedMultiplier;
 
     let vx = 0;
     let vz = 0;
@@ -535,7 +540,7 @@ export class PlayerController {
     if (dt > 0 && moved > MIN_STEP_SPEED * dt) {
       // 按移动方向统计实际位移，过滤墙面回推和横向的解穿透位移。
       const pace = Math.min(1, moved / (speed * dt));
-      this.stepPhase += (sprint ? RUN_STEP_RATE : WALK_STEP_RATE) * pace * dt;
+      this.stepPhase += (sprint ? RUN_STEP_RATE : WALK_STEP_RATE) * this.walkSpeedMultiplier * pace * dt;
       if (this.stepPhase >= 1) {
         this.stepPhase -= 1;
         this.callbacks.onFootstep?.(sprint);
@@ -644,7 +649,7 @@ export class PlayerController {
   }
 
   private teleportNearLandmark(landmark: Landmark): void {
-    const [cx, cy, cz] = landmark.camera_pos;
+    const [cx, cy, cz] = landmark.walk_pos ?? landmark.camera_pos;
     const ground = this.physics.findSafeGround(cx, cz, cy + 0.5);
     if (!ground) return;
 

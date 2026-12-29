@@ -2,7 +2,7 @@
 export function resolveAppBaseUrl(): string {
   try {
     if (import.meta.env.PROD) {
-      return new URL('../', import.meta.url).href;
+      return new URL(/* @vite-ignore */ '../', import.meta.url).href;
     }
     return new URL(import.meta.env.BASE_URL || '/', window.location.href).href;
   } catch {
@@ -11,6 +11,7 @@ export function resolveAppBaseUrl(): string {
 }
 
 const appBase = resolveAppBaseUrl();
+export const CAMPUS_ASSET_REVISION = 'campus-southwest-boundary';
 
 export function resolveAssetUrl(path: string): string {
   return new URL(path, appBase).href;
