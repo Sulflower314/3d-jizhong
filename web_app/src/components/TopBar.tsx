@@ -1,9 +1,9 @@
-import { Check, Eye, EyeOff, Map, MapPin, Moon, Sun, Sunrise, Sunset, Volume2, VolumeX } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Eye, EyeOff, Map, MapPin, Moon, SlidersHorizontal, Sun, Sunrise, Sunset, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { TIME_OF_DAY_ORDER, TIME_OF_DAY_PRESETS } from '../engine/timeOfDay';
 import { ZONE_ORDER, ZONE_SHORT_LABELS } from '../constants';
 import { useIsMobile } from '../hooks/useIsMobile';
-import { useAppStore } from '../store/useAppStore';
+import { useAppStore, WALK_SPEED_RANGE } from '../store/useAppStore';
 import type { QualityPreset, TimeOfDayKey, ZoneStatus } from '../types';
 
 const TIME_ICONS: Record<TimeOfDayKey, typeof Sun> = {
@@ -59,9 +59,101 @@ function ZoneChip({ label, status }: { label: string; status: ZoneStatus }) {
   );
 }
 
+function WalkSpeedControl() {
+  const walkSpeedMultiplier = useAppStore((state) => state.walkSpeedMultiplier);
+  const setWalkSpeedMultiplier = useAppStore((state) => state.setWalkSpeedMultiplier);
+  const inputId = useId();
+
+  return (
+    <div className="mt-2.5 rounded-xl bg-slate-900/50 px-2.5 py-2">
+      <div className="flex items-center justify-between text-xs text-slate-200">
+        <label htmlFor={inputId} className="tracking-wider">
+          步行速度
+        </label>
+        <output htmlFor={inputId} className="font-mono text-jz-goldlight">
+          {walkSpeedMultiplier.toFixed(2).replace(/\.?0+$/, '')}×
+        </output>
+      </div>
+      <input
+        id={inputId}
+        type="range"
+        min={WALK_SPEED_RANGE.min}
+        max={WALK_SPEED_RANGE.max}
+        step={WALK_SPEED_RANGE.step}
+        value={walkSpeedMultiplier}
+        aria-valuetext={`${walkSpeedMultiplier} 倍`}
+        onChange={(event) => setWalkSpeedMultiplier(event.currentTarget.valueAsNumber)}
+        className="mt-1.5 h-1.5 w-full cursor-pointer accent-jz-gold"
+      />
+      <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
+        <span>{WALK_SPEED_RANGE.min}×</span>
+        <span>1×</span>
+        <span>{WALK_SPEED_RANGE.max}×</span>
+      </div>
+    </div>
+  );
+}
+
+function ModelSourcesDetails() {
+  return (
+    <details className="mt-2.5 border-t border-jz-gold/20 pt-2 text-[11px] leading-relaxed text-slate-300">
+      <summary className="cursor-pointer select-none tracking-wider text-jz-goldlight/90 hover:text-jz-goldlight">
+        模型与资料来源
+      </summary>
+      <div className="mt-1.5 space-y-1.5 text-[11px] text-slate-300/90">
+        <p>
+          校园底模：
+          <a
+            href="https://github.com/Candy-985/modeling"
+            target="_blank"
+            rel="noreferrer"
+            className="text-jz-goldlight underline decoration-jz-gold/50 underline-offset-2 hover:text-jz-paper"
+          >
+            Candy-985/modeling
+          </a>
+        </p>
+        <p>
+          网页模型与漫游引擎：
+          <a
+            href="https://github.com/Sulflower314/3d-jizhong"
+            target="_blank"
+            rel="noreferrer"
+            className="text-jz-goldlight underline decoration-jz-gold/50 underline-offset-2 hover:text-jz-paper"
+          >
+            Sulflower314/3d-jizhong
+          </a>
+        </p>
+        <p>
+          校园比例校准、等高线与场馆修订由社区贡献者{' '}
+          <a
+            href="https://github.com/weizexin"
+            target="_blank"
+            rel="noreferrer"
+            className="text-jz-goldlight underline decoration-jz-gold/50 underline-offset-2 hover:text-jz-paper"
+          >
+            @weizexin
+          </a>
+          （PR #1）合入，地图底稿包含{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+            className="text-jz-goldlight underline decoration-jz-gold/50 underline-offset-2 hover:text-jz-paper"
+          >
+            OpenStreetMap 贡献者
+          </a>
+          数据。
+        </p>
+        <p>小地图等高线源自随附地形格网；第三饭堂与高三理科楼高差按校友核对值用于三维场坪与石阶。</p>
+      </div>
+    </details>
+  );
+}
+
 /** 顶部栏：手机端极窄一行（地标 / 光影 / 地图），桌面端保持完整徽章与状态栏 */
 export function TopBar() {
   const isMobile = useIsMobile();
+  const mode = useAppStore((state) => state.mode);
   const timeOfDay = useAppStore((state) => state.timeOfDay);
   const setTimeOfDay = useAppStore((state) => state.setTimeOfDay);
   const showLabels = useAppStore((state) => state.showLabels);
@@ -74,7 +166,40 @@ export function TopBar() {
   const setMobileSheet = useAppStore((state) => state.setMobileSheet);
   const showMobileMap = useAppStore((state) => state.showMobileMap);
   const toggleMobileMap = useAppStore((state) => state.toggleMobileMap);
+  const showDesktopMap = useAppStore((state) => state.showDesktopMap);
+  const toggleDesktopMap = useAppStore((state) => state.toggleDesktopMap);
   const [timeMenuOpen, setTimeMenuOpen] = useState(false);
+  const [desktopSettingsOpen, setDesktopSettingsOpen] = useState(false);
+  const prevModeRef = useRef(mode);
+
+  // 手机端：打开地标抽屉、小地图或切换模式时自动收起光影设置菜单，防止互斥残留
+  useEffect(() => {
+    if (mobileSheet !== 'none') {
+      setTimeMenuOpen(false);
+    }
+  }, [mobileSheet]);
+
+  useEffect(() => {
+    if (showMobileMap) {
+      setTimeMenuOpen(false);
+    }
+  }, [showMobileMap]);
+
+  useEffect(() => {
+    if (prevModeRef.current !== mode) {
+      prevModeRef.current = mode;
+      setTimeMenuOpen(false);
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    if (!desktopSettingsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDesktopSettingsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [desktopSettingsOpen]);
 
   if (isMobile) {
     const statuses = ZONE_ORDER.map((zone) => zoneStatus[zone]);
@@ -104,7 +229,10 @@ export function TopBar() {
                 type="button"
                 aria-label="地标"
                 title="地标列表"
-                onClick={() => setMobileSheet(mobileSheet === 'landmarks' ? 'none' : 'landmarks')}
+                onClick={() => {
+                  setTimeMenuOpen(false);
+                  setMobileSheet(mobileSheet === 'landmarks' ? 'none' : 'landmarks');
+                }}
                 className={`jz-touch-none glass-pill flex h-10 w-10 items-center justify-center rounded-full transition ${
                   mobileSheet === 'landmarks'
                     ? 'bg-gradient-to-br from-jz-red to-jz-redlight text-jz-paper'
@@ -119,7 +247,13 @@ export function TopBar() {
                 aria-label="光影与设置"
                 aria-expanded={timeMenuOpen}
                 title="时空光影与性能"
-                onClick={() => setTimeMenuOpen((open) => !open)}
+                onClick={() => {
+                  setTimeMenuOpen((open) => {
+                    const next = !open;
+                    if (next && mobileSheet !== 'none') setMobileSheet('none');
+                    return next;
+                  });
+                }}
                 className={`jz-touch-none glass-pill flex h-10 w-10 items-center justify-center rounded-full transition ${
                   timeMenuOpen
                     ? 'bg-gradient-to-br from-jz-red to-jz-redlight text-jz-paper'
@@ -133,7 +267,10 @@ export function TopBar() {
                 type="button"
                 aria-label="地图"
                 title="显示 / 隐藏小地图"
-                onClick={toggleMobileMap}
+                onClick={() => {
+                  setTimeMenuOpen(false);
+                  toggleMobileMap();
+                }}
                 className={`jz-touch-none glass-pill flex h-10 w-10 items-center justify-center rounded-full transition ${
                   showMobileMap
                     ? 'bg-gradient-to-br from-jz-red to-jz-redlight text-jz-paper'
@@ -171,6 +308,7 @@ export function TopBar() {
                 })}
               </div>
               <QualitySelector mobile />
+              <WalkSpeedControl />
               <button
                 type="button"
                 onClick={toggleAudio}
@@ -216,6 +354,7 @@ export function TopBar() {
                   <ZoneChip key={zone} label={ZONE_SHORT_LABELS[zone]} status={zoneStatus[zone]} />
                 ))}
               </div>
+              <ModelSourcesDetails />
             </div>
           ) : null}
         </div>
@@ -301,12 +440,61 @@ export function TopBar() {
           <button
             type="button"
             onClick={toggleLabels}
+            aria-pressed={showLabels}
             className="glass-pill flex items-center gap-1.5 px-3 py-1.5 text-xs tracking-wider text-slate-200 transition hover:bg-slate-900/70"
             title="显示 / 隐藏建筑名称悬浮标签"
           >
             {showLabels ? <Eye className="h-3.5 w-3.5 text-jz-gold" /> : <EyeOff className="h-3.5 w-3.5" />}
             <span className="hidden sm:inline">地标标签</span>
           </button>
+          <button
+            type="button"
+            onClick={toggleDesktopMap}
+            aria-pressed={showDesktopMap}
+            className={`glass-pill flex items-center gap-1.5 px-3 py-1.5 text-xs tracking-wider transition ${
+              showDesktopMap
+                ? 'text-jz-goldlight ring-1 ring-jz-gold/50'
+                : 'text-slate-200 hover:bg-slate-900/70'
+            }`}
+            title={showDesktopMap ? '收起右下角小地图' : '展开右下角小地图'}
+          >
+            <Map className={`h-3.5 w-3.5 ${showDesktopMap ? 'text-jz-gold' : ''}`} />
+            <span className="hidden sm:inline">小地图</span>
+          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setDesktopSettingsOpen((open) => !open)}
+              aria-expanded={desktopSettingsOpen}
+              aria-label="场景设置"
+              title="步行速度与模型资料来源"
+              className={`glass-pill flex items-center gap-1.5 px-3 py-1.5 text-xs tracking-wider transition ${
+                desktopSettingsOpen
+                  ? 'bg-jz-red/75 text-jz-paper ring-1 ring-jz-gold/50'
+                  : 'text-slate-200 hover:bg-slate-900/70'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-jz-gold" />
+              <span className="hidden sm:inline">设置</span>
+            </button>
+            {desktopSettingsOpen ? (
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setDesktopSettingsOpen(false)}
+                  aria-hidden="true"
+                />
+                <section
+                  aria-label="场景设置"
+                  className="glass-panel jz-scroll absolute right-0 top-10 z-40 max-h-[calc(100dvh-9rem)] w-64 overflow-y-auto rounded-2xl p-3"
+                >
+                  <p className="text-[10px] tracking-[0.25em] text-jz-goldlight/80">漫游与资料设置</p>
+                  <WalkSpeedControl />
+                  <ModelSourcesDetails />
+                </section>
+              </>
+            ) : null}
+          </div>
           <div className="glass-pill px-3 py-1.5 font-mono text-xs text-jz-goldlight">
             {fps > 0 ? `${fps} FPS` : '-- FPS'}
           </div>

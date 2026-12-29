@@ -38,9 +38,12 @@ function isTerrainContours(data: unknown): data is TerrainContours {
 /** 右下角 2D 校园俯视小地图：地标点 + 实时玩家位置与朝向扇形，点击地标一键传送 */
 export function Minimap() {
   const isMobile = useIsMobile();
+  const mode = useAppStore((state) => state.mode);
   const showMobileMap = useAppStore((state) => state.showMobileMap);
   const toggleMobileMap = useAppStore((state) => state.toggleMobileMap);
-  const mapVisible = !isMobile || showMobileMap;
+  const showDesktopMap = useAppStore((state) => state.showDesktopMap);
+  const toggleDesktopMap = useAppStore((state) => state.toggleDesktopMap);
+  const mapVisible = isMobile ? showMobileMap : showDesktopMap;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bounds = useAppStore((state) => state.worldBounds);
   const landmarks = useAppStore((state) => state.landmarks);
@@ -326,12 +329,16 @@ export function Minimap() {
     : visibleContours ? `等高距 ${visibleContours.interval} 米`
     : showContours ? '正在加载等高线…' : null;
 
+  const mobileWalk = isMobile && mode === 'walk';
+
   return (
     <section
       aria-label="校园小地图"
-      className={`jz-touch-none fixed z-20 overflow-hidden rounded-2xl border border-jz-gold/25 bg-slate-950/75 p-1.5 text-jz-paper shadow-panel backdrop-blur-md ${
+      className={`jz-touch-none fixed z-20 overflow-hidden rounded-2xl border border-jz-gold/25 bg-slate-950/75 p-1.5 text-jz-paper shadow-glass backdrop-blur-md ${
         isMobile
-          ? 'right-2.5 bottom-[calc(env(safe-area-inset-bottom)+132px)] [@media(max-height:460px)]:bottom-[calc(env(safe-area-inset-bottom)+74px)]'
+          ? mobileWalk
+            ? 'right-2.5 bottom-[calc(env(safe-area-inset-bottom,0px)+132px)]'
+            : 'right-2.5 bottom-[calc(env(safe-area-inset-bottom,0px)+60px)]'
           : 'right-4 bottom-4'
       }`}
     >
@@ -356,16 +363,15 @@ export function Minimap() {
           >
             等高线
           </button>
-          {isMobile ? (
-            <button
-              type="button"
-              onClick={toggleMobileMap}
-              aria-label="关闭小地图"
-              className="flex h-5 w-5 items-center justify-center rounded-md border border-jz-gold/20 bg-slate-900/70 text-slate-300 transition hover:border-jz-gold/45 hover:text-jz-goldlight"
-            >
-              <X size={12} aria-hidden="true" />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={isMobile ? toggleMobileMap : toggleDesktopMap}
+            aria-label={isMobile ? '关闭小地图' : '收起小地图'}
+            title={isMobile ? '关闭小地图' : '收起小地图'}
+            className="flex h-5 w-5 items-center justify-center rounded-md border border-jz-gold/20 bg-slate-900/70 text-slate-300 transition hover:border-jz-gold/45 hover:text-jz-goldlight"
+          >
+            <X size={12} aria-hidden="true" />
+          </button>
         </div>
       </div>
       <canvas
@@ -373,7 +379,11 @@ export function Minimap() {
         onClick={handleClick}
         style={{ width, aspectRatio: `${width} / ${height}` }}
         className={`block cursor-pointer rounded-xl ${
-          isMobile ? '[@media(max-height:460px)]:max-h-[calc(100dvh-188px)] [@media(max-height:460px)]:w-auto' : ''
+          isMobile
+            ? mobileWalk
+              ? '[@media(max-height:460px)]:max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-236px)] [@media(max-height:460px)]:w-auto'
+              : '[@media(max-height:460px)]:max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-170px)] [@media(max-height:460px)]:w-auto'
+            : ''
         }`}
         title="点击地标点飞抵"
       />

@@ -13,6 +13,8 @@ import type {
 
 export type AppPhase = 'loading' | 'ready' | 'error';
 
+export const WALK_SPEED_RANGE = { min: 0.5, max: 2, step: 0.05, initial: 1 } as const;
+
 interface AppState {
   phase: AppPhase;
   progress: number;
@@ -27,6 +29,7 @@ interface AppState {
   mode: PlayerMode;
   timeOfDay: TimeOfDayKey;
   qualityPreset: QualityPreset;
+  walkSpeedMultiplier: number;
   showLabels: boolean;
   audioEnabled: boolean;
   fps: number;
@@ -36,9 +39,10 @@ interface AppState {
   photoDataUrl: string | null;
   toast: string | null;
 
-  /** 手机端 Bottom Sheet 抽屉状态与悬浮小地图开关 */
+  /** 手机端 Bottom Sheet 抽屉状态与小地图开关 */
   mobileSheet: 'none' | 'landmarks' | 'detail';
   showMobileMap: boolean;
+  showDesktopMap: boolean;
 
   /** 引擎实例（非响应式数据，仅用于派发动作） */
   engine: WorldEngine | null;
@@ -52,6 +56,7 @@ interface AppState {
   applyModeFromEngine: (mode: PlayerMode) => void;
   setTimeOfDay: (key: TimeOfDayKey) => void;
   setQualityPreset: (preset: QualityPreset) => void;
+  setWalkSpeedMultiplier: (multiplier: number) => void;
   toggleLabels: () => void;
   toggleAudio: () => void;
   setFps: (fps: number) => void;
@@ -67,6 +72,8 @@ interface AppState {
   clearToast: () => void;
   setMobileSheet: (sheet: 'none' | 'landmarks' | 'detail') => void;
   toggleMobileMap: () => void;
+  toggleDesktopMap: () => void;
+  syncViewport: (isMobile: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -83,6 +90,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   mode: 'orbit',
   timeOfDay: 'sunset',
   qualityPreset: detectMobile() ? 'balanced' : 'ultra',
+  walkSpeedMultiplier: WALK_SPEED_RANGE.initial,
   showLabels: true,
   audioEnabled: false,
   fps: 0,
@@ -98,10 +106,14 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   mobileSheet: 'none',
   showMobileMap: false,
+  showDesktopMap: true,
 
   engine: null,
 
-  setEngine: (engine) => set({ engine }),
+  setEngine: (engine) => {
+    engine?.setWalkSpeedMultiplier(get().walkSpeedMultiplier);
+    set({ engine });
+  },
 
   setProgress: (progress, label, loadedBytes = 0, totalBytes = 0) =>
     set({ progress, loadLabel: label, loadedBytes, totalBytes }),
@@ -127,6 +139,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   setQualityPreset: (preset) => {
     set({ qualityPreset: preset });
     get().engine?.setQualityPreset(preset);
+  },
+
+  setWalkSpeedMultiplier: (multiplier) => {
+    if (!Number.isFinite(multiplier)) return;
+    const clamped = Math.min(WALK_SPEED_RANGE.max, Math.max(WALK_SPEED_RANGE.min, multiplier));
+    const walkSpeedMultiplier = Math.round(clamped * 100) / 100;
+    set({ walkSpeedMultiplier });
+    get().engine?.setWalkSpeedMultiplier(walkSpeedMultiplier);
   },
 
   toggleLabels: () => set((state) => ({ showLabels: !state.showLabels })),
@@ -189,4 +209,22 @@ export const useAppStore = create<AppState>((set, get) => ({
   })),
 
   toggleMobileMap: () => set((state) => ({ showMobileMap: !state.showMobileMap })),
+
+  toggleDesktopMap: () => set((state) => ({ showDesktopMap: !state.showDesktopMap })),
+
+  syncViewport: (isMobile) => set((state) => {
+    if (isMobile) {
+      if (state.mobileSheet === 'detail' && !state.selectedLandmark) {
+        return { mobileSheet: 'none' };
+      }
+      if (state.mobileSheet !== 'detail' && state.selectedLandmark) {
+        return { selectedLandmark: null };
+      }
+      return state;
+    }
+    if (state.mobileSheet !== 'none') {
+      return { mobileSheet: 'none' };
+    }
+    return state;
+  }),
 }));

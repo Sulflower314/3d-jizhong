@@ -13,6 +13,7 @@ export function LandmarkCard() {
   const setMode = useAppStore((state) => state.setMode);
   const mobileSheet = useAppStore((state) => state.mobileSheet);
   const setMobileSheet = useAppStore((state) => state.setMobileSheet);
+  const showDesktopMap = useAppStore((state) => state.showDesktopMap);
 
   if (!landmark) return null;
 
@@ -101,7 +102,13 @@ export function LandmarkCard() {
   }
 
   return (
-    <aside className="glass-panel fixed right-3 top-28 z-20 flex max-h-[calc(100vh-27rem)] w-72 animate-[fadeIn_0.25s_ease-out] flex-col rounded-2xl p-4 sm:right-4 sm:w-80">
+    <aside
+      className={`glass-panel fixed right-3 top-28 z-30 flex w-72 animate-[fadeIn_0.25s_ease-out] flex-col rounded-2xl p-4 sm:right-4 sm:w-80 ${
+        showDesktopMap
+          ? 'max-h-[min(calc(100dvh-8.5rem),max(16rem,calc(100dvh-27rem)))]'
+          : 'max-h-[calc(100dvh-12rem)]'
+      }`}
+    >
       <div className="flex shrink-0 items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
@@ -128,7 +135,7 @@ export function LandmarkCard() {
 
       <div className="mt-3 h-px w-full shrink-0 bg-gradient-to-r from-jz-gold/50 via-jz-gold/20 to-transparent" />
 
-      <p className="jz-scroll mt-3 min-h-0 flex-1 overflow-y-auto text-xs leading-relaxed text-slate-200/95">
+      <p className="jz-scroll mt-3 min-h-[4.5rem] flex-1 overflow-y-auto text-xs leading-relaxed text-slate-200/95">
         {landmark.description}
       </p>
 

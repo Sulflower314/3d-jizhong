@@ -56,13 +56,14 @@ const ACADEMIES_COLLIDER_ASSET = resolveAssetUrl(`assets/colliders/academies_v50
 const LANDMARKS_ASSET = resolveAssetUrl(`assets/landmarks.json?rev=${CAMPUS_ASSET_REVISION}`);
 const DRACO_PATH = resolveAssetUrl('draco/');
 const DOWNLOAD_SIZE_ESTIMATES: Record<string, number> = {
-  [ZONE_ASSETS.zone_01_heritage_core]: 18_716_656,
+  [ZONE_ASSETS.zone_01_heritage_core]: 15_998_324,
   [COLLIDER_ASSET]: 1_137_628,
-  [ACADEMIES_COLLIDER_ASSET]: 2_297_116,
+  [ACADEMIES_COLLIDER_ASSET]: 1_396_060,
 };
 const LAKE_SURFACE_LANDMARK_IDS: { pattern: RegExp; landmarkId: string }[] = [
   { pattern: /逸仙湖水面/, landmarkId: 'yixian_lake' },
   { pattern: /心境湖水面/, landmarkId: 'xinjing_lake' },
+  { pattern: /兰溪湖水/, landmarkId: 'lanxi_lake' },
 ];
 const LABEL_HEIGHT = 7;
 const LABEL_MOVE_THRESHOLD_SQUARED = 0.03 ** 2;
@@ -82,6 +83,18 @@ interface EmissiveEntry {
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function disposeObjectTree(root: THREE.Object3D): void {
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry?.dispose();
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of materials) {
+      material?.dispose();
+    }
+  });
 }
 
 function replaceLegacyAcademies(base: THREE.Object3D, academies: THREE.Object3D): void {
@@ -531,16 +544,31 @@ export class WorldEngine {
       this.callbacks.onZoneStatus?.(zone, 'loading');
       try {
         const root = await this.withRetry(`加载分区 ${zone}`, () => this.loadGltf(ZONE_ASSETS[zone]));
+        if (this.disposed) {
+          disposeObjectTree(root);
+          return;
+        }
         if (zone === 'zone_02_campus_modern') {
           try {
             const academies = await this.withRetry('加载教学楼修订', () => this.loadGltf(ACADEMIES_ASSET));
+            if (this.disposed) {
+              disposeObjectTree(academies);
+              disposeObjectTree(root);
+              return;
+            }
             replaceLegacyAcademies(root, academies);
           } catch (academiesError) {
-            console.warn('[WorldEngine] 教学楼修订包加载失败，降级使用基础现代校区模型', academiesError);
+            // 首屏物理世界已加载新版 academies_v50_collider.glb；若修订可视模型加载失败，
+            // 绝不降级挂载旧版现代校区建筑（否则可视模型与物理碰撞错位产生隐形墙），直接上报 error。
+            disposeObjectTree(root);
+            throw academiesError;
           }
         }
         const merged = await mergeStaticMeshes(root, { yieldEvery: 24 });
-        if (this.disposed) return;
+        if (this.disposed) {
+          disposeObjectTree(merged.group);
+          return;
+        }
         this.adoptZone(merged.group, zone, { castShadow: zone !== 'zone_03_foliage' || !this.isMobile });
         this.callbacks.onZoneStatus?.(zone, 'ready');
       } catch (error) {

@@ -10,11 +10,13 @@ import { PhotoFrameModal } from './components/PhotoFrameModal';
 import { TopBar } from './components/TopBar';
 import { WalkHints } from './components/WalkHints';
 import { WorldEngine } from './engine/WorldEngine';
-import { detectMobile } from './hooks/useIsMobile';
+import { detectMobile, useIsMobile } from './hooks/useIsMobile';
 import { useAppStore } from './store/useAppStore';
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const isMobile = useIsMobile();
+  const prevIsMobileRef = useRef(isMobile);
   const phase = useAppStore((state) => state.phase);
   const toast = useAppStore((state) => state.toast);
   const engine = useAppStore((state) => state.engine);
@@ -73,6 +75,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (prevIsMobileRef.current !== isMobile) {
+      prevIsMobileRef.current = isMobile;
+      useAppStore.getState().syncViewport(isMobile);
+    }
+  }, [isMobile]);
+
+  useEffect(() => {
     engine?.setAudioEnabled(audioEnabled);
   }, [engine, audioEnabled]);
 
@@ -122,7 +131,7 @@ export default function App() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0b1220]">
-      <div ref={containerRef} className="absolute inset-0" />
+      <main ref={containerRef} aria-label="三维校园" className="absolute inset-0" />
 
       {phase === 'ready' ? (
         <>
@@ -141,7 +150,11 @@ export default function App() {
       <LoadingScreen />
 
       {toast ? (
-        <div className="pointer-events-none fixed left-1/2 top-24 z-50 -translate-x-1/2 rounded-full border border-jz-gold/40 bg-slate-950/80 px-4 py-2 text-xs tracking-wider text-jz-goldlight backdrop-blur-md">
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed left-1/2 top-24 z-50 -translate-x-1/2 rounded-full border border-jz-gold/40 bg-slate-950/80 px-4 py-2 text-xs tracking-wider text-jz-goldlight backdrop-blur-md"
+        >
           {toast}
         </div>
       ) : null}

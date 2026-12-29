@@ -19,7 +19,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 
-ASSETS = Path(r"d:\3d-jizhong\web_app\public\assets")
+ASSETS = Path(__file__).resolve().parents[1] / "public" / "assets"
 VISIBLE = "60 男生宿舍三区A座 · 外观"
 COLLIDER = "60 男生宿舍三区A座 · 碰撞"
 GROUND_Z, BASE_Z = 31.82, 31.00
@@ -495,6 +495,19 @@ def build_visible(g):
     courtyard_furniture(g)
 
 
+def courtyard_furniture_collider(g):
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            # 4 座中庭石质花坛（外径 1.20 m，高度至压顶 32.28 m）
+            x, y = CX + dx * 6.35, CY + dy * 6.35
+            g.disk(x, y, GROUND_Z, 32.28, 1.20, None, sides=10)
+            # 4 组石桌与环绕石凳
+            x, y = CX + dx * 3.34, CY + dy * 5.35
+            g.disk(x, y, GROUND_Z, 32.66, 0.50, None, sides=8)
+            for ox, oy in ((-0.98, 0), (0.98, 0), (0, -0.98), (0, 0.98)):
+                g.disk(x + ox, y + oy, GROUND_Z, 32.27, 0.24, None, sides=6)
+
+
 def build_collider(g):
     g.box(X0, X1, Y0, Y1, BASE_Z, GROUND_Z)
     approach(g)
@@ -514,6 +527,7 @@ def build_collider(g):
     for z in LEVELS[1:-1]:
         ring(g, 0, WING + LIP, z, z + SLAB)
     ring(g, 0, WING, ROOF - SLAB, ROOF)
+    courtyard_furniture_collider(g)
 
 
 def read_glb(data):
@@ -678,21 +692,165 @@ def validate_fragment(fragment, target):
             raise ValueError(f"导出材质名会触发前端特效：{mat['name']}")
 
 
+def _collect_texture_indices(obj, out):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if isinstance(value, dict) and isinstance(value.get("index"), int) and "texture" in key.lower():
+                out.add(value["index"])
+            else:
+                _collect_texture_indices(value, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            _collect_texture_indices(item, out)
+
+
+def _remap_texture_indices(obj, tex_map):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if isinstance(value, dict) and isinstance(value.get("index"), int) and "texture" in key.lower():
+                value["index"] = tex_map[value["index"]]
+            else:
+                _remap_texture_indices(value, tex_map)
+    elif isinstance(obj, list):
+        for item in obj:
+            _remap_texture_indices(item, tex_map)
+
+
+def compact_glb(doc, binary):
+    if any(key in doc for key in ("skins", "animations")):
+        raise ValueError("不支持压缩含 skins/animations 的 GLB")
+
+    used_meshes = set()
+    used_cameras = set()
+    for node in doc.get("nodes", []):
+        if "mesh" in node:
+            used_meshes.add(node["mesh"])
+        if "camera" in node:
+            used_cameras.add(node["camera"])
+
+    used_materials = set()
+    used_accessors = set()
+    used_views = set()
+    meshes = doc.get("meshes", [])
+    for mi in used_meshes:
+        for prim in meshes[mi].get("primitives", []):
+            if "material" in prim:
+                used_materials.add(prim["material"])
+            if "indices" in prim:
+                used_accessors.add(prim["indices"])
+            for attrs in [prim.get("attributes", {}), *prim.get("targets", [])]:
+                for ai in attrs.values():
+                    used_accessors.add(ai)
+            draco = prim.get("extensions", {}).get(DRACO)
+            if draco and "bufferView" in draco:
+                used_views.add(draco["bufferView"])
+
+    used_textures = set()
+    materials = doc.get("materials", [])
+    for mi in used_materials:
+        _collect_texture_indices(materials[mi], used_textures)
+
+    used_images = set()
+    used_samplers = set()
+    textures = doc.get("textures", [])
+    for ti in used_textures:
+        tex = textures[ti]
+        if "source" in tex:
+            used_images.add(tex["source"])
+        if "sampler" in tex:
+            used_samplers.add(tex["sampler"])
+
+    images = doc.get("images", [])
+    for ii in used_images:
+        if "bufferView" in images[ii]:
+            used_views.add(images[ii]["bufferView"])
+
+    accessors = doc.get("accessors", [])
+    for ai in used_accessors:
+        acc = accessors[ai]
+        if "bufferView" in acc:
+            used_views.add(acc["bufferView"])
+        sparse = acc.get("sparse")
+        if sparse:
+            for part in ("indices", "values"):
+                if "bufferView" in sparse.get(part, {}):
+                    used_views.add(sparse[part]["bufferView"])
+
+    def rebuild_table(key, used):
+        if key not in doc:
+            return {}
+        kept = sorted(used)
+        mapping = {old: new for new, old in enumerate(kept)}
+        if kept:
+            doc[key] = [doc[key][old] for old in kept]
+        else:
+            del doc[key]
+        return mapping
+
+    mesh_map = rebuild_table("meshes", used_meshes)
+    cam_map = rebuild_table("cameras", used_cameras)
+    mat_map = rebuild_table("materials", used_materials)
+    tex_map = rebuild_table("textures", used_textures)
+    img_map = rebuild_table("images", used_images)
+    samp_map = rebuild_table("samplers", used_samplers)
+    acc_map = rebuild_table("accessors", used_accessors)
+    view_map = rebuild_table("bufferViews", used_views)
+
+    for node in doc.get("nodes", []):
+        if "mesh" in node:
+            node["mesh"] = mesh_map[node["mesh"]]
+        if "camera" in node:
+            node["camera"] = cam_map[node["camera"]]
+    for mesh in doc.get("meshes", []):
+        for prim in mesh.get("primitives", []):
+            if "material" in prim:
+                prim["material"] = mat_map[prim["material"]]
+            if "indices" in prim:
+                prim["indices"] = acc_map[prim["indices"]]
+            for attrs in [prim.get("attributes", {}), *prim.get("targets", [])]:
+                for attr, ai in attrs.items():
+                    attrs[attr] = acc_map[ai]
+            draco = prim.get("extensions", {}).get(DRACO)
+            if draco and "bufferView" in draco:
+                draco["bufferView"] = view_map[draco["bufferView"]]
+    for mat in doc.get("materials", []):
+        _remap_texture_indices(mat, tex_map)
+    for tex in doc.get("textures", []):
+        if "source" in tex:
+            tex["source"] = img_map[tex["source"]]
+        if "sampler" in tex:
+            tex["sampler"] = samp_map[tex["sampler"]]
+    for img in doc.get("images", []):
+        if "bufferView" in img:
+            img["bufferView"] = view_map[img["bufferView"]]
+    for acc in doc.get("accessors", []):
+        if "bufferView" in acc:
+            acc["bufferView"] = view_map[acc["bufferView"]]
+        sparse = acc.get("sparse")
+        if sparse:
+            for part in ("indices", "values"):
+                if "bufferView" in sparse.get(part, {}):
+                    sparse[part]["bufferView"] = view_map[sparse[part]["bufferView"]]
+
+    chunks = []
+    cursor = 0
+    for view in doc.get("bufferViews", []):
+        offset = view.get("byteOffset", 0)
+        length = view["byteLength"]
+        view["byteOffset"] = cursor
+        chunks.append(binary[offset:offset + length])
+        pad = (-length) % 4
+        if pad:
+            chunks.append(b"\0" * pad)
+        cursor += length + pad
+    result = b"".join(chunks)
+    doc["buffers"][0]["byteLength"] = len(result)
+    return result
+
+
 def merge_mesh(doc, binary, primary, variants, fragment, payload, target):
     node = doc["nodes"][primary]
     counts = {table: len(doc.get(table, [])) for table in TABLES}
-    if not variants:
-        # 内容完全相同的重复运行复用前一次追加的片段。
-        starts = {table: counts[table] - len(fragment.get(table, [])) for table in TABLES}
-        binary_start = len(binary) - len(payload)
-        if (min(starts.values()) >= 0 and node.get("mesh") == starts["meshes"]
-                and binary_start >= 0 and binary[binary_start:] == payload
-                and node.get("name") == target and isinstance(node.get("extras"), dict)
-                and node["extras"].get("source_object") == target):
-            suffix = rebase_fragment(fragment, starts, binary_start)
-            if all(doc.get(table, [])[starts[table]:] == suffix[table] for table in TABLES):
-                return None
-
     added = rebase_fragment(fragment, counts, len(binary))
     for table, entries in added.items():
         if entries:
@@ -713,9 +871,8 @@ def merge_mesh(doc, binary, primary, variants, fragment, payload, target):
         names = doc.setdefault(field, [])
         if DRACO not in names:
             names.append(DRACO)
-    result = binary + payload
-    doc["buffers"][0]["byteLength"] = len(result)
-    return result
+    # 回收被替换掉的旧网格、材质、访问器与二进制切片，确保节点不在尾部时重跑也不留垃圾。
+    return compact_glb(doc, binary + payload)
 
 
 def rebuild_glb(path, data, fragment_path, target, visible):
@@ -753,6 +910,10 @@ def update_landmarks(original):
     for key, (x, y, z) in coords.items():
         entry[key] = [x, z, -y]
         entry[f"blender_{key}"] = [x, y, z]
+    survey = entry.get("survey")
+    if isinstance(survey, dict) and isinstance(survey.get("projected_xy"), list) and len(survey["projected_xy"]) == 2:
+        px, py = survey["projected_xy"]
+        survey["offset_m"] = round(math.hypot(CX - px, CY - py), 3)
     bom = b"\xef\xbb\xbf" if original.startswith(b"\xef\xbb\xbf") else b""
     newline = "\r\n" if "\r\n" in original_text else "\n"
     text = json.dumps(doc, ensure_ascii=False, indent=2, allow_nan=False).replace("\n", newline)

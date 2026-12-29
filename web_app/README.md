@@ -53,4 +53,4 @@ Vite 将生产文件写入 `dist/`。构建时会同步 Draco 解码器。将 `d
 
 校园核心三维底模来自 [Candy-985/modeling](https://github.com/Candy-985/modeling)，浏览器漫游引擎与基础网页模型由本仓库 [Sulflower314/3d-jizhong](https://github.com/Sulflower314/3d-jizhong) 维护，当前地标文件记录的基础 Web 底稿提交为 `1547bd89`，后续校园比例校准、等高线与场馆修订由社区贡献者 [@weizexin](https://github.com/weizexin)（PR #1）合入。站内署名位于「设置 → 模型与资料来源」。
 
-历史基础导出以 `upstream_ref/中山纪念中学_漫游版.blend` 作为输入，由 [Blender 导出脚本](../blender_pipeline/export_upstream_web.py) 生成基础 Web 资产；[历史验收脚本](../blender_pipeline/qa/verify_web_export.py) 与[历史导出报告](public/assets/export_report.json) 对应该基础版本。**注意**：直接重新运行历史基础导出脚本会覆盖 `public/assets/` 中原有的四份 GLB 与地标文件，而保留新版修订资产导致坐标系不一致；仅启动或构建网页时，请直接使用仓库内现成的发布资源。
+历史基础导出以 `upstream_ref/中山纪念中学_漫游版.blend` 作为输入，由 [Blender 导出脚本](../blender_pipeline/export_upstream_web.py) 生成基础 Web 资产；[历史验收脚本](../blender_pipeline/qa/verify_web_export.py) 与[历史导出报告](public/assets/export_report.json) 对应该基础版本。**注意**：直接重新运行历史基础导出脚本会覆盖 `public/assets/` 中原有的四份 GLB、地标文件与小地图底图（`minimap_bg.png`），而保留新版修订资产导致坐标系不一致；仅启动或构建网页时，请直接使用仓库内现成的发布资源。

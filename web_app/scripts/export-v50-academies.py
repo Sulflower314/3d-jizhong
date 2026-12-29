@@ -157,9 +157,14 @@ def export_scene(scene, path, *, collider=False):
 
 
 def main():
-    args = sys.argv[sys.argv.index('--') + 1:]
+    raw_args = sys.argv[sys.argv.index('--') + 1:]
+    allow_legacy_overwrite = '--allow-legacy-overwrite' in raw_args
+    args = [a for a in raw_args if a != '--allow-legacy-overwrite']
     output = Path(args[0]).resolve()
     map_path = Path(args[1]).resolve()
+    load_export_module('v50-northwest-dorms').guard_against_overwrite(
+        output, allow_legacy_overwrite=allow_legacy_overwrite,
+    )
     survey_shapes = json.loads(map_path.read_text(encoding='utf-8'))
     output.mkdir(parents=True, exist_ok=True)
     sandbox = scene_with_prefix('02')
@@ -250,6 +255,7 @@ def main():
     dorms = load_export_module('v50-northwest-dorms')
     metadata['northwest_dorms'] = dorms.build_northwest_dorms(
         visible, collision, map_path, projected, garden, northwest.load_northwest_grade(map_path,projected),
+        allow_legacy_overwrite=allow_legacy_overwrite, output_dir=output,
     )
     arts_canteen = load_export_module('v50-arts-canteen-slope')
     metadata['arts_canteen_slope'] = arts_canteen.build_arts_canteen_slope(

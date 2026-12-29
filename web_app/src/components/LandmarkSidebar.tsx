@@ -19,6 +19,7 @@ function normalizeSearch(value: string) {
 /** 左侧分类列表（桌面）/ 底部滑出抽屉（手机），点击地标一键飞抵 / 传送 */
 export function LandmarkSidebar() {
   const isMobile = useIsMobile();
+  const mode = useAppStore((state) => state.mode);
   const landmarks = useAppStore((state) => state.landmarks);
   const selected = useAppStore((state) => state.selectedLandmark);
   const selectLandmark = useAppStore((state) => state.selectLandmark);
@@ -245,7 +246,12 @@ export function LandmarkSidebar() {
   }
 
   return (
-    <aside aria-label="纪中地标" className="glass-panel fixed left-3 top-28 z-20 hidden max-h-[calc(100dvh-8rem)] w-60 flex-col rounded-2xl sm:left-4 md:flex">
+    <aside
+      aria-label="纪中地标"
+      className={`glass-panel fixed left-3 top-28 z-20 hidden w-60 flex-col rounded-2xl sm:left-4 md:flex ${
+        mode === 'walk' ? 'max-h-[calc(100dvh-19.5rem)]' : 'max-h-[calc(100dvh-8rem)]'
+      }`}
+    >
       <div className="flex shrink-0 items-center justify-between border-b border-jz-gold/20 px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <MapPin className="h-4 w-4 text-jz-gold" />

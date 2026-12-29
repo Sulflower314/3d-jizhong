@@ -18,7 +18,7 @@ const TIPS = [
   {
     icon: MapPin,
     title: '地标飞抵',
-    text: '点击左侧 20 处纪中地标或右下角小地图，一键飞抵 / 传送',
+    text: '点击左侧 66 处纪中地标或右下角小地图，一键飞抵 / 传送',
   },
   {
     icon: Sparkles,
@@ -41,12 +41,12 @@ const MOBILE_TIPS = [
   {
     icon: MapPin,
     title: '地标飞抵',
-    text: '顶部「地标」打开抽屉选 20 处纪中地标，「地图」可展开小地图',
+    text: '顶部「地标」打开抽屉选 66 处纪中地标，「地图」可展开小地图',
   },
   {
     icon: Sparkles,
     title: '明信片打卡',
-    text: '顶部「拍照」合成「翠亨记忆 1934」明信片，长按或点按钮保存',
+    text: '底部「拍照」合成「翠亨记忆 1934」明信片，长按或点按钮保存',
   },
 ];
 
@@ -95,7 +95,7 @@ export function LoadingScreen() {
         </p>
 
         {phase === 'error' ? (
-          <div className="mt-10 w-full rounded-xl border border-red-400/40 bg-red-950/40 p-5 text-sm text-red-100">
+          <div role="alert" className="mt-10 w-full rounded-xl border border-red-400/40 bg-red-950/40 p-5 text-sm text-red-100">
             <p className="font-medium">加载失败</p>
             <p className="mt-2 break-all text-xs text-red-200/90">{errorMessage}</p>
             <p className="mt-3 text-xs text-red-200/70">
@@ -116,7 +116,15 @@ export function LoadingScreen() {
                 <span className="tracking-widest">{label}<span className="whitespace-nowrap">{download}</span></span>
                 <span className="shrink-0 font-mono text-sm text-jz-goldlight">{percent}%</span>
               </div>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/80">
+              <div
+                role="progressbar"
+                aria-label="模型加载进度"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-valuetext={`${percent}%`}
+                className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/80"
+              >
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-jz-red via-jz-gold to-jz-jade transition-[width] duration-300"
                   style={{ width: `${percent}%` }}

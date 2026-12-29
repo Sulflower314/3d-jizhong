@@ -1,4 +1,31 @@
-"""Build northwest residential blocks from the user-verified v31 footprints."""
+"""Build northwest residential blocks from the user-verified v31 footprints.
+
+【重要：后续精修资产与可复现说明】
+本模块生成的是 v50 基线导出阶段的西北片区宿舍体块。当前发布资产
+`web_app/public/assets/zones/academies_v50.glb` 与
+`web_app/public/assets/colliders/academies_v50_collider.glb` 在此基线之上
+叠加了以下人工/脚本精修提交，直接重跑全量导出将会覆盖这些精细模型：
+
+1. `2a89ac4`（B 座恢复与山体外壳清理）：
+   - 将 `59 男生宿舍三区B座`（`630760512`）恢复为 O6/O13 精细 6 层架空层 + L 形折翼
+     外廊 + 绿瓦屋顶模型（可视节点 6 个：`O6 · 男生宿舍三区B座.001` 及其细部/折翼/连廊；
+     碰撞节点 3 个），并补全山体外壳、清理山内残留（同步更新 `zone_01_heritage_core.glb`
+     与 `zone_03_foliage.glb`）。
+2. `49bdee8`（A 座重建，可由脚本幂等复现）：
+   - 运行 `web_app/scripts/rebuild-boys-dorm-3a.py` 重建 `60 男生宿舍三区A座`（`-1`）
+     为摆正的 5 层回字形红砖精细模型及可步入中庭（含石质花坛/石桌/石凳碰撞）。
+3. `f98704b`（新科学馆中庭精修，可由脚本幂等复现）：
+   - 运行 `web_app/scripts/refine-science-courtyard.py` 重建科学馆中庭景观与外廊砖柱碰撞。
+4. `ea269c1`（职工宿舍片区 3 栋 10 层高层红砖住宅楼）：
+   - 按实拍图在 Blender 中将 3 栋职工宿舍重建为 10 层红砖绿瓦高层住宅（替换原有 3 层体块）：
+     - `49 职工宿舍 · 外观` / `· 碰撞`（`630760516`，底标高 16.30 m，屋顶 54.37 m / 碰撞顶 51.12 m，9,950 三角面）
+     - `职工宿舍片区相邻楼（中段） · 外观` / `· 碰撞`（`630760514`，底标高 15.65 m，屋顶 53.72 m / 碰撞顶 50.47 m，9,950 三角面）
+     - `职工宿舍片区相邻楼（南段） · 外观` / `· 碰撞`（`630760513`，底标高 15.81 m，屋顶 53.88 m / 碰撞顶 50.63 m，9,922 三角面）
+     - 材质集：`职工宿舍 · 深砖红外墙`、`琉璃绿瓦`、`灰石基座`、`浅灰混凝土框`、`浅灰窗框`、
+       `灰绿窗玻璃`、`阳台内壁`、`白色立管`、`深灰屋面`、`屋顶储罐金属`。
+   - 若基于本脚本重新导出基线，请务必从已发布 GLB 中保留或重新移植上述 `ea269c1` 与 `2a89ac4`
+     节点，再按顺序重跑 `rebuild-boys-dorm-3a.py` 与 `refine-science-courtyard.py`。
+"""
 
 import json
 from pathlib import Path
@@ -10,12 +37,20 @@ from mathutils.geometry import tessellate_polygon
 
 GYM = 630760547
 UPPER_DORMS = {630760512, -1}
+STAFF_HIGHRISE_SITES = {630760516, 630760514, 630760513}
+POST_EXPORT_OVERRIDES = {
+    630760516: 'ea269c1（10层红砖绿瓦职工宿舍主楼）',
+    630760514: 'ea269c1（10层红砖绿瓦职工宿舍中段）',
+    630760513: 'ea269c1（10层红砖绿瓦职工宿舍南段）',
+    630760512: '2a89ac4（O6/O13 精细 6 层男生宿舍三区B座）',
+    -1: '49bdee8（rebuild-boys-dorm-3a.py 5 层回字形男生宿舍三区A座）',
+}
 UPPER_GRADE = 31.82
 SITES = {
     GYM: (9, 'jianjun_gym', '建军大球馆', 1),
-    630760516: (49, 'staff_residence', '职工宿舍', 3),
-    630760514: (None, None, '职工宿舍片区相邻楼（中段）', 3),
-    630760513: (None, None, '职工宿舍片区相邻楼（南段）', 3),
+    630760516: (49, 'staff_residence', '职工宿舍', 10),
+    630760514: (None, None, '职工宿舍片区相邻楼（中段）', 10),
+    630760513: (None, None, '职工宿舍片区相邻楼（南段）', 10),
     630760478: (50, 'boys_dorm_two', '男生宿舍二区', 5),
     630760483: (51, 'boys_dorm_one', '男生宿舍一区', 5),
     630760452: (52, 'girls_dorm_one', '女生宿舍一区', 5),
@@ -244,7 +279,28 @@ def gym_hall(geometry, render, physics, ring, ground):
     return ridge
 
 
-def build_northwest_dorms(visible_scene, collision_scene, map_path, projected, geometry, grade):
+def guard_against_overwrite(output_dir=None, *, allow_legacy_overwrite=False):
+    """防止误跑基线脚本把 ea269c1（10 层职工宿舍）与 2a89ac4（精细 B 座）覆盖回简化版。"""
+    if allow_legacy_overwrite:
+        return
+    published_assets = (Path(__file__).resolve().parents[1] / 'public' / 'assets').resolve()
+    if output_dir is not None:
+        target = Path(output_dir).resolve()
+        if target == published_assets or published_assets in target.parents:
+            summary = '；'.join(f'{k}: {v}' for k, v in POST_EXPORT_OVERRIDES.items())
+            raise RuntimeError(
+                '已阻止直接覆盖发布资产目录（web_app/public/assets）：\n'
+                f'当前发布 GLB 包含以下后续精修资产：{summary}。\n'
+                '如确需重新生成基线，请输出到独立临时目录，或显式传入 --allow-legacy-overwrite '
+                '并在导出后移植 ea269c1/2a89ac4 节点并重跑 rebuild-boys-dorm-3a.py 与 refine-science-courtyard.py。'
+            )
+
+
+def build_northwest_dorms(
+    visible_scene, collision_scene, map_path, projected, geometry, grade,
+    *, allow_legacy_overwrite=False, output_dir=None,
+):
+    guard_against_overwrite(output_dir, allow_legacy_overwrite=allow_legacy_overwrite)
     rings, paths = survey_coordinates(map_path,projected,geometry)
     palette = make_palette(geometry)
     scale = (projected.to_3x3() @ Vector((1,0,0))).length

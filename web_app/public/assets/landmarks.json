@@ -4059,7 +4059,7 @@
           -394.48979,
           396.37305
         ],
-        "offset_m": 9.507,
+        "offset_m": 4.411,
         "map_version": 31,
         "footprints": [
           -1
@@ -6104,16 +6104,16 @@
   "export_stats": {
     "zone_01_heritage_core.glb": {
       "path": "web_app/public/assets/zones/zone_01_heritage_core.glb",
-      "bytes": 18716656,
-      "size_mb": 17.85,
-      "size_mb_decimal": 18.717,
-      "faces": 1600982,
+      "bytes": 15998324,
+      "size_mb": 15.257,
+      "size_mb_decimal": 15.998,
+      "faces": 1599948,
       "objects": 169,
-      "materials_count": 73,
+      "materials_count": 72,
       "draco_enabled": true,
       "max_bytes_limit": 25000000,
       "max_faces_limit": null,
-      "sha256": "19bf27d41064ea9106502c5c9391401831b61bf4b0fef7d401cbc777c0760e41"
+      "sha256": "86f256554f1339bc4a79bc5ee6af1961ba59198cba7471108199300c52c4ca3f"
     },
     "zone_02_campus_modern.glb": {
       "path": "web_app/public/assets/zones/zone_02_campus_modern.glb",
@@ -6130,16 +6130,16 @@
     },
     "zone_03_foliage.glb": {
       "path": "web_app/public/assets/zones/zone_03_foliage.glb",
-      "bytes": 8188400,
-      "size_mb": 7.809,
-      "size_mb_decimal": 8.188,
-      "faces": 237861,
+      "bytes": 4711624,
+      "size_mb": 4.493,
+      "size_mb_decimal": 4.712,
+      "faces": 237294,
       "objects": 178,
       "materials_count": 34,
       "draco_enabled": true,
       "max_bytes_limit": 15000000,
       "max_faces_limit": 400000,
-      "sha256": "2cd50d71afc30e9537fbba2821d9a2580cd17af6276e6c37a024f6d71cf64aa9"
+      "sha256": "192ba8f125c9e7e7da8781ab7e9a15a452776b194bce2a94d035cc4669ef41b9"
     },
     "campus_collider.glb": {
       "path": "web_app/public/assets/colliders/campus_collider.glb",

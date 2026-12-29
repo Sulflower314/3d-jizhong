@@ -524,7 +524,7 @@ def backed_span(wall, court, hall, heights, margin):
     return longest[0]+margin,longest[-1]-margin
 
 
-def facade(mesh, court, hall, ground, first_floor):
+def facade(mesh, collision, court, hall, ground, first_floor):
     storey = first_floor-(ground+.041)
     grade = ground+.041
     wall = court.walls['N']
@@ -561,6 +561,7 @@ def facade(mesh, court, hall, ground, first_floor):
                 mesh.panel([point(p,back+.003) for p in reversed(hole)],'shadow')
                 vents += 1
     galleries = {}
+    gallery_piers = {}
     for name in ('E','W'):
         wall = court.walls[name]
         lo,hi = backed_span(wall,court,hall,(grade+.53,grade+2.88,grade+5.68,grade+8.58),.34)
@@ -579,6 +580,8 @@ def facade(mesh, court, hall, ground, first_floor):
             mesh.box(wall.xy,along-.21,along+.21,.70,1.12,ground,ground+.31,'stone')
             mesh.box(wall.xy,along-.19,along+.19,.72,1.10,ground+.31,
                      grade+3*storey-.47,'brick')
+            collision.box(wall.xy,along-.21,along+.21,.70,1.12,ground-.01,
+                          grade+3*storey-.47,'brick')
         for floor in (1,2,3):
             h = grade+floor*storey
             bottom,top = (h-.35,h-.04) if floor<3 else (h-.58,h-.42)
@@ -607,9 +610,14 @@ def facade(mesh, court, hall, ground, first_floor):
                                 ((.954,top+.115),(.982,top+.115),
                                  (.982,top+.842),(.954,top+.842))],'rail')
         galleries[name] = [round(lo,3),round(hi,3)]
+        gallery_piers[name] = len(stations)
     if vents < 30:
         raise ValueError(f'Only {vents} square-window positions are clear')
-    return {'square_vents': vents,'gallery_wall_spans_m': galleries}
+    return {
+        'square_vents': vents,
+        'gallery_wall_spans_m': galleries,
+        'gallery_pier_counts': gallery_piers,
+    }
 
 
 def seat_walls(mesh, collision, court, hall, ground, galleries, route):
@@ -686,69 +694,197 @@ def chunk(payload):
     return pack('<I4s',len(payload),b'BIN\0')+payload
 
 
-def remove_old(document, binary, name):
-    previous = [i for i,n in enumerate(document['nodes'])
-                if n.get('name') == name or n.get('extras',{}).get('source_object') == name]
-    if not previous:
-        return binary
-    index, = previous
-    node = document['nodes'][index]
-    info = node.get('extras',{}).get(APPEND_INFO)
-    if not info:
-        raise ValueError(f'Cannot safely remove an untracked courtyard node: {name}')
-    starts,ends = info['counts'],info['ends']
-    low,high = info['binary_bytes'],info['binary_end']
-    if (starts['nodes'] != index or ends['nodes'] != index+1 or 'children' in node or
-            not 0 <= low < high <= len(binary)-8 or (high-low)%4 or
-            any(not 0 <= starts[key] <= ends[key] <= len(document.get(key,[])) for key in TABLES) or
-            any(key in document for key in ('skins','animations'))):
-        raise ValueError('Unexpected layout of the tracked courtyard records')
+def _collect_texture_indices(obj, out):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if isinstance(value, dict) and 'index' in value and isinstance(value['index'], int) and 'texture' in key.lower():
+                out.add(value['index'])
+            else:
+                _collect_texture_indices(value, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            _collect_texture_indices(item, out)
 
-    def retained(table, i):
-        if starts[table] <= i < ends[table]:
-            raise ValueError(f'The previous courtyard shares a retained {table} record')
-        return i-(ends[table]-starts[table]) if i >= ends[table] else i
 
-    # Another site may have appended its own geometry since our export.
-    # Remove only our ranges, preserving its records and compressed bytes.
-    for key in TABLES:
-        if key in document:
-            del document[key][starts[key]:ends[key]]
-    for scene in document['scenes']:
-        if 'nodes' in scene:
-            scene['nodes'] = [retained('nodes',i) for i in scene['nodes'] if i != index]
-    for obj in document['nodes']:
-        if 'mesh' in obj:
-            obj['mesh'] = retained('meshes',obj['mesh'])
-        if 'children' in obj:
-            obj['children'] = [retained('nodes',i) for i in obj['children']]
-    for mesh in document['meshes']:
-        for prim in mesh['primitives']:
-            for key,table in (('material','materials'),('indices','accessors')):
-                if key in prim:
-                    prim[key] = retained(table,prim[key])
-            for attributes in [prim['attributes'],*prim.get('targets',[])]:
-                for key,i in attributes.items():
-                    attributes[key] = retained('accessors',i)
-            draco = prim.get('extensions',{}).get('KHR_draco_mesh_compression')
-            if draco:
-                draco['bufferView'] = retained('bufferViews',draco['bufferView'])
-    for record in [*document['accessors'],*document.get('images',[])]:
-        if 'bufferView' in record:
-            record['bufferView'] = retained('bufferViews',record['bufferView'])
-        if 'sparse' in record:
-            for key in ('indices','values'):
-                part = record['sparse'][key]
-                part['bufferView'] = retained('bufferViews',part['bufferView'])
-    for view in document['bufferViews']:
-        offset = view.get('byteOffset',0)
-        if offset >= high:
-            view['byteOffset'] = offset-(high-low)
-        elif offset+view['byteLength'] > low:
-            raise ValueError('The previous courtyard shares its binary range')
-    payload = binary[8:8+low]+binary[8+high:]
+def _remap_texture_indices(obj, tex_map):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if isinstance(value, dict) and 'index' in value and isinstance(value['index'], int) and 'texture' in key.lower():
+                value['index'] = tex_map[value['index']]
+            else:
+                _remap_texture_indices(value, tex_map)
+    elif isinstance(obj, list):
+        for item in obj:
+            _remap_texture_indices(item, tex_map)
+
+
+def compact_glb(document, binary):
+    if any(key in document for key in ('skins', 'animations')):
+        raise ValueError('Cannot compact a GLB containing skins or animations')
+
+    used_meshes = set()
+    used_cameras = set()
+    for node in document.get('nodes', []):
+        if 'mesh' in node:
+            used_meshes.add(node['mesh'])
+        if 'camera' in node:
+            used_cameras.add(node['camera'])
+
+    used_materials = set()
+    used_accessors = set()
+    used_views = set()
+    meshes = document.get('meshes', [])
+    for mi in used_meshes:
+        for prim in meshes[mi].get('primitives', []):
+            if 'material' in prim:
+                used_materials.add(prim['material'])
+            if 'indices' in prim:
+                used_accessors.add(prim['indices'])
+            for attrs in [prim.get('attributes', {}), *prim.get('targets', [])]:
+                for ai in attrs.values():
+                    used_accessors.add(ai)
+            draco = prim.get('extensions', {}).get('KHR_draco_mesh_compression')
+            if draco and 'bufferView' in draco:
+                used_views.add(draco['bufferView'])
+
+    used_textures = set()
+    materials_list = document.get('materials', [])
+    for mi in used_materials:
+        _collect_texture_indices(materials_list[mi], used_textures)
+
+    used_images = set()
+    used_samplers = set()
+    textures = document.get('textures', [])
+    for ti in used_textures:
+        tex = textures[ti]
+        if 'source' in tex:
+            used_images.add(tex['source'])
+        if 'sampler' in tex:
+            used_samplers.add(tex['sampler'])
+
+    images = document.get('images', [])
+    for ii in used_images:
+        if 'bufferView' in images[ii]:
+            used_views.add(images[ii]['bufferView'])
+
+    accessors = document.get('accessors', [])
+    for ai in used_accessors:
+        acc = accessors[ai]
+        if 'bufferView' in acc:
+            used_views.add(acc['bufferView'])
+        sparse = acc.get('sparse')
+        if sparse:
+            for part in ('indices', 'values'):
+                if 'bufferView' in sparse.get(part, {}):
+                    used_views.add(sparse[part]['bufferView'])
+
+    def rebuild_table(key, used):
+        if key not in document:
+            return {}
+        kept = sorted(used)
+        mapping = {old: new for new, old in enumerate(kept)}
+        if kept:
+            document[key] = [document[key][old] for old in kept]
+        else:
+            del document[key]
+        return mapping
+
+    mesh_map = rebuild_table('meshes', used_meshes)
+    cam_map = rebuild_table('cameras', used_cameras)
+    mat_map = rebuild_table('materials', used_materials)
+    tex_map = rebuild_table('textures', used_textures)
+    img_map = rebuild_table('images', used_images)
+    samp_map = rebuild_table('samplers', used_samplers)
+    acc_map = rebuild_table('accessors', used_accessors)
+    view_map = rebuild_table('bufferViews', used_views)
+
+    for node in document.get('nodes', []):
+        if 'mesh' in node:
+            node['mesh'] = mesh_map[node['mesh']]
+        if 'camera' in node:
+            node['camera'] = cam_map[node['camera']]
+    for mesh in document.get('meshes', []):
+        for prim in mesh.get('primitives', []):
+            if 'material' in prim:
+                prim['material'] = mat_map[prim['material']]
+            if 'indices' in prim:
+                prim['indices'] = acc_map[prim['indices']]
+            for attrs in [prim.get('attributes', {}), *prim.get('targets', [])]:
+                for attr, ai in attrs.items():
+                    attrs[attr] = acc_map[ai]
+            draco = prim.get('extensions', {}).get('KHR_draco_mesh_compression')
+            if draco and 'bufferView' in draco:
+                draco['bufferView'] = view_map[draco['bufferView']]
+    for mat in document.get('materials', []):
+        _remap_texture_indices(mat, tex_map)
+    for tex in document.get('textures', []):
+        if 'source' in tex:
+            tex['source'] = img_map[tex['source']]
+        if 'sampler' in tex:
+            tex['sampler'] = samp_map[tex['sampler']]
+    for img in document.get('images', []):
+        if 'bufferView' in img:
+            img['bufferView'] = view_map[img['bufferView']]
+    for acc in document.get('accessors', []):
+        if 'bufferView' in acc:
+            acc['bufferView'] = view_map[acc['bufferView']]
+        sparse = acc.get('sparse')
+        if sparse:
+            for part in ('indices', 'values'):
+                if 'bufferView' in sparse.get(part, {}):
+                    sparse[part]['bufferView'] = view_map[sparse[part]['bufferView']]
+
+    raw = binary[8:]
+    chunks = []
+    cursor = 0
+    for view in document.get('bufferViews', []):
+        offset = view.get('byteOffset', 0)
+        length = view['byteLength']
+        slice_bytes = raw[offset:offset + length]
+        view['byteOffset'] = cursor
+        chunks.append(slice_bytes)
+        pad = (-length) % 4
+        if pad:
+            chunks.append(b'\0' * pad)
+        cursor += length + pad
+    payload = b''.join(chunks)
     document['buffers'][0]['byteLength'] = len(payload)
     return chunk(payload)
+
+
+def remove_old(document, binary, name):
+    previous = [i for i, n in enumerate(document.get('nodes', []))
+                if n.get('name') == name or n.get('extras', {}).get('source_object') == name]
+    if not previous:
+        return binary
+    if any(key in document for key in ('skins', 'animations')):
+        raise ValueError('Cannot safely remove courtyard nodes from a GLB with skins or animations')
+
+    # Collect target nodes and any nested children so removal works regardless of
+    # node ordering or prior Blender re-exports.
+    removed = set(previous)
+    stack = list(previous)
+    nodes = document['nodes']
+    while stack:
+        idx = stack.pop()
+        for child in nodes[idx].get('children', []):
+            if child not in removed:
+                removed.add(child)
+                stack.append(child)
+
+    kept_nodes = [i for i in range(len(nodes)) if i not in removed]
+    node_map = {old: new for new, old in enumerate(kept_nodes)}
+    document['nodes'] = [nodes[old] for old in kept_nodes]
+    for scene in document.get('scenes', []):
+        if 'nodes' in scene:
+            scene['nodes'] = [node_map[i] for i in scene['nodes'] if i in node_map]
+    for node in document['nodes']:
+        if 'children' in node:
+            node['children'] = [node_map[i] for i in node['children'] if i in node_map]
+            if not node['children']:
+                del node['children']
+
+    return compact_glb(document, binary)
 
 
 def source_meshes(document, binary, names, path):
@@ -833,7 +969,7 @@ def build(originals, temp):
     rng = Random(29)
     garden(landscape,court,x,y,grade,paving,rng)
     sculpture(landscape,collision,court.xy,paving)
-    facade_report = facade(formal,court,hall,grade,first_floor)
+    facade_report = facade(formal,collision,court,hall,grade,first_floor)
     route, height = portal_route(court,ramp,x)
     wall_count = seat_walls(landscape,collision,court,hall,grade,facade_report['gallery_wall_spans_m'],route)
     check_clearance(landscape,hall,'Landscape')

@@ -54,6 +54,16 @@ export function ModeSwitcher() {
             <span className="mx-0.5 h-3.5 w-px bg-jz-gold/30" />
             <button
               type="button"
+              onClick={resetToGate}
+              aria-label="回到校门"
+              title="回到校门牌坊"
+              className="jz-touch-none flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-xs tracking-wider text-slate-200 transition active:bg-white/15"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-jz-gold" />
+              <span className="hidden min-[380px]:inline">回校门</span>
+            </button>
+            <button
+              type="button"
               onClick={capturePhoto}
               className="jz-touch-none flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-jz-gold to-jz-goldlight px-2.5 py-1 text-xs font-medium tracking-wider text-jz-ink"
             >
